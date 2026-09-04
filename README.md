@@ -1,5 +1,7 @@
 # COMPILADOR
 
+- Rama main -> codigo terminado y para ejecutar
+
 
 - Se debe devolver ejecutable .java del compilador
 - El codigo fuente a compilar se pasa por parametro en la consola (puede ser cualquier txt)
@@ -7,7 +9,8 @@
 
 
 ## Para probar lexico en forma aislada -> en tp1
-Usar rama 'parte1', donde el Main.java esta en raiz de src/ 
+Usar rama 'tp1', donde el Main.java esta en raiz de src/ 
+
 Luego para tp2 lo pasamos al archivo de inicializacion de Yacc.
 
 
@@ -42,5 +45,5 @@ compilador/
         --- ErrorLexico.java
 
 
--  tests/
+-  *tests*/
     -- casos_prueba.txt    : verificar constantes entre los rangos y que identificadores se trunquen a 22 caracteres
