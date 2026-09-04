@@ -32,9 +32,10 @@ compilador/
 
         --- CharacterClassifier.java  : Recibe caracter fisico leido y devuelve el numero de columna de la matriz
 
-    -- *symbols*
+    -- *tables*
 
         --- SymbolTable.java  :  estructura dinamica (HashMap) para guardar id, constantes y cadenas detectadas, se puede acceder con Lexer.java y para el soporte de acciones semanticas del sintactico en tp2
+      --- TPR.java  : tabla de palabras reservadas, tamaño fijo.
 
     -- *model*: Modelos de datos
         
