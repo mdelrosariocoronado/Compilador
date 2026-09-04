@@ -24,7 +24,7 @@ public class TPR {
     public static int getTokenID(String lexema){
         if (lexema == null) return -1;
         return palabrasReservadas.getOrDefault(lexema.toUpperCase(), -1);
-    
+        
     }
     
 }
