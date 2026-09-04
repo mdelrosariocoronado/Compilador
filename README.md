@@ -35,7 +35,7 @@ compilador/
     -- *tables*
 
         --- SymbolTable.java  :  estructura dinamica (HashMap) para guardar id, constantes y cadenas detectadas, se puede acceder con Lexer.java y para el soporte de acciones semanticas del sintactico en tp2
-      --- TPR.java  : tabla de palabras reservadas, tamaño fijo.
+        --- TPR.java  : tabla de palabras reservadas, tamaño fijo.
 
     -- *model*: Modelos de datos
         
@@ -43,5 +43,5 @@ compilador/
         --- ErrorLexico.java
 
 
--  tests/
+-  *tests*
     -- casos_prueba.txt    : verificar constantes entre los rangos y que identificadores se trunquen a 22 caracteres
