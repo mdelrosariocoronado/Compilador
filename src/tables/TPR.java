@@ -18,7 +18,8 @@ public class TPR {
         Map.entry("REPEAT",  267),
         Map.entry("WHILE", 268), 
         Map.entry("COMPTIME", 269),
-        Map.entry("TOUS", 270)
+        Map.entry("TOUS", 270),
+        Map.entry("POUT", 271)
     );
 
     public static int getTokenID(String lexema){
