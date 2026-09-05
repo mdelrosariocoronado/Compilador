@@ -19,7 +19,7 @@ public class Lexer{
         this.currentLine = 1;
         this.currentState = 0;
     }
-    public int getToken(){ //COMPLETAR
+    public int getNextToken(){ //COMPLETAR
         return 1;
     }
     //Lexeme methods
