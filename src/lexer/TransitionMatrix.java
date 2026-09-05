@@ -1,10 +1,7 @@
 package lexer;
 public class TransitionMatrix{
-
-
-    public int E=0;
-    public int F=20;
-
+    public static int E=0;
+    public static int F=20;
 
     public static final int[][] TransitionMatrix = {
         /*                  L   D   _   $   u   s   .   d   +   -  *   /   :   =   <   >   !   (   )   [    ]   ,   ;   '   {   }  tab  BL  SL   total 29*/
@@ -26,6 +23,5 @@ public class TransitionMatrix{
         /* Estado 15 */ {   F,  F,  F,  F,  F,  F,  F,  F,  F,  F,  F,  F,  F,  F,  F,  F,  F,  F,  F,  F,  F,  F,  F,  F,  F,  F,  F,  F,  F},
         /* Estado 16 */ {   E,  E,  E,  E,  E,  E,  E,  E,  E,  E,  E,  E,  E,  F,  E,  E,  E,  E,  E,  E,  E,  E,  E,  E,  E,  E,  E,  E,  E}
     };
-
 
 }
