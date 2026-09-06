@@ -89,6 +89,7 @@ public CharacterClassifier(){
 }
 
     public static int getCharColumn(char charRead){
+        // todos los char se pasan como un numero (que sea menor a 256 es que sea un caracter valido)
         if(charRead<256){
             return ASCII_MAP[charRead];
         }
