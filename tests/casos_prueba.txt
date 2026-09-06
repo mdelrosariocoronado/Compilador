@@ -1,0 +1,47 @@
++-* / 
+:= =
+>= <=
+>< == !=
+( hola ) , 'todo bien!! '
+    variable_1 := 5;
+
+IF
+ElSe
+End_IF
+
+123$us hola
+
+1.0
+.6
+-1.2
+
+3.0d–5
+.2d34
+2.5d-1 15.2 
+0.0 1.2d+10
+
+begin
+End_IF
+pout
+Ret
+class
+function
+
+{{
+    esto
+    es un
+    comentario multilinea
+
+}}
+
+WHILE
+
+RET
+
+[
+    variable2
+]
+
+comptime
+
+tous
