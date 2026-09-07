@@ -25,21 +25,21 @@ public class Lexer{
         this.currentState = 0;
     }
 
-    public Token getNextToken() throws IOException {
+    public Token getNextToken(){
         this.resetState();
         this.clearLexeme();
     
         while (!TransitionMatrix.isFinalState(this.currentState) && !TransitionMatrix.isErrorState(this.currentState)) {
             
-            int nextChar = this.input.read();
+            int nextChar = this.input.read(); // Devuelve el caracter leido como un int
 
-            if (nextChar != -1) {
-                //Tirate un que? tirate un error y su correspondiente token?
+            if (((nextChar != -1) && this.currentState =! TransitionMatrix.E)) { //PREGUNTAR, si al final del archivo tenemos un POUT o si nos devuelve un -1 al final.
+                this.registerError();
+                return new Token();
             }
             
             char nextChar = (char) nextChar; //Verificar que funcione bien!
 
-            // ACCION SEMANTICA!! CHEQUEAR PORQUE SI ESTAMOS EN ESTADO INCORRECTO ES ERROR!!!
             if (nextChar == '\n') {
                 this.currentLine++;
             }
@@ -65,12 +65,12 @@ public class Lexer{
         this.lexemeBuffer.setLength(0);
     }
 
-    public void accumulateCharacter(int c) {
-        this.lexemeBuffer.append(c);
-    }
-
     public String getLexeme() {
         return this.lexemeBuffer;
+    }
+
+    public void accumulateCharacter(int c) {
+        this.lexemeBuffer.append(c);
     }
 
     //State methods
