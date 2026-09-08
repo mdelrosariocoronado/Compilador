@@ -5,15 +5,15 @@ public class ErrorLexico {
     private final String descripcion;
     private final char charError; // ERROR/WARNING
 
-    public ErrorLexico(int nroLinea, String descripcion, String tipo) {
+    public ErrorLexico(int nroLinea, String descripcion, char charError) {
         this.nroLinea = nroLinea;
         this.descripcion = descripcion;
-        this.tipo = tipo;
+        this.charError = charError;
     }
 
     public int getNroLinea() { return nroLinea; }
     public String getDescripcion() { return descripcion; }
-    public String getTipo() { return charError; }
+    public char getCharError() { return charError; }
 
     @Override
     public String toString() {
