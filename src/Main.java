@@ -23,11 +23,11 @@ public class Main {
 
         try {
             Lexer myLexer = new Lexer(pathFile);
-            for (int i=0; i<200;i++){ 
-                Token tokenObtenido = myLexer.getNextToken();
-                tokensReconocidos.add(tokenObtenido);
-                System.out.println("Token obtenido del lexer: " + tokenObtenido);
-            }
+                Token tokenObtenido ;
+                while ((tokenObtenido = myLexer.getNextToken()) != null){
+                    tokensReconocidos.add(tokenObtenido);
+                    System.out.println("Token obtenido del lexer: " + tokenObtenido);
+                }
         } catch (Exception e) {
                 System.out.println("Ocurrió un error al cargar el lexer: " + e.getMessage());
         }
