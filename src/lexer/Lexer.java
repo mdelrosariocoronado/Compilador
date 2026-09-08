@@ -25,20 +25,20 @@ public class Lexer{
         this.currentState = 0;
     }
 
-    public Token getNextToken(){
+    public Token getNextToken() throws IOException {
         this.resetState();
         this.clearLexeme();
-    
-        while (!TransitionMatrix.isFinalState(this.currentState) && !TransitionMatrix.isErrorState(this.currentState)) {
-            
-            int nextChar = this.input.read(); // Devuelve el caracter leido como un int
 
-            if (((nextChar != -1) && this.currentState =! TransitionMatrix.E)) { //PREGUNTAR, si al final del archivo tenemos un POUT o si nos devuelve un -1 al final.
-                this.registerError();
+        while (!TransitionMatrix.isFinalState(this.currentState) && !TransitionMatrix.isErrorState(this.currentState)) {
+            int nextSymbol = this.input.read(); // Devuelve el caracter leido como un int
+
+            if (((nextSymbol != -1) && (TransitionMatrix.isErrorState(this.currentState)))) { //PREGUNTAR, si al final del archivo tenemos un POUT o si nos devuelve un -1 al final.
+                //this.registerError();
                 return new Token();
             }
-            
-            char nextChar = (char) nextChar; //Verificar que funcione bien!
+            System.out.println("Numero: " + nextSymbol);
+            char nextChar = (char) nextSymbol; //Verificar que funcione bien!
+            System.out.println("Caracter: " + nextChar);
 
             if (nextChar == '\n') {
                 this.currentLine++;
@@ -49,12 +49,14 @@ public class Lexer{
             int column = CharacterClassifier.getCharColumn(nextChar);
 
             if (column == -1) {
-                this.registerError("Línea " + this.currentLine + " - Error Léxico: Carácter inválido '" + nextChar + "'");
+                //this.registerError("Línea " + this.currentLine + " - Error Léxico: Carácter inválido '" + nextChar + "'");
                 return new Token(); // COMPLETAR (Token que representa un error léxico!!!)
             }
 
-            SemanticActionsMatrix.semanticActionMatrix[this.currentState][column].execute(this, nextChar); //CODIFICAR
+            //SemanticActionsMatrix.semanticActionMatrix[this.currentState][column].execute(this, nextChar); //CODIFICAR
             this.currentState = TransitionMatrix.getNextState(this.currentState,column);
+            System.out.println("Estado " + this.currentState);
+            System.out.println("Lexema: " + this.lexemeBuffer.toString());       
         }
 
         return new Token();// COMPLETAR (ID,LEXEMA,TS,NRO LINEA)
@@ -66,15 +68,15 @@ public class Lexer{
     }
 
     public String getLexeme() {
-        return this.lexemeBuffer;
+        return this.lexemeBuffer.toString();
     }
 
-    public void accumulateCharacter(int c) {
+    public void accumulateCharacter(char c) {
         this.lexemeBuffer.append(c);
     }
 
     //State methods
     public void resetState(){
-        this.currentState = TransitionMatrix.E;
+        this.currentState = 0;
     }
 }
