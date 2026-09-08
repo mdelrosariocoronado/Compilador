@@ -1,6 +1,7 @@
 // actua como consumidor de tokens de prueba (todavia sin implementar Yacc)
 
 import lexer.Lexer;
+import model.*;
 //import tables.symbolTable;
 
 public class Main {
@@ -14,15 +15,18 @@ public class Main {
         }
 
         String pathFile = args[0];
+        //List<Token> tokensReconocidos = new ArrayList<>();
 
         try {
             Lexer myLexer = new Lexer(pathFile);
-            int tokenObtenido = myLexer.getNextToken();
-            System.out.println("Token obtenido del lexer: " + tokenObtenido);
-
-            // recorre hasta que termine el archivo para imprimir las salidas obligatorias hasta q termine
+            for (int i=0; i<1000;i++){
+                Token tokenObtenido = myLexer.getNextToken();
+                //tokensReconocidos.add(tokenObtenido);
+                System.out.println("Token obtenido del lexer: " + tokenObtenido);
+            }
         } catch (Exception e) {
                 System.out.println("Ocurrió un error al cargar el lexer: " + e.getMessage());
         }
+        //System.out.println(tokensReconocidos);
     }
 }
