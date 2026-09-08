@@ -6,6 +6,7 @@ import java.io.PushbackReader;
 
 import lexer.TransitionMatrix;
 import lexer.SemanticActionsMatrix;
+import model.ErrorLexico;
 import model.Token;
 
 public class Lexer{
@@ -52,26 +53,44 @@ public class Lexer{
                     this.currentLine++;
                 }
 
-                this.accumulateCharacter(nextChar);
+                //this.accumulateCharacter(nextChar);
 
-                int column = CharacterClassifier.getCharColumn(nextChar);
+                int charRead = CharacterClassifier.getCharColumn(nextChar);
 
-                if (column == -1) {
-                    //this.registerError("Línea " + this.currentLine + " - Error Léxico: Carácter inválido '" + nextChar + "'");
-                    return new Token(); // COMPLETAR (Token que representa un error léxico!!!)
+                if (charRead == -1) { //no es reconocido por nuestro alfabeto
+                    this.registerError(this.currentLine,"Carácter inválido", nextChar);
+                    
+                    //descarta buffer y reinicia a cero
+                    this.resetState();
+                    this.clearLexeme();
+                
+                    continue;
                 }
 
-                //SemanticActionsMatrix.semanticActionMatrix[this.currentState][column].execute(this, nextChar); //CODIFICAR
-                this.currentState = TransitionMatrix.getNextState(this.currentState,column);
-                System.out.println("Estado " + this.currentState);
-                System.out.println("Lexema: " + this.lexemeBuffer.toString());       
-            }
 
-            return new Token();// COMPLETAR (ID,LEXEMA,TS,NRO LINEA)    
+
+                //semanticActionMatrix.doSemanticActions(this.currentState, charRead); //CODIFICAR
+                this.currentState = TransitionMatrix.getNextState(this.currentState,charRead);
+
+                if (TransitionMatrix.isErrorState(this.currentState)){
+                    //El error debio ser regisrado ante spor la accionn semantica
+                    this.resetState();//reset para leer el proximo token q puede reconocerse
+                    this.clearLexeme();
+                }      
+            } 
+
+            tokenReconocido = new Token(1, this.getLexeme(), this.getCurrentLine(), null);
+ 
         }
+        
+        return this.tokenReconocido;
     }
 
-    //Lexeme methods
+
+    public int getCurrentLine() {
+        return currentLine;
+    }
+
     public void clearLexeme() {
         this.lexemeBuffer.setLength(0);
     }
@@ -87,5 +106,11 @@ public class Lexer{
     //State methods
     public void resetState(){
         this.currentState = 0;
+    }
+
+    public void registerError(int lineError, String msg, char errorChar){
+        
+        //ErrorLexico error = new ErrorLexico(currentLine,"Caracter Invalido", "No es valido {nextChar}");
+        // devuelva el error?
     }
 }
