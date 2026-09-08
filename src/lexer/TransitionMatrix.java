@@ -1,6 +1,6 @@
 package lexer;
 public class TransitionMatrix{
-    public static int E=0;
+    public static int E=19;
     public static int F=20;
 
     public static final int[][] TransitionMatrix = {
@@ -28,6 +28,10 @@ public class TransitionMatrix{
         return TransitionMatrix[currentState][column];
     }
 
+    public static int getEState(){
+        return 0;
+    }
+    
     public static boolean isFinalState(int state) {
         return state == F; 
     }
