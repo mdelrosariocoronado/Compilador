@@ -24,4 +24,15 @@ public class TransitionMatrix{
         /* Estado 16 */ {   E,  E,  E,  E,  E,  E,  E,  E,  E,  E,  E,  E,  E,  F,  E,  E,  E,  E,  E,  E,  E,  E,  E,  E,  E,  E,  E,  E,  E}
     };
 
+    public static int getNextState(int currentState, int column){
+        return TransitionMatrix[currentState][column];
+    }
+
+    public static boolean isFinalState(int state) {
+        return state == F; 
+    }
+
+    public static boolean isErrorState(int state) {
+        return state == E;
+    }
 }
