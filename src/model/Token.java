@@ -16,7 +16,6 @@ public class Token{
         this.pointerST = pointerST;
     }
 
-    
     public Integer getIdToken() {
         return idToken;
     }

@@ -32,7 +32,7 @@ public class Lexer{
         while (!TransitionMatrix.isFinalState(this.currentState) && !TransitionMatrix.isErrorState(this.currentState)) {
             int nextSymbol = this.input.read(); // Devuelve el caracter leido como un int
 
-            if (((nextSymbol != -1) && (TransitionMatrix.isErrorState(this.currentState)))) { //PREGUNTAR, si al final del archivo tenemos un POUT o si nos devuelve un -1 al final.
+            if (((nextSymbol != -1) && (TransitionMatrix.isErrorState(this.currentState)))) {
                 //this.registerError();
                 return new Token();
             }
