@@ -30,6 +30,11 @@ public class Token{
         return pointerST;
     }
 
+    @Override
+    public String toString() {
+        return "<ID:" + this.getIdToken() + "| Lexeme: "+ this.getLexeme() + "| Line: "+ this.getLine()+ "| Pointer TS: "+ this.getPointerST() + ">";
+    }
+
 }
 
 
