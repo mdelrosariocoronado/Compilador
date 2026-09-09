@@ -26,16 +26,16 @@ public class Main {
                 Token tokenObtenido ;
                 while ((tokenObtenido = myLexer.getNextToken()) != null){
                     tokensReconocidos.add(tokenObtenido);
-                    System.out.println("Token obtenido del lexer: " + tokenObtenido);
+                    System.out.println("Token obtenido del lexer:" + tokenObtenido.toString());
                 }
         } catch (Exception e) {
-                System.out.println("Ocurrió un error al cargar el lexer: " + e.getMessage());
+                System.out.println("Ocurrió un error al cargar el lexer:" + e.getMessage());
         }
         
 
         System.out.println("TOKENS RECONOCIDOS:");
         for (Token t: tokensReconocidos){
-            System.out.println(t);
+            System.out.println(t.toString());
         }
 
     }

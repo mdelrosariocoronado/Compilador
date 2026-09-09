@@ -43,11 +43,11 @@ public class Lexer{
                     if (this.lexemeBuffer.length()==0) {
                         return null;    // Termino el archivo y no hay nada en el buffer de lexema
                     }
-                    nextSymbol='32';    // Remplaza el simbolo por " " para ir al estado final y procesar el lexema acumulado. 
+                    nextSymbol = 32;    // Remplaza el simbolo por " " para ir al estado final y procesar el lexema acumulado. 
                 }
 
                 char nextChar = (char) nextSymbol; //casteo el numero ascii de nextSymbol a un char
-
+                
                 // ACCION SEMANTICA
                 if (nextChar == '\n') {
                     this.currentLine++;
@@ -66,10 +66,11 @@ public class Lexer{
                 }
                
                 this.accumulateCharacter(nextChar);
-
+                
                 //semanticActionMatrix.doSemanticActions(this.currentState, charRead); //CODIFICAR
                 this.currentState = TransitionMatrix.getNextState(this.currentState,charRead);  
             } 
+            recognizedToken = new Token(1, getLexeme(), currentLine, null);
         }
         return this.recognizedToken;
     }
