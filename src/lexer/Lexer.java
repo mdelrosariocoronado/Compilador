@@ -13,7 +13,7 @@ public class Lexer{
     private int currentState;
     private int currentLine;     
 
-    private Token tokenReconocido;
+    private Token recognizedToken;
 
     //Constructor
     public Lexer(String filePath) throws IOException {
@@ -23,35 +23,35 @@ public class Lexer{
         
         this.currentLine = 1;
         this.currentState = 0;
+
+        this.recognizedToken = null;
     }
 
     public Token getNextToken() throws IOException {
-        this.tokenReconocido = null;
+        this.recognizedToken = null;
 
-        while(this.tokenReconocido == null){   // mientras no se reconozca un token valido
+        while(this.recognizedToken == null){
             this.resetState();
             this.clearLexeme();
 
-            while (!TransitionMatrix.isFinalState(this.currentState) && !TransitionMatrix.isErrorState(this.currentState)) { //se basa en las matrices para resolver un lexema
+            while (!TransitionMatrix.isFinalState(this.currentState) && !TransitionMatrix.isErrorState(this.currentState)) {
+                
                 int nextSymbol = this.input.read(); // Devuelve el caracter leido como un int
 
-                //control final del archivo  (pushbackreader devuelve -1 al final)
+                // Control final del archivo:(pushbackreader devuelve -1 al final)
                 if (nextSymbol == -1) {
                     if (this.lexemeBuffer.length()==0) {
-                        return null;  // termino el archivo y no hay nada en el buffer de lexema
+                        return null;    // Termino el archivo y no hay nada en el buffer de lexema
                     }
-                    nextSymbol=' '; //fuerza leer caracter para ir al final y terminar de procesar el lexema 
+                    nextSymbol='32';    // Remplaza el simbolo por " " para ir al estado final y procesar el lexema acumulado. 
                 }
 
                 char nextChar = (char) nextSymbol; //casteo el numero ascii de nextSymbol a un char
-                System.out.println("Caracter: " + nextChar);
 
+                // ACCION SEMANTICA
                 if (nextChar == '\n') {
                     this.currentLine++;
                 }
-
-                
-                
 
                 int charRead = CharacterClassifier.getCharColumn(nextChar);
 
@@ -59,40 +59,19 @@ public class Lexer{
                     System.out.println("Caracter Invalido ");
                     this.registerError(this.currentLine,"Carácter inválido", nextChar);
                     
-                    //descarta buffer y reinicia a cero
                     this.resetState();
                     this.clearLexeme();
                 
-                    break; //corta y pasa a asiguiente token
-                }
-
-                if (this.currentState == 0 && 
-                   (charRead == CharacterClassifier.COL_BL || 
-                    charRead == CharacterClassifier.COL_TAB || 
-                    charRead == CharacterClassifier.COL_SL)) {  //los
-                    continue;
+                    break; //corta y pasa al siguiente token
                 }
                
                 this.accumulateCharacter(nextChar);
 
                 //semanticActionMatrix.doSemanticActions(this.currentState, charRead); //CODIFICAR
-                this.currentState = TransitionMatrix.getNextState(this.currentState,charRead);
-
-                if (TransitionMatrix.isErrorState(this.currentState)){
-                    //El error debio ser regisrado ante spor la accionn semantica
-                    this.resetState();//reset para leer el proximo token q puede reconocerse
-                    this.clearLexeme();
-                }  
-                
-                // Si alcanzó el estado final validar que se borre uno
-                
-
+                this.currentState = TransitionMatrix.getNextState(this.currentState,charRead);  
             } 
-
- 
         }
-
-        return this.tokenReconocido;
+        return this.recognizedToken;
     }
 
 
