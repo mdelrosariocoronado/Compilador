@@ -5,7 +5,7 @@ public class TransitionMatrix{
 
     public static final int[][] TransitionMatrix = {
         /*                  L   D   _   $   u   s   .   d   +   -  *   /   :   =   <   >   !   (   )   [    ]   ,   ;   '   {   }  tab  BL  SL   total 29*/
-        /* Estado 0 */  {   1,  2,  E,  E,  1,  1,  5 , 1 , F,  F,  F,  F, 17, 16, 15, 15, 17,  F,  F,  F,  F,  F,  F,  10, 12, E,  0,  0,  0},
+        /* Estado 0 */  {   1,  2,  E,  E,  1,  1,  5 , 1 , F,  F,  F,  F, 16, 16, 15, 15, 16,  F,  F,  F,  F,  F,  F,  10, 12, E,  0,  0,  0},
         /* Estado 1 */  {   1,  1,  1,  E,  1,  1,  F,  1,  F,  F,  F , F , F , F , F , F , F , F , F , F,  F,  F,  F,  F,  F,  F,  F,  F,  F},
         /* Estado 2 */  {   E,  2,  E,  3,  E,  E,  5,  E,  E,  E,  E,  E,  E,  E,  E,  E,  E,  E,  E,  E,  E,  E,  E,  E,  E,  E,  E,  E,  E},
         /* Estado 3 */  {   E,  E,  E,  E,  4,  E,  E,  E,  E,  E,  E,  E,  E,  E,  E,  E,  E,  E,  E,  E,  E,  E,  E,  E,  E,  E,  E,  E,  E},
