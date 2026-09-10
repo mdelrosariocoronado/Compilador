@@ -64,7 +64,8 @@ public class Lexer{
                 
                     break; //corta y pasa al siguiente token
                 }
-               
+                
+                // ACCION SEMANTICA
                 this.accumulateCharacter(nextChar);
                 
                 //semanticActionMatrix.doSemanticActions(this.currentState, charRead); //CODIFICAR
