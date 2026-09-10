@@ -32,7 +32,7 @@ public class Token{
 
     @Override
     public String toString() {
-        return "<ID:" + this.getIdToken() + "| Lexeme: "+ this.getLexeme() + "| Line: "+ this.getLine()+ "| Pointer TS: "+ this.getPointerST() + ">";
+        return "<ID:" + this.getIdToken() + "| Lexeme:"+ this.getLexeme() + "| Line: "+ this.getLine()+ "| Pointer TS: "+ this.getPointerST() + ">";
     }
 
 }
