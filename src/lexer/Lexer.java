@@ -1,12 +1,21 @@
 package lexer;
 
 import java.io.FileReader;
+import java.io.FileWriter;
 import java.io.IOException;
+import java.io.PrintWriter;
 import java.io.PushbackReader;
+import java.util.ArrayList;
+import java.util.List;
 
-import model.Token;
+import model.*;
+import parser.ParserVal;
 
 public class Lexer{
+    private final List<LexError> lexErrors = new ArrayList<>();
+    private PrintWriter tokenWriter;
+
+
     public ParserVal yylval;
 
     private final PushbackReader input;
@@ -25,8 +34,10 @@ public class Lexer{
         
         this.currentLine = 1;
         this.currentState = 0;
-
         this.recognizedToken = null;
+
+        this.tokenWriter = new PrintWriter(new FileWriter("tokensRead.txt"));
+
     }
 
     public Token getNextToken() throws IOException {
@@ -58,8 +69,7 @@ public class Lexer{
                 int charRead = CharacterClassifier.getCharColumn(nextChar);
 
                 if (charRead == CharacterClassifier.INVALID) { //no es reconocido por nuestro alfabeto
-                    System.out.println("Caracter Invalido ");
-                    this.registerError(this.currentLine,"Carácter inválido", nextChar);
+                    this.registerError(currentLine, getLexeme(), nextChar);
                     
                     this.resetState();
                     this.clearLexeme();
@@ -87,6 +97,15 @@ public class Lexer{
                 return 0;  // 0 o negativo indica Fin de Archivo (EOF) para Yacc
             }
 
+            //imprimir y guardar
+
+            System.out.println("[LEXER] Token enviado al Parser: " + t);
+            
+            if (tokenWriter != null) {
+                tokenWriter.println(t.toString()); //escribe en archivo
+                tokenWriter.flush();
+            }
+            
             this.yylval = new ParserVal(t); //guarda el objeto token completo dentro 
 
             return t.getIdToken();
@@ -96,6 +115,9 @@ public class Lexer{
             return 0;
         }
     }
+
+
+    //getters y metodos
 
     public int getCurrentLine() {
         return currentLine;
@@ -114,13 +136,32 @@ public class Lexer{
     }
 
     //State methods
+
     public void resetState(){
         this.currentState = 0;
     }
 
-    public void registerError(int lineError, String msg, char errorChar){
-        
-        //ErrorLexico error = new ErrorLexico(currentLine,"Caracter Invalido", "No es valido {nextChar}");
-        // devuelva el error?
+    public void registerError(int lineError, String lexeme, char nextChar){
+        String lexemeError = "Se leyo " + lexeme + " y seguido '"+ nextChar+"'";
+        LexError error = new LexError(currentLine,"ERROR LEXICO", lexemeError);
+        // devuelva el error
+        this.lexErrors.add(error);
     }
+
+    public List<LexError> getErrors(){
+        return lexErrors;
+    }
+
+    public boolean haveErrors() {
+        return !lexErrors.isEmpty();
+    }
+
+    //cerrar archivo de tokens al finalizar la compilación
+
+    public void closeTokensFIle() {
+        if (tokenWriter != null) {
+            tokenWriter.close();
+        }
+    }
+
 }
