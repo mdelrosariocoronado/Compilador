@@ -1,0 +1,4 @@
+<ID:1| Lexeme:x:| Line: 1| Pointer TS: null>
+<ID:1| Lexeme:=1| Line: 1| Pointer TS: null>
+<ID:1| Lexeme:0+| Line: 1| Pointer TS: null>
+<ID:1| Lexeme:y;| Line: 1| Pointer TS: null>
