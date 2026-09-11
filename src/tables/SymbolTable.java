@@ -4,6 +4,8 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 
+import model.SymbolTableEntry;
+
 public class SymbolTable {
 
     private static final Map<String, SymbolTableEntry> table = new HashMap<>();
