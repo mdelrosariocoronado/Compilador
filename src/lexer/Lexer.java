@@ -7,6 +7,8 @@ import java.io.PushbackReader;
 import model.Token;
 
 public class Lexer{
+    public ParserVal yylval;
+
     private final PushbackReader input;
     private final StringBuilder lexemeBuffer;
 
@@ -76,6 +78,24 @@ public class Lexer{
         return this.recognizedToken;
     }
 
+    //Adaptacion para el uso de YACC 
+    public int yylex(){
+        try{
+            Token t = getNextToken(); //solo entrega tokens validos
+
+            if (t == null){
+                return 0;  // 0 o negativo indica Fin de Archivo (EOF) para Yacc
+            }
+
+            this.yylval = new ParserVal(t); //guarda el objeto token completo dentro 
+
+            return t.getIdToken();
+
+        } catch (IOException e){
+            System.out.println("Error de lectura en yylex: "+ e.getMessage());
+            return 0;
+        }
+    }
 
     public int getCurrentLine() {
         return currentLine;
