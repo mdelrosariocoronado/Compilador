@@ -20,12 +20,12 @@ public class TPR {
         Map.entry("COMPTIME", 269),
         Map.entry("TOUS", 270),
         Map.entry("POUT", 271),
-        Map.entry("CADENA", 272),
-        Map.entry(">=", 273),
-        Map.entry("<=", 274),
-        Map.entry("==", 275),
-        Map.entry("!=", 276),
-        Map.entry(":=", 277)        
+        Map.entry(":=", 272), //ASIG
+        Map.entry("!=", 273), //DIST
+        Map.entry("==", 274), //EQUAL
+        Map.entry("<=", 275), //LTE
+        Map.entry(">=", 276)  //GTE 
+        // EN RESTO DEL PROGRAMA SE USA 277 es ID , 278 es CTE  , 279 es CHAIN
     );
 
     public static int getTokenID(String lexema){
