@@ -27,8 +27,8 @@ public class AS6 implements SemanticAction {
             double x = Double.parseDouble(lexemeJava);
 
             if (esValido(x)) {
-                int idToken = TPR.getTokenID("DOUBLEF");
-                return AS7.guardarEnTS(lexer, "CTE_DOUBLEF", idToken);
+                int idToken = 278;
+                return AS7.saveInTS(lexer, "DOUBLEF", idToken);
             } else {
                 lexer.registerError("Constante de punto flotante fuera del rango permitido", lexeme);
 

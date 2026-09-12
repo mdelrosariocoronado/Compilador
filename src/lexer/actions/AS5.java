@@ -2,7 +2,6 @@ package lexer.actions;
 
 import lexer.Lexer;
 import model.Token;
-import tables.TPR;
 
 public class AS5 implements SemanticAction {
     // Verifica el rango especificado (0 < NUM < 255) para las constantes tipo USHORTINT
@@ -13,16 +12,16 @@ public class AS5 implements SemanticAction {
         String lexeme = lexer.getLexeme();
 
         try {
-            String numStr = lexeme.replace("$us", ""); // Aisla la parte numérico removiendo el sufijo $us
-            long valor = Long.parseLong(numStr); // Tomo la cadena de texto y la parseo a un num entero
+            String number_lexeme = lexeme.replace("$us", ""); // Aisla la parte numérico removiendo el sufijo $us
+            long value = Long.parseLong(number_lexeme); // Tomo la cadena de texto y la parseo a un num entero
             
-            long limSup = (long) Math.pow(2, 8) - 1; // 255
+            long upper_limit = (long) Math.pow(2, 8) - 1; // 255
             
-            if (valor > 0 && valor < limSup) {
-                int idToken = TPR.getTokenID("USHORTINT");
-                return AS7.guardarEnTS(lexer, "CTE_USHORTINT", idToken);
+            if (value > 0 && value < upper_limit) {
+                int idToken = 278;
+                return AS7.saveInTS(lexer, "USHORTINT", idToken);
             } else {
-                lexer.registerError("Contante entera fuera del rango permitido con limite " + limSup, lexeme);
+                lexer.registerError( value + " es una constante entera fuera del rango permitido. El limite es" + upper_limit, lexeme);
                 return null;
             }
         } catch (NumberFormatException e) {

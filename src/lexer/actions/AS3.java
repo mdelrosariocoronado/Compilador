@@ -17,15 +17,16 @@ public class AS3 implements SemanticAction{
         
         String lexeme = lexer.getLexeme();
 
+        // S i es palabra reservada -> devuelve token en AS8
         if (TPR.isPR(lexeme)){
-            int idToken = TPR.getTokenID(lexeme);
-            return new Token (idToken, lexeme, lexer.getCurrentLine(), null);
+            return AS8.doSemanticActions(c, lexer);
         }
 
+        //NO es palabra reservada
         if (lexeme.length() > 22) {
-            String lexeme1 = lexeme.substring(0, 22);
-            lexer.registerWarning("El identificador '" + lexeme + "' supera los 22 caracteres. Fue truncado.",lexeme1);
-            lexer.setLexeme(lexeme1);
+            String short_lexeme = lexeme.substring(0, 22);
+            lexer.registerWarning("El identificador '" + lexeme + "' supera los 22 caracteres. Fue truncado.",short_lexeme);
+            lexer.setLexeme(short_lexeme);
         }
 
         if (!idValid(lexeme)) {
