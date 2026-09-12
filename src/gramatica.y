@@ -23,7 +23,7 @@
 %token POUT
 
 /*--Simbolos compuestos--*/
-%token ASIG
+%token ASSIG
 %token DIST
 %token EQUAL
 %token LTE
@@ -53,8 +53,20 @@ declarative_sentence
     | object_declaration
     ;
 
+type
+    : USHORTINT
+    | DOUBLEF
+    | ID
+    ;
+
+/*Preguntar si se puede asignar valores en esta lista de variables ej INT x,y,z = numero random */
+variables_list
+    : variables_list ',' ID
+    | ID
+    ;
+
 func_declaration
-    : type FUNCTION ID '(' formal_parameters ')' declarative_sentences BEGIN executable_sentences END ';'
+    : type FUNCTION ID '(' formal_parameters ')' declarative_sentences BEGIN func_exe_sentences END ';'
     ;
 
 formal_parameters
@@ -66,16 +78,105 @@ formal_parameter
     : type ID
     ;
 
-return /*sentencias_ejecutables_de_la_funcion*/
+real_parameters
+    : expression_list
+    |
+    ;
+
+expression_list
+    : expression
+    : expression_list ',' expression
+    ;
+
+func_exe_sentences
+    : exe_sentences
+    | exe_sentences return
+    | return
+    |
+    ;
+
+exe_sentences
+    : exe_sentences exe_sentence
+    | exe_sentence
+    ;
+
+exe_sentence
+    : assign ';'
+    | control_structure
+    | POUT '(' message_sentece ')' ';'
+    ;
+
+message_sentece
+    : CHAIN    /*ESTA BIEN ESCRITO ESTO?????????????  (SACAMOS LAS COMILLAS)  */
+    | expression
+    ;
+
+return
     : RET '(' expression ')' ';' 
     ;
 
-
-
-
-
-exe_sentences
+class_declaration
+    : CLASS ID BEGIN exe_sentences END ';'
+    | CLASS ID declarative_sentences BEGIN exe_sentences END ';'
     ;
+
+object_declaration
+    : ID variables_list ';'
+    ;
+
+assign
+    : ID ASSIG expression
+    ; 
+
+expression
+    : expression '+' expression
+    | expression '-' expression
+    | expression '*' expression
+    | expression '/' expression
+    | operations
+    ;
+
+operations
+    : ID
+    | CTE
+    | ID '.' ID
+    | ID '('real_parameters')'
+    | ID '.' ID '('real_parameters')'
+    ;
+
+control_structure
+    : IF '(' conditions ')' exe_sentences_block END_IF ';'
+    | IF '(' conditions ')' exe_sentences_block ELSE exe_sentences_block END_IF ';'
+    | REPEAT exe_sentences_block WHILE '(' conditions ')' ';'
+    ;
+
+conditions
+    : expression comparator expression
+    ;
+
+comparator
+    : DIST
+    | EQUAL
+    | LTE
+    | GTE
+    | '<'
+    | '>'
+    ;
+
+exe_sentences_block
+    : exe_sentence
+    | BEGIN exe_sentences END ';'
+    ;
+
+
+
+/*=========== PENDIENTES DE IMPLEMENTAR ===========*/
+
+
+
+
+
+
 
 
 %%
