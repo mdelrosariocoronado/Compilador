@@ -20,7 +20,7 @@ public class TPR {
         Map.entry("COMPTIME", 269),
         Map.entry("TOUS", 270),
         Map.entry("POUT", 271),
-        Map.entry(":=", 272), //ASIG
+        Map.entry(":=", 272), //ASSIG
         Map.entry("!=", 273), //DIST
         Map.entry("==", 274), //EQUAL
         Map.entry("<=", 275), //LTE
