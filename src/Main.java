@@ -5,7 +5,7 @@ import java.util.List;
 
 import lexer.Lexer;
 import model.*;
-//import tables.symbolTable;
+import tables.SymbolTable;
 
 public class Main {
 
@@ -33,10 +33,14 @@ public class Main {
         }
         
 
-        System.out.println("TOKENS RECONOCIDOS:");
+        System.out.println("\nTOKENS RECONOCIDOS:");
         for (Token t: tokensReconocidos){
             System.out.println(t.toString());
         }
+
+        // Imprimir el estado final de la Tabla de Símbolos tras procesar el archivo
+        System.out.println("\nTABLA DE SÍMBOLOS:");
+        tables.SymbolTable.printTableContents();
 
     }
 }

@@ -9,7 +9,7 @@ public class TPR {
         Map.entry("ELSE", 258),
         Map.entry("BEGIN", 259),
         Map.entry("END", 260),
-        Map.entry("UNSHORTINT", 261),
+        Map.entry("USHORTINT", 261),
         Map.entry("DOUBLEF", 262),
         Map.entry("FUNCTION", 263),
         Map.entry("CLASS", 264), 
@@ -19,7 +19,13 @@ public class TPR {
         Map.entry("WHILE", 268), 
         Map.entry("COMPTIME", 269),
         Map.entry("TOUS", 270),
-        Map.entry("POUT", 271)
+        Map.entry("POUT", 271),
+        Map.entry("CADENA", 272),
+        Map.entry(">=", 273),
+        Map.entry("<=", 274),
+        Map.entry("==", 275),
+        Map.entry("!=", 276),
+        Map.entry(":=", 277)        
     );
 
     public static int getTokenID(String lexema){
@@ -28,6 +34,10 @@ public class TPR {
         
     }
     
+    public static boolean isPR(String lexeme) {
+        if (lexeme == null) return false;
+        return palabrasReservadas.containsKey(lexeme.toUpperCase());
+    }
 }
 
 
