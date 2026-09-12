@@ -69,7 +69,8 @@ return /*sentencias_ejecutables_de_la_funcion*/
 
 
 
-------------
+
+
 exe_sentences
     ;
 
