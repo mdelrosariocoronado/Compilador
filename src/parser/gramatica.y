@@ -1,41 +1,78 @@
 %{
-import lexer.Lexer;
-import model.Token;
-import java.io.*;
+    import lexer.Lexer;
+    import model.Token;
+    import java.io.*;
 %}
 
 /* Declaración de Tokens */
+/*--Palabras reservadas--*/
+%token IF
+%token ELSE
+%token BEING
+%token END
+%token UNSHORTINT
+%token DOUBLEF
+%token FUNCTION
+%token CLASS
+%token RET
+%token END_IF
+%token REPEAT
+%token WHILE
+%token COMPTIME
+%token TOUS
+%token POUT
+
 %token ID
 %token CTE
-%token OP_ASIG
-%token OP_SUMA
+
+/*--Simbolos compuestos--*/
+%token ASIG
+%token DIST
+%token EQUAL
+%token LTE
+%token GTE
 
 %%
-/* Reglas Gramaticales (BNF) */
 
 programa 
-    : lista_sentencias { System.out.println("[PARSER] ¡Programa sintácticamente correcto!"); }
+    : declarative_sentences BEGIN exe_sentences END
     ;
 
-lista_sentencias 
-    : lista_sentencias sentencia
-    | sentencia
+declarative_sentences  
+    : declarative_sentences declarative_sentence
+    |
     ;
 
-sentencia 
-    : ID OP_ASIG expresion ';' { System.out.println("[PARSER] Sentencia de asignación reconocida."); }
-    | error ';'                { System.out.println("[PARSER] Error sintáctico en la sentencia. Recuperado en ';'"); }
+declarative_sentence
+    : type variables_list ';'
+    | func_declaration
+    | class_declaration
+    | object_declaration
     ;
 
-expresion 
-    : expresion OP_SUMA termino { System.out.println("[PARSER] Operación suma reconocida."); }
-    | termino
+func_declaration
+    : type FUNCTION ID '(' formal_parameters ')' declarative_sentences BEGIN executable_sentences END ';'
     ;
 
-termino 
-    : ID  { System.out.println("[PARSER] Factor ID: " + $1.sval); }
-    | CTE { System.out.println("[PARSER] Factor CTE: " + $1.sval); }
+formal_parameters
+    : formal_parameters ',' formal_parameter
+    | formal_parameter
     ;
+
+formal_parameter
+    : type ID
+    ;
+
+return /*sentencias_ejecutables_de_la_funcion*/
+    : RET '(' expression ')' ';' 
+    ;
+
+
+
+------------
+exe_sentences
+    ;
+
 
 %%
 
