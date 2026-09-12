@@ -19,7 +19,13 @@ public class TPR {
         Map.entry("WHILE", 268), 
         Map.entry("COMPTIME", 269),
         Map.entry("TOUS", 270),
-        Map.entry("POUT", 271)
+        Map.entry("POUT", 271),
+        Map.entry("CADENA", 272),
+        Map.entry(">=", 273),
+        Map.entry("<=", 274),
+        Map.entry("==", 275),
+        Map.entry("!=", 276),
+        Map.entry(":=", 277)        
     );
 
     public static int getTokenID(String lexema){
@@ -28,6 +34,10 @@ public class TPR {
         
     }
     
+    public static boolean isPR(String lexeme) {
+        if (lexeme == null) return false;
+        return palabrasReservadas.containsKey(lexeme.toUpperCase());
+    }
 }
 
 

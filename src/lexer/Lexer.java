@@ -10,6 +10,7 @@ import java.util.List;
 
 import model.*;
 import parser.ParserVal;
+import lexer.actions.SemanticAction;
 
 public class Lexer{
     private final List<LexError> lexErrors = new ArrayList<>();
@@ -51,20 +52,16 @@ public class Lexer{
                 
                 int nextSymbol = this.input.read(); // Devuelve el caracter leido como un int
 
-                // Control final del archivo:(pushbackreader devuelve -1 al final)
+                // Control de fin del archivo (EOF): (pushbackreader devuelve -1 al final)
                 if (nextSymbol == -1) {
-                    if (this.lexemeBuffer.length()==0) {
+                    if (this.lexemeBuffer.length() == 0) {
                         return null;    // Termino el archivo y no hay nada en el buffer de lexema
                     }
                     nextSymbol = 32;    // Remplaza el simbolo por " " para ir al estado final y procesar el lexema acumulado. 
                 }
 
                 char nextChar = (char) nextSymbol; //casteo el numero ascii de nextSymbol a un char
-                
-                // ACCION SEMANTICA
-                if (nextChar == '\n') {
-                    this.currentLine++;
-                }
+                int charColumn = CharacterClassifier.getCharColumn(nextChar);
 
                 int charRead = CharacterClassifier.getCharColumn(nextChar);
 
@@ -73,18 +70,28 @@ public class Lexer{
                     
                     this.resetState();
                     this.clearLexeme();
-                
-                    break; //corta y pasa al siguiente token
+                    break; // Aborta el token actual y pasa al siguiente
                 }
-                
-                // ACCION SEMANTICA
-                this.accumulateCharacter(nextChar);
-                
-                //semanticActionMatrix.doSemanticActions(this.currentState, charRead); //CODIFICAR
-                this.currentState = TransitionMatrix.getNextState(this.currentState,charRead);  
+
+                // Ejecutar acción semántica
+                SemanticAction action = SemanticActionMatrix.getAction(this.currentState, charColumn);
+                if (action != null) {
+                    Token token = action.doSemanticActions(nextChar, this);
+                    if (token != null) {
+                        this.recognizedToken = token; // Se reconoció un token válido
+                    }
+                }
+
+                // Transición de estado
+                this.currentState = TransitionMatrix.getNextState(this.currentState, charColumn);
+
+                // Si la acción semántica entregó un token, salimos del bucle interno
+                if (this.recognizedToken != null) {
+                    break;
+                }
             } 
-            recognizedToken = new Token(1, getLexeme(), currentLine, null);
         }
+        
         return this.recognizedToken;
     }
 
@@ -130,15 +137,35 @@ public class Lexer{
     public String getLexeme() {
         return this.lexemeBuffer.toString();
     }
-
-    public void accumulateCharacter(char c) {
-        this.lexemeBuffer.append(c);
+    
+    public void setLexeme(String lexeme) {
+        this.lexemeBuffer.setLength(0);
+        this.lexemeBuffer.append(lexeme);
     }
 
-    //State methods
+    public void addCharToLexeme(char c) {
+        this.lexemeBuffer.append(c);
+    }
+    
 
+    // --- Métodos de Estado y Líneas ---
+    
     public void resetState(){
         this.currentState = 0;
+    }
+
+    public void increaseCurrentLine(){
+        this.currentLine++;
+    }
+
+    // --- Gestión de Pushback ---
+
+    public void unread(char c) {
+        try {
+            this.input.unread(c);
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
     }
 
     public void registerError(int lineError, String lexeme, char nextChar){
@@ -163,5 +190,22 @@ public class Lexer{
             tokenWriter.close();
         }
     }
+
+
+    
+
+    
+/* 
+    ARREGLAR ESTOS DOS
+    // --- Reporte de Mensajes ---
+
+    public void reportError(String description) {
+        System.err.println("Línea " + this.currentLine + ": " + description);
+    }
+
+    public void reportWarning(String description) {
+        System.out.println("Línea " + this.currentLine + ": Warning:  " + description);
+    }
+*/
 
 }
