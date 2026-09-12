@@ -36,7 +36,7 @@ public class Lexer{
         this.currentState = 0;
         this.recognizedToken = null;
 
-        this.tokenWriter = new PrintWriter(new FileWriter("tokensRead.txt"));
+        this.tokenWriter = new PrintWriter(new FileWriter("salidas/tokensRead.txt"));
 
     }
 
