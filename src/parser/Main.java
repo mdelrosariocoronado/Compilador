@@ -48,7 +48,7 @@ public class Main {
             //manejo de errores lexicos
             if(myLexer.haveErrors()){
                 System.out.println("\n -----------ERRORES LEXICOS DETECTADOS ---------------");
-                try (PrintWriter writerErrors = new PrintWriter(new FileWriter("lexErrors.txt")))  {
+                try (PrintWriter writerErrors = new PrintWriter(new FileWriter("salidas/lexErrors.txt")))  {
                     for(LexError error: myLexer.getErrors())  {
                         System.err.println(error); //muestra por consola (el err hace que se muestre en rojo)
                         writerErrors.println(error);
