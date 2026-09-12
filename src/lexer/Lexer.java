@@ -158,7 +158,7 @@ public class Lexer{
 
     //cerrar archivo de tokens al finalizar la compilación
 
-    public void closeTokensFIle() {
+    public void closeTokensFile() {
         if (tokenWriter != null) {
             tokenWriter.close();
         }
