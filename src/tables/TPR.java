@@ -9,7 +9,7 @@ public class TPR {
         Map.entry("ELSE", 258),
         Map.entry("BEGIN", 259),
         Map.entry("END", 260),
-        Map.entry("UNSHORTINT", 261),
+        Map.entry("USHORTINT", 261),
         Map.entry("DOUBLEF", 262),
         Map.entry("FUNCTION", 263),
         Map.entry("CLASS", 264), 
