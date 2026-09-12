@@ -65,8 +65,8 @@ public class Lexer{
 
                 int charRead = CharacterClassifier.getCharColumn(nextChar);
 
-                if (charRead == CharacterClassifier.INVALID) { //no es reconocido por nuestro alfabeto
-                    this.registerError(currentLine, getLexeme(), nextChar);
+                if (charRead == CharacterClassifier.INVALID) { // no es reconocido por nuestro alfabeto
+                    this.registerError("Caracter invalido", getLexeme());
                     
                     this.resetState();
                     this.clearLexeme();
