@@ -29,11 +29,11 @@ public class Main {
     
         //lectura de tokens del parser e impresion de errores lexicos
         try {
-            Lexer myLexer = new Lexer(pathFile); //agregar TS
+            Lexer myLexer = new Lexer(pathFile); //agregar TS al parametro
             Parser parser = new Parser(myLexer);
 
             int resultSintacticAnalyse= parser.yyparse();
-            myLexer.closeTokensFIle();
+            myLexer.closeTokensFile();
 
             System.out.println(" Resultado del analisis SINTACTICO - PARSER Y YACC");
             System.out.println("________________________________________________");
