@@ -24,12 +24,12 @@ public class AS3 implements SemanticAction{
 
         if (lexeme.length() > 22) {
             String lexeme1 = lexeme.substring(0, 22);
-            lexer.reportWarning("El identificador '" + lexeme + "' supera los 22 caracteres. Fue truncado a: '" + lexeme1 + "'");
+            lexer.registerWarning("El identificador '" + lexeme + "' supera los 22 caracteres. Fue truncado.",lexeme1);
             lexer.setLexeme(lexeme1);
         }
 
         if (!idValid(lexeme)) {
-            lexer.reportError("Identificador inválido '" + lexeme + "'. Los identificadores solo admiten letras minúsculas, dígitos y '_'.");
+            lexer.registerError("Identificador inválido. Los identificadores solo admiten letras minúsculas, dígitos y '_'.", lexeme);
             return null;
         }
 

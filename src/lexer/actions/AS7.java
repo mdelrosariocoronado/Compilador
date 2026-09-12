@@ -3,7 +3,7 @@ package lexer.actions;
 import lexer.Lexer;
 import model.Token;
 import tables.SymbolTable;
-import tables.SymbolTableEntry;
+import model.SymbolTableEntry;
 
 public class AS7 implements SemanticAction {
     // Alta / Búsqueda en la Tabla de Símbolos (TS)

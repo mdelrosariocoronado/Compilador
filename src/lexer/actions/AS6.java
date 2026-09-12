@@ -1,5 +1,7 @@
 package lexer.actions;
 
+import javax.print.DocFlavor.STRING;
+
 import lexer.Lexer;
 import model.Token;
 import tables.TPR;
@@ -28,11 +30,12 @@ public class AS6 implements SemanticAction {
                 int idToken = TPR.getTokenID("DOUBLEF");
                 return AS7.guardarEnTS(lexer, "CTE_DOUBLEF", idToken);
             } else {
-                lexer.reportError("Constante de punto flotante fuera del rango permitido");
+                lexer.registerError("Constante de punto flotante fuera del rango permitido", lexeme);
+
             }
 
         } catch (NumberFormatException e) {
-            lexer.reportError("Formato de constante de punto flotante inválido");
+            lexer.registerError("Formato de constante de punto flotante inválido", lexeme);
         }
 
         return null;

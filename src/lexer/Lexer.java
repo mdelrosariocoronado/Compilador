@@ -168,11 +168,18 @@ public class Lexer{
         }
     }
 
-    public void registerError(int lineError, String lexeme, char nextChar){
-        String lexemeError = "Se leyo " + lexeme + " y seguido '"+ nextChar+"'";
-        LexError error = new LexError(currentLine,"ERROR LEXICO", lexemeError);
-        // devuelva el error
-        this.lexErrors.add(error);
+
+
+
+    public void registerError(String msg, String lexeme){
+        //agrega a la lista de errores y warnings
+        lexErrors.add(new LexError(this.currentLine, msg, lexeme, false));
+
+    }
+
+    // registra warning 
+    public void registerWarning(String msg, String lexeme) {
+        lexErrors.add(new LexError(this.currentLine, msg, lexeme, true));
     }
 
     public List<LexError> getErrors(){

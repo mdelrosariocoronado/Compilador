@@ -22,11 +22,11 @@ public class AS5 implements SemanticAction {
                 int idToken = TPR.getTokenID("USHORTINT");
                 return AS7.guardarEnTS(lexer, "CTE_USHORTINT", idToken);
             } else {
-                lexer.reportError("Contante entera fuera del rango permitido: " + limSup);
+                lexer.registerError("Contante entera fuera del rango permitido con limite " + limSup, lexeme);
                 return null;
             }
         } catch (NumberFormatException e) {
-            lexer.reportError("Formato de constante entera inválido");
+            lexer.registerError("Formato de constante entera inválido", lexeme);
         }
 
         return null;

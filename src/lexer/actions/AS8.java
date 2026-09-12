@@ -1,6 +1,7 @@
 package lexer.actions;
 
 import lexer.Lexer;
+import model.LexError;
 import model.Token;
 import tables.TPR;
 
@@ -30,9 +31,12 @@ public class AS8 implements SemanticAction {
             }
         }
         
-        lexer.reportError("Operador o símbolo no reconocido o incompleto '" + lexeme + "'.");
+        // si no es los otros casos registra el error en su objeto de LexError 
+
+        lexer.registerError("Operador o símbolo no reconocido o incompleto", lexeme);
+        
+
         return null;
     }    
     
 }
-    

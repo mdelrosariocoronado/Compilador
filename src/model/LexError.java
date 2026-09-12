@@ -1,22 +1,38 @@
 package model;
 
 public class LexError {
-    private final int nroLinea;
-    private final String descripcion;
-    private final String lexemaFallo; // ERROR/WARNING
+    private final int line_number;
+    private final String msg;
+    private final String lexemeChar;
+    private final boolean isWarning;
 
-    public LexError(int nroLinea, String descripcion, String lexemaFallo) {
-        this.nroLinea = nroLinea;
-        this.descripcion = descripcion;
-        this.lexemaFallo = lexemaFallo;
+    // errores comunes
+    public LexError(int line_number, String msg, String lexemeChar) {
+        this(line_number, msg, lexemeChar, false);
     }
 
-    public int getNroLinea() { return nroLinea; }
-    public String getDescripcion() { return descripcion; }
-    public String getLexemaFallo() { return lexemaFallo; }
+    // constructor para distingir warnings 
+    public LexError(int line_number, String msg, String lexemeChar, boolean isWarning) {
+        this.line_number = line_number;
+        this.msg = msg;
+        this.lexemeChar = lexemeChar;
+        this.isWarning = isWarning;
+    }
 
+    public int getline_number() { return line_number; }
+    public String getmsg() { return msg; }
+    public String getlexemeChar() { return lexemeChar; }
+    public boolean isWarning() { return isWarning; }
+
+    
+    //formato para consola y reporte
+    
     @Override
     public String toString() {
-        return String.format("[%s] Línea %d: %s", lexemaFallo, nroLinea, descripcion);
+        String etiqueta = isWarning ? "WARNING" : "ERROR LÉXICO";
+        if (lexemeChar != null && !lexemeChar.isEmpty()) {
+            return String.format("Línea %d [%s]: %s -> '%s'", line_number, etiqueta, msg, lexemeChar);
+        }
+        return String.format("Línea %d [%s]: %s", line_number, etiqueta, msg);
     }
 }
