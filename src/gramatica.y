@@ -22,15 +22,18 @@
 %token TOUS
 %token POUT
 
-%token ID
-%token CTE
-
 /*--Simbolos compuestos--*/
 %token ASIG
 %token DIST
 %token EQUAL
 %token LTE
 %token GTE
+
+/*--tipos*/
+
+%token ID
+%token CTE
+%token CHAIN 
 
 %%
 
