@@ -48,6 +48,7 @@ declarative_sentences
 
 declarative_sentence
     : type variables_list ';'
+    | COMPTIME type variables_list ';'
     | func_declaration
     | class_declaration
     | object_declaration
@@ -126,6 +127,7 @@ object_declaration
 
 assign
     : ID ASSIG expression
+    | ID '[' expression ']' '=' expression /* --TEMA 29 (Consideramos que se pueda hacer x+1, etc)-- */
     ; 
 
 expression
@@ -140,8 +142,24 @@ operations
     : ID
     | CTE
     | ID '.' ID
-    | ID '('real_parameters')'
-    | ID '.' ID '('real_parameters')'
+    | ID '('real_parameters')' parameters_order
+    | ID '.' ID '('real_parameters')' parameters_order
+    | inline_assig /* --TEMA 18-- */
+    | TOUS '(' expression ')' ';' /* --TEMA 34 -- */
+    ;
+
+parameters_order /* --TEMA 20-- */
+    | '[' constants_list ']'
+    |
+    ;
+
+constants_list
+    : CTE
+    : constants_list ',' CTE
+    ;
+
+inline_assig
+    : ID '=' expression
     ;
 
 control_structure
@@ -167,6 +185,7 @@ exe_sentences_block
     : exe_sentence
     | BEGIN exe_sentences END ';'
     ;
+
 
 
 
