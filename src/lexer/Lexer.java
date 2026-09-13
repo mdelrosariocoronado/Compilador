@@ -31,7 +31,7 @@ public class Lexer{
     //Constructor
     public Lexer(String filePath, SymbolTable TS) throws IOException {
         FileReader reader = new FileReader(filePath);
-        
+
 
         this.input = new PushbackReader(reader, 5); // El segundo parámetro al constructor del PushbackReader representa el tamaño del búfer de retroceso (pushback buffer size).
         this.lexemeBuffer = new StringBuilder();
@@ -63,7 +63,7 @@ public class Lexer{
                     nextSymbol = 32;    // Remplaza el simbolo por " " para ir al estado final y procesar el lexema acumulado. 
                 }
 
-                char nextChar = (char) nextSymbol; //casteo el numero ascii de nextSymbol a un char
+                char nextChar = (char) nextSymbol; //casteo el numero ascii de nextSymbol a un char                
                 int charColumn = CharacterClassifier.getCharColumn(nextChar);
 
                 int charRead = CharacterClassifier.getCharColumn(nextChar);
@@ -153,8 +153,8 @@ public class Lexer{
     public void addCharToLexeme(char c) {
         this.lexemeBuffer.append(c);
     }
-    
 
+    
     // --- Métodos de Estado y Líneas ---
     
     public void resetState(){
