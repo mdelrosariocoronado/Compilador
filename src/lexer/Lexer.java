@@ -123,6 +123,10 @@ public class Lexer{
         }
     }
 
+    public ParserVal getYYLVal() {
+        return this.yylval; // O adaptar según el atributo que guarde el valor en tu Lexer
+    }
+
 
     //getters y metodos
 
