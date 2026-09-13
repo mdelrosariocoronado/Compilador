@@ -27,17 +27,19 @@ END
 mi_clase a1, a2;  
 
 BEGIN
-  
-    x := 10$us + 20$us * 3$us;
-    f1 := 3.14d+0;
+
+POUT(' Hola mundo desde el compilador ');
+
+x := 10$us + 20$us * 3$us;
+f1 := 3.14d+0;
 
 
-    a1[0$i] = 25$us;
-    a1[x] = 50$us;
+a1[0$i] = 25$us;
+a1[x] = 50$us;
 
-    x := y = 2$us;                         
-    f2 := calc_promedio(f1 = 3.0d+0);  
-    z := x + (y = 4$us);                    
+x := y = 2$us;                         
+f2 := calc_promedio(f1 = 3.0d+0);  
+z := x + (y = 4$us);                    
 
     x := tous(f1);                        
     z := tous(f1 * 2.5d+0) + 5$us;         
@@ -46,7 +48,5 @@ BEGIN
     IF ( x > 20$us )
         POUT(' x es mayor a 20 ');
     END_IF;          
-
-    POUT(' Hola mundo desde el compilador ');
 
 END

@@ -3,7 +3,7 @@
 >= <=
 >< == !=
 ( hola ) , 'todo bien!! '
-    variable_1 := 5;
+    variable_1 := 5$us;
 
 IF
 ElSe

@@ -18,8 +18,9 @@ public class AS3 implements SemanticAction{
         String lexeme = lexer.getLexeme();
 
         // S i es palabra reservada -> devuelve token en AS8
-        if (TPR.isPR(lexeme)){
-            return AS8.doSemanticActions(c, lexer);
+        if (TPR.isPR(lexeme)) {
+            int idToken = TPR.getTokenID(lexeme);
+            return new Token(idToken, lexeme, lexer.getCurrentLine(), null);
         }
 
         //NO es palabra reservada

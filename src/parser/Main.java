@@ -2,6 +2,7 @@ package parser;
 // actua como consumidor de tokens de prueba (todavia sin implementar Yacc)
 
 import java.io.FileWriter;
+import java.io.IOException;
 import java.io.PrintWriter;
 import java.util.ArrayList;
 import java.util.List;
@@ -21,6 +22,56 @@ public class Main {
                 return; //cortar ejecucion
         }
         String pathFile = args[0];
+
+
+        try {
+            // Se instancia el Lexer pasándole el archivo y la Tabla de Símbolos
+            Lexer lexer = new Lexer(pathFile, TS);
+            Token token;
+
+            System.out.println("====== INICIO ANÁLISIS LÉXICO ======");
+
+            // Bucle que lee hasta llegar a Fin de Archivo (EOF devuelve null)
+            while ((token = lexer.getNextToken()) != null) {
+                System.out.println(String.format(
+                    "Línea %-3d | Token ID: %-4d | Tipo: %-15s | Lexema: '%s'",
+                    token.getLine(),
+                    token.getIdToken(),
+                    (token.getIdToken() < 256 ? "ASCII ('" + token.getIdToken() + "')" : "DEFINIDO"),
+                    token.getLexeme()
+                ));
+            }
+
+            System.out.println("====== FIN ANÁLISIS LÉXICO ======");
+
+            // Imprimir errores y advertencias detectados si los hubiera
+            if (lexer.haveErrors()) {
+                System.out.println("\n[ERRORES Y ADVERTENCIAS LÉXICAS]");
+                lexer.getErrors().forEach(err -> System.out.println(err));
+            }
+
+            lexer.closeTokensFile();
+
+        } catch (IOException e) {
+            System.err.println("Error al leer el archivo de entrada: " + e.getMessage());
+            e.printStackTrace();
+        }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
         System.out.println("________________________________________________");
         System.out.println(" COMPILACION (TP1 - LEXICO / TP2 - SINTACTICO");

@@ -192,9 +192,9 @@ public Parser(Lexer lexer) {
 }
 
 private int yylex() {
-    /* Delega directamente el trabajo al yylex() que ya tenés en tu Lexer */
-    this.yylval = lexer.getYYLVal(); // Asigna el atributo/Token a la variable de YACC
-    return lexer.yylex();            // Retorna el ID del token
+    int token = lexer.yylex();
+    this.yylval = lexer.getYYLVal();
+    return token;
 }
 
 private void yyerror(String msg) {
