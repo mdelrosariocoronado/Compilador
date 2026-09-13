@@ -17,11 +17,11 @@ public class AS5 implements SemanticAction {
             
             long upper_limit = (long) Math.pow(2, 8) - 1; // 255
             
-            if (value > 0 && value < upper_limit) {
+            if (value >= 0 && value < upper_limit) {
                 int idToken = 278;
                 return AS7.saveInTS(lexer, "USHORTINT", idToken);
             } else {
-                lexer.registerError( value + " es una constante entera fuera del rango permitido. El limite es" + upper_limit, lexeme);
+                lexer.registerError( value + " es una constante entera fuera del rango permitido. El limite es de o a " + upper_limit, lexeme);
                 return null;
             }
         } catch (NumberFormatException e) {
