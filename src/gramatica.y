@@ -4,13 +4,16 @@
     import java.io.*;
 %}
 
+%left '+' '-'
+%left '*' '/'
+
 /* Declaración de Tokens */
 /*--Palabras reservadas--*/
 %token IF
 %token ELSE
-%token BEING
+%token BEGIN
 %token END
-%token UNSHORTINT
+%token USHORTINT
 %token DOUBLEF
 %token FUNCTION
 %token CLASS
@@ -43,7 +46,7 @@ programa
 
 declarative_sentences  
     : declarative_sentences declarative_sentence
-    |
+    | 
     ;
 
 declarative_sentence
@@ -81,12 +84,12 @@ formal_parameter
 
 real_parameters
     : expression_list
-    |
+    | 
     ;
 
 expression_list
     : expression
-    : expression_list ',' expression
+    | expression_list ',' expression
     ;
 
 func_exe_sentences
@@ -102,7 +105,7 @@ exe_sentences
     ;
 
 exe_sentence
-    : assign ';'
+    : assignation ';'
     | control_structure
     | POUT '(' message_sentece ')' ';'
     ;
@@ -125,7 +128,7 @@ object_declaration
     : ID variables_list ';'
     ;
 
-assign
+assignation
     : ID ASSIG expression
     | ID '[' expression ']' '=' expression /* --TEMA 29 (Consideramos que se pueda hacer x+1, etc)-- */
     ; 
@@ -145,17 +148,17 @@ operations
     | ID '('real_parameters')' parameters_order
     | ID '.' ID '('real_parameters')' parameters_order
     | inline_assig /* --TEMA 18-- */
-    | TOUS '(' expression ')' ';' /* --TEMA 34 -- */
+    | TOUS '(' expression ')' /* --TEMA 34 -- */
     ;
 
 parameters_order /* --TEMA 20-- */
-    | '[' constants_list ']'
-    |
+    : '[' constants_list ']'
+    | 
     ;
 
 constants_list
     : CTE
-    : constants_list ',' CTE
+    | constants_list ',' CTE
     ;
 
 inline_assig
@@ -186,43 +189,22 @@ exe_sentences_block
     | BEGIN exe_sentences END ';'
     ;
 
-
-
-
-/*=========== PENDIENTES DE IMPLEMENTAR ===========*/
-
-
-
-
-
-
-
-
 %%
 
 /* Código Java auxiliar */
 
-
 private Lexer lexer;
 
-// Agregá este constructor explicitamente:
 public Parser(Lexer lexer) {
     this.lexer = lexer;
 }
 
-
-// Simulación de un Lexer MOCK para probar el Parser de forma aislada
-private int index = 0;
-
-// Lista de tokens simulados que simulamos leer del archivo: x := 10 + y ;
-private int[] mockTokens = { ID, OP_ASIG, CTE, OP_SUMA, ID, (int)';', 0 };
-private String[] mockLexemas = { "x", ":=", "10", "+", "y", ";", "EOF" };
-
 private int yylex() {
-    return lexer.yylex();
+    /* Delega directamente el trabajo al yylex() que ya tenés en tu Lexer */
+    this.yylval = lexer.getYYLVal(); // Asigna el atributo/Token a la variable de YACC
+    return lexer.yylex();            // Retorna el ID del token
 }
 
-// Método obligatorio yyerror() exigido por YACC
-public void yyerror(String s) {
-    System.err.println("[ERROR SINTÁCTICO] " + s);
+private void yyerror(String msg) {
+    System.err.println("Error sintáctico en la línea " + lexer.getCurrentLine() + ": " + msg);
 }
