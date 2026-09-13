@@ -116,7 +116,7 @@ return
     ;
 
 class_declaration
-    : CLASS ID declarative_sentences BEGIN exe_sentences END 
+    : CLASS ID BEGIN declarative_sentences BEGIN exe_sentences END END
     ;
 
 
