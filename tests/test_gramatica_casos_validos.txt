@@ -1,0 +1,46 @@
+programa_1
+
+USHORTINT x, y, z;
+DOUBLEF f1, f2;
+
+CLASS MiClase 
+BEGIN
+    USHORTINT atributo1;
+    DOUBLEF atributo2;
+
+    CLASS ClaseAnidada 
+        USHORTINT subAtributo;
+END;
+
+
+MiClase a1, a2;
+
+FUNCTION calcularPromedio(DOUBLEF p1) 
+BEGIN
+    USHORTINT temp;
+    DOUBLEF acumulador;
+
+    temp := 10$us;
+    acumulador := p1;
+    
+    RET tous(acumulador);
+END;
+
+
+x := 10$us + 20$us * 3$us;
+f1 := 3.14d+0;
+
+a1[0$i] := 25$us;
+a1[x] := 50$us;
+z := a1[0$i] + a1[x];
+
+x := y = 2$us;                         
+f2 := calcularPromedio(f1 = 3.0d+0);  
+z := x + y = 4$us;                    
+
+x := tous(f1);                        
+z := tous(f1 * 2.5d+0) + 5$us;         
+a1[tous(f2)] := 100$us;               
+
+
+POUT({Hola mundo desde el compilador});
