@@ -1,0 +1,1 @@
+Línea 27 [ERROR LÉXICO]: 0 es una constante entera fuera del rango permitido. El limite es255 -> '0$us'
