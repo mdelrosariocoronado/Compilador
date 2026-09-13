@@ -4,8 +4,6 @@
     import java.io.*;
 %}
 
-%left '+' '-'
-%left '*' '/'
 
 /* Declaración de Tokens */
 /*--Palabras reservadas--*/
@@ -38,10 +36,14 @@
 %token CTE
 %token CHAIN 
 
+%right '=' ASSIG
+%left '+' '-'
+%left '*' '/'
+
 %%
 
 programa 
-    : declarative_sentences BEGIN exe_sentences END
+    : ID ';' declarative_sentences BEGIN exe_sentences END 
     ;
 
 declarative_sentences  
@@ -54,7 +56,6 @@ declarative_sentence
     | COMPTIME type variables_list ';'
     | func_declaration
     | class_declaration
-    | object_declaration
     ;
 
 type
@@ -70,7 +71,7 @@ variables_list
     ;
 
 func_declaration
-    : type FUNCTION ID '(' formal_parameters ')' declarative_sentences BEGIN func_exe_sentences END ';'
+    : type FUNCTION ID '(' formal_parameters ')' declarative_sentences BEGIN exe_sentences END 
     ;
 
 formal_parameters
@@ -92,12 +93,6 @@ expression_list
     | expression_list ',' expression
     ;
 
-func_exe_sentences
-    : exe_sentences
-    | exe_sentences return
-    | return
-    |
-    ;
 
 exe_sentences
     : exe_sentences exe_sentence
@@ -107,10 +102,11 @@ exe_sentences
 exe_sentence
     : assignation ';'
     | control_structure
-    | POUT '(' message_sentece ')' ';'
+    | POUT '(' message_sentence ')' ';'
+    | return
     ;
 
-message_sentece
+message_sentence
     : CHAIN    /*ESTA BIEN ESCRITO ESTO?????????????  (SACAMOS LAS COMILLAS)  */
     | expression
     ;
@@ -120,13 +116,9 @@ return
     ;
 
 class_declaration
-    : CLASS ID BEGIN exe_sentences END ';'
-    | CLASS ID declarative_sentences BEGIN exe_sentences END ';'
+    : CLASS ID declarative_sentences BEGIN exe_sentences END 
     ;
 
-object_declaration
-    : ID variables_list ';'
-    ;
 
 assignation
     : ID ASSIG expression
@@ -186,7 +178,7 @@ comparator
 
 exe_sentences_block
     : exe_sentence
-    | BEGIN exe_sentences END ';'
+    | BEGIN exe_sentences END 
     ;
 
 %%
