@@ -10,6 +10,7 @@ import java.util.List;
 
 import model.*;
 import parser.ParserVal;
+import tables.SymbolTable;
 import lexer.actions.SemanticAction;
 
 public class Lexer{
@@ -28,8 +29,10 @@ public class Lexer{
     private Token recognizedToken;
 
     //Constructor
-    public Lexer(String filePath) throws IOException {
+    public Lexer(String filePath, SymbolTable TS) throws IOException {
         FileReader reader = new FileReader(filePath);
+        
+
         this.input = new PushbackReader(reader, 5); // El segundo parámetro al constructor del PushbackReader representa el tamaño del búfer de retroceso (pushback buffer size).
         this.lexemeBuffer = new StringBuilder();
         
@@ -201,22 +204,5 @@ public class Lexer{
             tokenWriter.close();
         }
     }
-
-
-    
-
-    
-/* 
-    ARREGLAR ESTOS DOS
-    // --- Reporte de Mensajes ---
-
-    public void reportError(String description) {
-        System.err.println("Línea " + this.currentLine + ": " + description);
-    }
-
-    public void reportWarning(String description) {
-        System.out.println("Línea " + this.currentLine + ": Warning:  " + description);
-    }
-*/
 
 }

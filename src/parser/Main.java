@@ -29,7 +29,7 @@ public class Main {
     
         //lectura de tokens del parser e impresion de errores lexicos
         try {
-            Lexer myLexer = new Lexer(pathFile); //agregar TS al parametro
+            Lexer myLexer = new Lexer(pathFile, TS); 
             Parser parser = new Parser(myLexer);
 
             int resultSintacticAnalyse= parser.yyparse();
@@ -62,7 +62,7 @@ public class Main {
 
             
         } catch (Exception e) {
-                System.err.println("Error al escribir tokens.txt: " + e.getMessage());
+                System.err.println("Error al escribir tokensRead: " + e.getMessage());
         }
 
         // REPORTE DE TABLA DE SÍMBOLOS
