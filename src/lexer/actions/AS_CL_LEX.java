@@ -3,7 +3,7 @@ package lexer.actions;
 import lexer.Lexer;
 import model.Token;
 
-public class AS9 implements SemanticAction {
+public class AS_CL_LEX implements SemanticAction {
 
     @Override
     public Token doSemanticActions(char c, Lexer lexer) {

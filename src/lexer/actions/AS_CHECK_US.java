@@ -3,12 +3,17 @@ package lexer.actions;
 import lexer.Lexer;
 import model.Token;
 
-public class AS5 implements SemanticAction {
+public class AS_CHECK_US implements SemanticAction {
     // Verifica el rango especificado (0 < NUM < 255) para las constantes tipo USHORTINT
+
+    private static final SemanticAction AS_ADD_LEX = new AS_ADD_LEX();
+    private static final SemanticAction AS_TS_US = new AS_TS_US();
 
     @Override
     public Token doSemanticActions(char c, Lexer lexer) {
-        lexer.addCharToLexeme(c);
+        
+        AS_ADD_LEX.doSemanticActions(c, lexer);
+
         String lexeme = lexer.getLexeme();
 
         try {
@@ -18,8 +23,7 @@ public class AS5 implements SemanticAction {
             long upper_limit = (long) Math.pow(2, 8) - 1; // 255
             
             if (value >= 0 && value < upper_limit) {
-                int idToken = 278;
-                return AS7.saveInTS(lexer, "USHORTINT", idToken);
+                return AS_TS_US.doSemanticActions(c, lexer);
             } else {
                 lexer.registerError( value + " es una constante entera fuera del rango permitido. El limite es de o a " + upper_limit, lexeme);
                 return null;

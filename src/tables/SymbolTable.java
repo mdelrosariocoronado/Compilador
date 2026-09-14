@@ -4,7 +4,9 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 
+import lexer.Lexer;
 import model.SymbolTableEntry;
+import model.Token;
 
 public class SymbolTable {
 
@@ -16,6 +18,17 @@ public class SymbolTable {
             table.put(lexeme, newEntry);
         }
         return table.get(lexeme);
+    }
+
+    // Método centralizado para dar de alta en TS y retornar el Token
+    public static Token saveInTS(Lexer lexer, String tokenType, int idToken) {
+        String lexeme = lexer.getLexeme();
+
+        SymbolTableEntry entry = SymbolTable.lookupOrInsert(lexeme, tokenType);
+
+        Integer pointerST = entry.hashCode();
+
+        return new Token(idToken, lexeme, lexer.getCurrentLine(), pointerST);
     }
 
     public static boolean contains(String lexeme) {

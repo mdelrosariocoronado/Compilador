@@ -1,12 +1,9 @@
 package lexer.actions;
 
-import javax.print.DocFlavor.STRING;
-
 import lexer.Lexer;
 import model.Token;
-import tables.TPR;
 
-public class AS6 implements SemanticAction {
+public class AS_CHECK_DF implements SemanticAction {
     // Constantes de punto flotante de 64 bits
 
     // Defino los rangos
@@ -15,6 +12,9 @@ public class AS6 implements SemanticAction {
 
     private static final double minNeg = -1.7976931348623157e+308;
     private static final double maxNeg = -2.2250738585072014e-308;
+
+    private static final SemanticAction AS_TS_DF = new AS_TS_DF();
+
 
     @Override
     public Token doSemanticActions(char c, Lexer lexer) {
@@ -27,8 +27,7 @@ public class AS6 implements SemanticAction {
             double x = Double.parseDouble(lexemeJava);
 
             if (esValido(x)) {
-                int idToken = 278;
-                return AS7.saveInTS(lexer, "DOUBLEF", idToken);
+                return AS_TS_DF.doSemanticActions(c, lexer);
             } else {
                 lexer.registerError("Constante de punto flotante fuera del rango permitido", lexeme);
 

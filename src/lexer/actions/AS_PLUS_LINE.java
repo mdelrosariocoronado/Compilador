@@ -3,13 +3,12 @@ package lexer.actions;
 import lexer.Lexer;
 import model.Token;
 
-public class AS2 implements SemanticAction{
-    // Concatena los caracteres leídos en el buffer
+public class AS_PLUS_LINE implements SemanticAction{
+    // Incrementa el contador de líneas 
     
     @Override
     public Token doSemanticActions(char c, Lexer lexer) {
-        lexer.addCharToLexeme(c);
+        lexer.increaseCurrentLine();
         return null;
     }
-    
 }

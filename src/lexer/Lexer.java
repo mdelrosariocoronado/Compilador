@@ -70,9 +70,6 @@ public class Lexer{
 
                 if (charRead == CharacterClassifier.INVALID) { // no es reconocido por nuestro alfabeto
                     this.registerError("Caracter invalido", getLexeme());
-                    
-                    this.resetState();
-                    this.clearLexeme();
                     break; // Aborta el token actual y pasa al siguiente
                 }
 
@@ -143,6 +140,10 @@ public class Lexer{
 
     public String getLexeme() {
         return this.lexemeBuffer.toString();
+    }
+
+    public int getLexemeSize() {
+        return this.lexemeBuffer.toString().length();
     }
     
     public void setLexeme(String lexeme) {
