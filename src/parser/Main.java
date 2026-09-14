@@ -4,8 +4,6 @@ package parser;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.io.PrintWriter;
-import java.util.ArrayList;
-import java.util.List;
 
 import lexer.Lexer;
 import model.*;
@@ -60,24 +58,10 @@ public class Main {
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
         System.out.println("________________________________________________");
         System.out.println(" COMPILACION (TP1 - LEXICO / TP2 - SINTACTICO");
         System.out.println("________________________________________________");
 
-    
         //lectura de tokens del parser e impresion de errores lexicos
         try {
             Lexer myLexer = new Lexer(pathFile, TS); 
@@ -95,7 +79,6 @@ public class Main {
                 System.err.println("[ATENCIÓN] La compilación finalizó con errores.");
             }
 
-
             //manejo de errores lexicos
             if(myLexer.haveErrors()){
                 System.out.println("\n -----------ERRORES LEXICOS DETECTADOS ---------------");
@@ -109,9 +92,7 @@ public class Main {
                 }
             } else {
                 System.out.println("\n[OK] No se detectaron errores léxicos.");
-            }
-
-            
+            }            
         } catch (Exception e) {
                 System.err.println("Error al escribir tokensRead: " + e.getMessage());
         }
@@ -120,7 +101,7 @@ public class Main {
         System.out.println("\n________________________________________________");
         System.out.println("  REPORTE FINAL: TABLA DE SÍMBOLOS");
         System.out.println("\n________________________________________________");
-        TS.printTableContents();
+        SymbolTable.printTableContents();
 
 
     }
