@@ -17,11 +17,11 @@ identificador_val           {{Identificador correcto}}
 {{
     La idea es probar que el contador de lineas funcione correctamente
 }}
-
+linea20
 {
     Falta un par de llaves
 }
-
+linea24
 {{Comentario {{Con otro comentario?}} es valido? }}
 
 {{Comentario Con otro comentario roto} es valido? }}
