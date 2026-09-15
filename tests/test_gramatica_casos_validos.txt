@@ -28,7 +28,7 @@ mi_clase a1, a2;
 BEGIN
 
 POUT(' Hola mundo desde el compilador ');
-
+{{negativa := -0.1d-10;  sacar comentario cuando se validen los negativos en sintactico}}
 x := 10$us + 20$us * 3$us;
 f1 := 3.14d+0;
 
