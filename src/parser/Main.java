@@ -23,26 +23,25 @@ public class Main {
 
 
         try {
-            // Se instancia el Lexer pasándole el archivo y la Tabla de Símbolos
+            //PRUEBA PARA VER LEXEMAS RECONOCIDOS
             Lexer lexer = new Lexer(pathFile, TS);
             Token token;
 
-            System.out.println("====== INICIO ANÁLISIS LÉXICO ======");
+            System.out.println("_________ INICIO ANÁLISIS LÉXICO _________");
 
             // Bucle que lee hasta llegar a Fin de Archivo (EOF devuelve null)
             while ((token = lexer.getNextToken()) != null) {
                 System.out.println(String.format(
-                    "Línea %-3d | Token ID: %-4d | Tipo: %-15s | Lexema: '%s'",
+                    "Línea %-3d | Token ID: %-4d | Lexema: '%s'",
                     token.getLine(),
                     token.getIdToken(),
-                    (token.getIdToken() < 256 ? "ASCII ('" + token.getIdToken() + "')" : "DEFINIDO"),
                     token.getLexeme()
                 ));
             }
 
-            System.out.println("====== FIN ANÁLISIS LÉXICO ======");
+            System.out.println("_________ FIN ANÁLISIS LÉXICO _________");
 
-            // Imprimir errores y advertencias detectados si los hubiera
+            // imprimir errores y warnings detectados 
             if (lexer.haveErrors()) {
                 System.out.println("\n[ERRORES Y ADVERTENCIAS LÉXICAS]");
                 lexer.getErrors().forEach(err -> System.out.println(err));
