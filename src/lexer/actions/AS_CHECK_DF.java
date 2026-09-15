@@ -14,11 +14,11 @@ public class AS_CHECK_DF implements SemanticAction {
     private static final double maxNeg = -2.2250738585072014e-308;
 
     private static final SemanticAction AS_TS_DF = new AS_TS_DF();
-
+    private static final SemanticAction AS_UNREAD = new AS_UNREAD();
 
     @Override
     public Token doSemanticActions(char c, Lexer lexer) {
-        lexer.unread(c);
+        AS_UNREAD.doSemanticActions(c, lexer);
 
         String lexeme = lexer.getLexeme();
 
