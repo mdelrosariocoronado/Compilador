@@ -21,42 +21,6 @@ public class Main {
         }
         String pathFile = args[0];
 
-
-        try {
-            //PRUEBA PARA VER LEXEMAS RECONOCIDOS
-            Lexer lexer = new Lexer(pathFile, TS);
-            Token token;
-
-            System.out.println("_________ INICIO ANÁLISIS LÉXICO _________");
-
-            // Bucle que lee hasta llegar a Fin de Archivo (EOF devuelve null)
-            while ((token = lexer.getNextToken()) != null) {
-                System.out.println(String.format(
-                    "Línea %-3d | Token ID: %-4d | Lexema: '%s'",
-                    token.getLine(),
-                    token.getIdToken(),
-                    token.getLexeme()
-                ));
-            }
-
-            System.out.println("_________ FIN ANÁLISIS LÉXICO _________");
-
-            // imprimir errores y warnings detectados 
-            if (lexer.haveErrors()) {
-                System.out.println("\n[ERRORES Y ADVERTENCIAS LÉXICAS]");
-                lexer.getErrors().forEach(err -> System.out.println(err));
-            }
-
-            lexer.closeTokensFile();
-
-        } catch (IOException e) {
-            System.err.println("Error al leer el archivo de entrada: " + e.getMessage());
-            e.printStackTrace();
-        }
-
-
-
-
         System.out.println("________________________________________________");
         System.out.println(" COMPILACION (TP1 - LEXICO / TP2 - SINTACTICO");
         System.out.println("________________________________________________");

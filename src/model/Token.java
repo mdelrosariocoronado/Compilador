@@ -1,4 +1,5 @@
 package model;
+import tables. *;
 
 
 public class Token{
@@ -32,7 +33,26 @@ public class Token{
 
     @Override
     public String toString() {
-        return " Line: "+ this.getLine() + " | ID:" + this.getIdToken() + "| Lexeme:"+ this.getLexeme() + "| ACA PONER TIPO QUE ES EL TOKEN"+ ""+ "| Pointer TS: "+ this.getPointerST();
+        String tipo;
+        String ptrTS;
+
+        if (this.getPointerST() != null) {
+            SymbolTableEntry ts_dir = SymbolTable.getEntry(this.getLexeme());
+            tipo = (ts_dir != null) ? ts_dir.getTokenType() : "IDENTIFICADOR";
+            ptrTS = String.valueOf(this.getPointerST());
+        } else {
+            tipo = "PALABRA RESERVADA";
+            ptrTS = " - ";
+        }
+
+        return String.format(
+            "[LEXER] Line: %-4d | Token ID: %-5d | TIPO: %-18s | Pointer TS: %-18s | Lexema: %s",
+            this.getLine(),
+            this.getIdToken(),
+            tipo,
+            ptrTS,
+            this.getLexeme()
+        );
     }
 
 }

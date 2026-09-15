@@ -106,7 +106,7 @@ public class Lexer{
 
             //imprimir y guardar
 
-            System.out.println("[LEXER] Token enviado al Parser: " + t);
+            System.out.println(t);
             
             if (tokenWriter != null) {
                 tokenWriter.println(t.toString()); //escribe en archivo
