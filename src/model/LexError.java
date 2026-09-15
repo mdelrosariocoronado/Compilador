@@ -27,7 +27,8 @@ public class LexError {
     
     //formato para consola y reporte
     
-    @Override
+    
+}@Override
     public String toString() {
         String etiqueta = isWarning ? "WARNING" : "ERROR LÉXICO";
         if (lexemeChar != null && !lexemeChar.isEmpty()) {
@@ -35,4 +36,3 @@ public class LexError {
         }
         return String.format("Línea %d [%s]: %s", line_number, etiqueta, msg);
     }
-}
