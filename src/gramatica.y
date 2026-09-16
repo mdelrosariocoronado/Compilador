@@ -9,6 +9,7 @@
 
 
 /* ===== Palabras reservadas ===== */
+
 %token IF
 %token ELSE
 %token BEGIN
