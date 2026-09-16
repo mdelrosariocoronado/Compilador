@@ -1,0 +1,16 @@
+{{ --- CASOS VÁLIDOS --- }}
+miVariable := 123$us;
+precio := 12.5;
+exponente := 3.0d-2;
+mensaje := 'Hola mundo';
+
+{{ --- CASOS DE WARNING ('W') --- }}
+identificador_super_largo_de_mas_de_22_caracteres := 5$us;
+flotanteIncompleto := 123.;
+flotanteSinPunto := 123d5;
+
+{{ --- CASOS DE ERROR ('E') --- }}
+caracterInvalido @ 10$us;
+operadorIncompleto : 5;
+comentarioMalIniciado { esto no es un comentario;
+cadenaNoCerrada := 'texto sin comilla de cierre

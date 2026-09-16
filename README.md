@@ -40,7 +40,7 @@ compilador/
     -- *model*: Modelos de datos
         
         --- Token.java  : para guardar el tipo de token y su lexema o referencia
-        --- ErrorLexico.java
+        --- LexError.java
 
 
 -  *tests*
