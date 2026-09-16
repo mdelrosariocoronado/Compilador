@@ -1,6 +1,6 @@
-programa_1;
+programa_1
 
-USHORTINT x, y, z;
+USHORTINT x, y z
 DOUBLEF f1, f2;
 
 
@@ -10,7 +10,7 @@ BEGIN
     DOUBLEF atributo2;
 
 
-    DOUBLEF FUNCTION calc_promedio(DOUBLEF p1)
+    DOUBLEF FUNCTION calc_promedio(DOUBLEF p1 DOUBLEF p2)
         USHORTINT temp;
         DOUBLEF acumulador;
             BEGIN
