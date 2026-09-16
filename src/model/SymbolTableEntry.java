@@ -7,11 +7,13 @@ public class SymbolTableEntry {
     private final String lexeme;
     private String tokenType;
     private final Map<String, Object> attributes;
+    private int refCount;
 
     public SymbolTableEntry(String lexeme, String tokenType) {
         this.lexeme = lexeme;
         this.tokenType = tokenType;
         this.attributes = new HashMap<>();
+        this.refCount = 1;
     }
 
     public String getLexeme() {
@@ -22,6 +24,10 @@ public class SymbolTableEntry {
         return tokenType;
     }
 
+    public int getRefCount() { 
+        return refCount; 
+    }
+    
     public void setTokenType(String tokenType) {
         this.tokenType = tokenType;
     }
@@ -32,6 +38,13 @@ public class SymbolTableEntry {
 
     public Object getAttribute(String key) {
         return this.attributes.get(key);
+    }
+
+    public void incrementRef() {
+         this.refCount++; 
+    }
+    public void decrementRef() {
+         if (this.refCount > 0) this.refCount--;
     }
 
     @Override
