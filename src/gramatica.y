@@ -43,7 +43,7 @@
 %%
 
 programa 
-    : ID ';' declarative_sentences BEGIN exe_sentences END 
+    : ID ';' declarative_sentences BEGIN exe_sentences END
     ;
 
 declarative_sentences  
@@ -52,10 +52,10 @@ declarative_sentences
     ;
 
 declarative_sentence
-    : type variables_list ';'
-    | COMPTIME type variables_list ';'
-    | func_declaration
-    | class_declaration
+    : type variables_list ';'                       {System.out.println("Declaracion de variable/s");}
+    | COMPTIME type variables_list ';'              {System.out.println("Declaracion de variable en tiempo de compilacion");}
+    | func_declaration                              {System.out.println("Declaracion de funcion");}
+    | class_declaration                             {System.out.println("Declaracion de clase");}
     ;
 
 type
@@ -100,10 +100,10 @@ exe_sentences
     ;
 
 exe_sentence
-    : assignation ';'
+    : assignation ';'                                   {System.out.println("Asignacion");}
     | control_structure
-    | POUT '(' message_sentence ')' ';'
-    | return
+    | POUT '(' message_sentence ')' ';'                 {System.out.println("Print Out");}
+    | return                                            {System.out.println("Sentencia de retorno");}
     ;
 
 message_sentence
@@ -158,9 +158,9 @@ inline_assig
     ;
 
 control_structure
-    : IF '(' conditions ')' exe_sentences_block END_IF ';'
-    | IF '(' conditions ')' exe_sentences_block ELSE exe_sentences_block END_IF ';'
-    | REPEAT exe_sentences_block WHILE '(' conditions ')' ';'
+    : IF '(' conditions ')' exe_sentences_block END_IF ';'                              {System.out.println("Sentencia IF");}
+    | IF '(' conditions ')' exe_sentences_block ELSE exe_sentences_block END_IF ';'     {System.out.println("Sentencia IF-ELSE");}
+    | REPEAT exe_sentences_block WHILE '(' conditions ')' ';'                           {System.out.println("Sentencia WHILE");}
     ;
 
 conditions
