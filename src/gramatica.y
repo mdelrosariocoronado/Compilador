@@ -5,8 +5,10 @@
 %}
 
 
-/* Declaración de Tokens */
-/*--Palabras reservadas--*/
+/* ===== Declaración de Tokens ===== */
+
+
+/* ===== Palabras reservadas ===== */
 %token IF
 %token ELSE
 %token BEGIN
@@ -23,22 +25,26 @@
 %token TOUS
 %token POUT
 
-/*--Simbolos compuestos--*/
+/* ===== Simbolos compuestos ===== */
+
 %token ASSIG
 %token DIST
 %token EQUAL
 %token LTE
 %token GTE
 
-/*--tipos*/
+/* ===== Tipos ===== */
 
 %token ID
 %token CTE
 %token CHAIN 
 
+/* ===== Precedencia ===== */
+
 %right '=' ASSIG
 %left '+' '-'
 %left '*' '/'
+
 
 %%
 
