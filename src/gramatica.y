@@ -43,7 +43,9 @@
 %%
 
 programa 
-    : ID ';' declarative_sentences BEGIN exe_sentences END
+    : ID ';' declarative_sentences begin_end_structure
+    /*Errores*/
+    | declarative_sentences begin_end_structure     {System.out.println("[ERROR SINTACTICO] Linea " + lexer.getCurrentLine() + ": Error falta de nombre de programa.");}
     ;
 
 declarative_sentences  
@@ -71,7 +73,7 @@ variables_list
     ;
 
 func_declaration
-    : type FUNCTION ID '(' formal_parameters ')' declarative_sentences BEGIN exe_sentences END 
+    : type FUNCTION ID '(' formal_parameters ')' declarative_sentences begin_end_structure 
     ;
 
 formal_parameters
@@ -116,7 +118,7 @@ return
     ;
 
 class_declaration
-    : CLASS ID BEGIN declarative_sentences BEGIN exe_sentences END END
+    : CLASS ID class_begin_end_structure
     ;
 
 
@@ -174,6 +176,22 @@ comparator
     | GTE
     | '<'
     | '>'
+    ;
+
+begin_end_structure
+    : BEGIN exe_sentences END
+    /*Errores*/
+    | BEGIN exe_sentences
+    | exe_sentences END
+    | exe_sentences
+    ;
+
+class_begin_end_structure
+    : BEGIN declarative_sentences begin_end_structure END
+    /*Errores*/    
+    | BEGIN declarative_sentences begin_end_structure
+    | declarative_sentences begin_end_structure END
+    | declarative_sentences begin_end_structure
     ;
 
 exe_sentences_block
