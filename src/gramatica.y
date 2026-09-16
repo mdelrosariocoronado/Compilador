@@ -28,11 +28,11 @@
 
 /* ===== Simbolos compuestos ===== */
 
-%token ASSIG
-%token DIST
-%token EQUAL
-%token LTE
-%token GTE
+%token ASSIG    /* ':=' */
+%token DIST     /* '!=' */
+%token EQUAL    /* '==' */
+%token LTE      /* '<=' */
+%token GTE      /* '>=' */
 
 /* ===== Tipos ===== */
 
