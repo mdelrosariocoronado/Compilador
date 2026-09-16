@@ -1,9 +1,10 @@
 %{
-    import lexer.Lexer;
-    import model.Token;
-    import java.io.*;
+import java.io.*;
+import lexer.Lexer;
+import model.Token;
+import tables.SymbolTable;
+import model.SymbolTableEntry;
 %}
-
 
 /* ===== Declaración de Tokens ===== */
 
@@ -45,9 +46,21 @@
 %right '=' ASSIG
 %left '+' '-'
 %left '*' '/'
+%left UMINUS
+
 
 
 %%
+/*
+
+si pasamos todo token con yylval se trabaja asi para acceder en la gramatica: 
+        {
+          Token tokenID = (Token) $1.obj;
+          System.out.println("Asignando a: " + tokenID.getLexeme());
+          System.out.println("Linea: " + tokenID.getLine());
+        }   
+
+*/
 
 programa 
     : ID declarative_sentences begin_end_structure
@@ -157,8 +170,9 @@ expression
     ;
 
 operations
-    : ID
-    | CTE
+    : ID 
+    | CTE { $$ =$1; }
+    | '-' CTE %prec UMINUS { $$ = negativeRangeCheck((Token) $2.obj); }
     | ID '.' ID
     | ID '('real_parameters')' parameters_order
     | ID '.' ID '('real_parameters')' parameters_order
@@ -220,7 +234,8 @@ exe_sentences_block
 
 %%
 
-/* Código Java auxiliar */
+/* Código Java auxiliar  */
+
 
 private Lexer lexer;
 
@@ -235,5 +250,78 @@ private int yylex() {
 }
 
 private void yyerror(String msg) {
-    System.err.println("Error sintáctico en la línea " + lexer.getCurrentLine() + ": " + msg);
+    System.err.println("Error sintáctico en la Linea " + lexer.getCurrentLine() + ": " + msg);
+}
+
+
+private static final double MIN_DOUBLEF_NEG = -1.7976931348623157e+308;
+private static final double MAX_DOUBLEF_NEG = -2.2250738585072014e-308;
+
+
+/* checkear dentro del rango constantes negativas */
+
+
+
+private ParserVal negativeRangeCheck(Token tokenCte){
+    if (tokenCte == null) {
+        return new ParserVal();
+    }
+    String lexeme = tokenCte.getLexeme();
+    int currentLine = lexer.getCurrentLine();
+
+    /* si es USHORTINT NO puede tener negativos */
+
+    if (lexeme.endsWith("$us")) {   
+        System.out.println("[ERROR SINTACTICO] Linea " + currentLine + ": las constantes USHORTINT no pueden ser negativas. ('-" + lexeme+"')");
+        return new ParserVal(tokenCte);
+    } 
+
+
+    /* si es DOUBLEF puede tener negativos (con limite) */
+    
+    try {
+        // reemplazamos 'd' a 'E' para notación la científica
+        String doubleStr = "-" + lexeme.replace('d', 'E');
+        double value = Double.parseDouble(doubleStr);
+
+        boolean isOutOfRange = (value != 0.0) && (value < MIN_DOUBLEF_NEG || value > MAX_DOUBLEF_NEG); // func lamda para saber si esta fuera de rango
+
+        if (isOutOfRange) { 
+            System.err.println("[ERROR SINTACTICO] Line " + currentLine  + ": DOUBLEF constant out of negative range: -" + lexeme);
+            return new ParserVal(tokenCte);
+        }
+
+        // AJuste en tabla de simbolos para el valor negativo
+
+        String negativeLexeme = "-" + lexeme;
+        SymbolTableEntry positiveEntry = SymbolTable.getEntry(lexeme); //antigua direccion sin signo
+        SymbolTableEntry targetEntry; //nueva direccion con su signo
+
+        if (positiveEntry != null && positiveEntry.getRefCount() <= 1) { // no tiene referencias
+            SymbolTable.removeEntry(lexeme);
+            targetEntry = new SymbolTableEntry(negativeLexeme, positiveEntry.getTokenType()); //agrega devuelta porque no puede cambiar al ser 'final'
+            SymbolTable.putEntry(negativeLexeme, targetEntry);
+        } else {
+            // esa misma constante tiene otras referencias
+            if (positiveEntry != null) {
+                positiveEntry.decrementRef();
+            }
+            targetEntry = SymbolTable.lookupOrInsert(negativeLexeme, "DOUBLEF");
+        }
+
+        // devuelve el nuevo token negativo
+        Token negativeToken = new Token(
+            tokenCte.getIdToken(), 
+            negativeLexeme, 
+            currentLine, 
+            targetEntry.hashCode()
+        );
+        return new ParserVal(negativeToken);
+
+
+    } catch (NumberFormatException e) {
+        System.err.println("[ERROR SEMÁNTICO] Linea " + currentLine + ": Formato numerico invalido para '-" + lexeme + "'.");
+    }
+
+    return new ParserVal(tokenCte);
 }
