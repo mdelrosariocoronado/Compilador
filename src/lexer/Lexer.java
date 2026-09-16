@@ -114,6 +114,7 @@ public class Lexer{
             }
             
             this.yylval = new ParserVal(t); //guarda el objeto token completo dentro 
+            // this.yylval = new ParserVal(t.getPointerST()); // si quisieramos pasar solo direcc en ts
 
             return t.getIdToken();
 
