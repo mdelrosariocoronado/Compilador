@@ -1,6 +1,6 @@
 programa_1
 
-USHORTINT x, y z
+USHORTINT x, y, z;
 DOUBLEF f1, f2;
 
 
@@ -9,15 +9,16 @@ BEGIN
     USHORTINT atributo1;
     DOUBLEF atributo2;
 
-
-    DOUBLEF FUNCTION calc_promedio(DOUBLEF p1 DOUBLEF p2)
+    DOUBLEF FUNCTION calc_promedio(DOUBLEF p1, DOUBLEF p2)
         USHORTINT temp;
         DOUBLEF acumulador;
-            BEGIN
-                temp := 10$us;
-                acumulador := p1;
-                RET (acumulador);
-            END
+
+        BEGIN
+            temp := 10$us;
+            acumulador := p1;
+            RET (acumulador);
+        END
+
     BEGIN
         atributo1 := 0$us;
     END
@@ -28,7 +29,11 @@ mi_clase a1, a2;
 BEGIN
 
 POUT(' Hola mundo desde el compilador ');
-{{negativa := -0.1d-10;  sacar comentario cuando se validen los negativos en sintactico}}
+negativa := -0.1d-10; 
+
+positiva := 0.1d-10; 
+
+positiva2 := 0.1d-10; 
 x := 10$us + 20$us * 3$us;
 f1 := 3.14d+0;
 

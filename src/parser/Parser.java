@@ -18,10 +18,12 @@ package parser;
 
 
 //#line 2 "src/gramatica.y"
-    import lexer.Lexer;
-    import model.Token;
-    import java.io.*;
-//#line 21 "Parser.java"
+import java.io.*;
+import lexer.Lexer;
+import model.Token;
+import tables.SymbolTable;
+import model.SymbolTableEntry;
+//#line 23 "Parser.java"
 
 
 
@@ -182,158 +184,176 @@ public final static short GTE=276;
 public final static short ID=277;
 public final static short CTE=278;
 public final static short CHAIN=279;
+public final static short UMINUS=280;
 public final static short YYERRCODE=256;
 final static short yylhs[] = {                           -1,
-    0,    1,    1,    3,    3,    3,    3,    4,    4,    4,
-    5,    5,    6,    8,    8,    9,   10,   10,   11,   11,
-    2,    2,   13,   13,   13,   13,   16,   16,   17,    7,
-   14,   14,   12,   12,   12,   12,   12,   18,   18,   18,
-   18,   18,   18,   18,   19,   19,   21,   21,   20,   15,
-   15,   15,   22,   24,   24,   24,   24,   24,   24,   23,
-   23,
+    0,    0,    1,    1,    3,    3,    3,    3,    4,    4,
+    4,    6,    6,    5,    5,    5,    7,    7,    9,    9,
+    9,   10,   11,   11,   12,   12,   12,   14,   14,   15,
+   15,   15,   15,   18,   18,   19,    8,    8,   16,   16,
+   13,   13,   13,   13,   13,   21,   21,   21,   21,   21,
+   21,   21,   21,   22,   22,   24,   24,   23,   17,   17,
+   17,   25,   27,   27,   27,   27,   27,   27,    2,    2,
+    2,   20,   20,   20,   26,   26,
 };
 final static short yylen[] = {                            2,
-    6,    2,    0,    3,    4,    1,    1,    1,    1,    1,
-    3,    1,   10,    3,    1,    2,    1,    0,    1,    3,
-    2,    1,    2,    1,    5,    1,    1,    1,    5,    8,
-    3,    6,    3,    3,    3,    3,    1,    1,    1,    3,
-    5,    7,    1,    4,    3,    0,    1,    3,    3,    7,
-    9,    7,    3,    1,    1,    1,    1,    1,    1,    1,
-    3,
+    3,    3,    2,    0,    3,    4,    1,    1,    1,    1,
+    1,    1,    1,    3,    1,    2,    8,    8,    3,    1,
+    3,    2,    1,    0,    3,    1,    3,    2,    1,    2,
+    1,    5,    1,    1,    1,    5,    3,    3,    3,    6,
+    3,    3,    3,    3,    1,    1,    1,    2,    3,    5,
+    7,    1,    4,    3,    0,    1,    3,    3,    7,    9,
+    7,    3,    1,    1,    1,    1,    1,    1,    3,    3,
+    3,    4,    4,    4,    1,    3,
 };
 final static short yydefred[] = {                         0,
-    0,    0,    3,    0,    0,    8,    9,    0,    0,   10,
-    2,    0,    6,    7,    0,    0,    0,    0,    0,    0,
-   22,    0,   24,   26,    0,    0,    0,   12,    0,    0,
-    0,    0,   60,    0,    0,    0,    0,    1,   21,   23,
-    3,    0,    0,    4,    0,    0,    0,   39,    0,   37,
-   43,    0,    0,    0,    0,   27,    0,    0,    0,    0,
-    0,    5,    0,   11,    0,    0,    0,    0,   54,   55,
-   56,   57,    0,    0,    0,    0,   58,   59,    0,    0,
-    0,   61,    0,    0,    0,    0,    0,    0,   15,    0,
-    0,    0,    0,    0,    0,    0,    0,   35,   36,    0,
-    0,   29,    0,   25,    0,    0,   16,    0,    3,   44,
-    0,    0,    0,    0,    0,    0,    0,    0,   14,    0,
-    0,   41,    0,    0,    0,   50,   52,   30,    0,   47,
-    0,    0,    0,    0,    0,   45,   42,   51,   13,   48,
+    4,    4,    0,    0,    0,    0,    0,    9,   10,    0,
+    0,   11,    2,    3,    0,    7,    8,    1,    0,    0,
+    0,    0,    0,    0,   29,    0,   31,   33,    0,    0,
+    0,    0,    0,   15,    0,    0,    0,    0,   75,    0,
+    0,    0,    0,   71,   28,   13,   12,   30,   70,   69,
+    4,    4,   38,   37,    0,    0,    0,   16,    0,    5,
+    0,    0,   47,    0,    0,   45,   52,    0,    0,    0,
+    0,   34,    0,    0,    0,    0,    0,    0,    6,    0,
+    0,   14,    0,    0,    0,    0,   48,   63,   64,   65,
+   66,    0,    0,    0,    0,   67,   68,    0,    0,    0,
+   76,    0,    0,    0,    0,    0,    0,    0,   20,    0,
+    0,    0,    0,    0,    0,    0,    0,    0,   43,   44,
+    0,    0,   36,    0,   32,    0,   74,   73,   72,   22,
+    0,    0,    4,    4,   53,    0,    0,    0,    0,    0,
+    0,    0,    0,   21,   19,    0,    0,    0,   50,    0,
+    0,    0,    0,   59,   61,   18,   17,   56,    0,    0,
+    0,    0,   54,   51,   60,   57,
 };
-final static short yydgoto[] = {                          2,
-    4,   20,   11,   12,   29,   13,   14,   88,   89,   92,
-   93,   49,   21,   22,   23,   58,   24,   50,  122,   51,
-  131,   52,   34,   79,
+final static short yydgoto[] = {                          3,
+    4,   13,   14,   15,   35,   48,   16,   17,  108,  109,
+  113,  114,   65,   24,   25,   26,   27,   74,   28,   53,
+   66,  149,   67,  159,   68,   40,   98,
 };
-final static short yysindex[] = {                      -261,
-  -32,    0,    0,  -72,  -96,    0,    0, -224, -174,    0,
-    0, -184,    0,    0,   17,   30, -159,   50,  -86, -120,
-    0,   51,    0,    0, -148, -155, -149,    0,    7, -128,
- -128,  -96,    0, -125, -147, -128, -128,    0,    0,    0,
-    0,   61,  104,    0, -124,  114,   46,    0,   22,    0,
-    0,  121,   74, -119,  115,    0,  171,  126,  171,   31,
-  -66,    0, -174,    0, -128, -128, -128, -109,    0,    0,
-    0,    0, -128, -128, -128, -128,    0,    0, -128, -159,
-  120,    0, -128,  132,  117,  -96,  -92,   39,    0,  165,
-  171,  159,  175,  171,  180,   57,   57,    0,    0,  171,
- -204,    0,  174,    0, -128, -101,    0, -174,    0,    0,
-  130, -128, -128, -159,  163,  164,  171,  -36,    0,  -60,
-  -53,    0,  171,  185,  -39,    0,    0,    0,  -96,    0,
-   -8,  130,  169,  -83,  -49,    0,    0,    0,    0,    0,
+final static short yysindex[] = {                      -198,
+    0,    0,    0, -132, -132,   16,   16,    0,    0, -160,
+ -151,    0,    0,    0, -141,    0,    0,    0,   11,   22,
+  -78,   40,  -64,  -53,    0,  -37,    0,    0,  -54, -112,
+ -112, -206, -152,    0,  -10,  -40,  -40,   16,    0, -177,
+  -25,  -40,  -40,    0,    0,    0,    0,    0,    0,    0,
+    0,    0,    0,    0,  -10,   69,   88,    0, -144,    0,
+  100,   44,    0, -124,   27,    0,    0,  114,  121,   47,
+  119,    0,  213,  124,  213,   76, -132, -132,    0, -151,
+ -151,    0,  -40,  -40,  -40, -117,    0,    0,    0,    0,
+    0,  -40,  -40,  -40,  -40,    0,    0,  -40,  -78,  -37,
+    0,  -40,  -37,  106,  -90, -121, -106,  -29,    0,  -27,
+  268,  213,  135,  -28,  213,  137,   56,   56,    0,    0,
+  213, -120,    0,  139,    0,  -40,    0,    0,    0,    0,
+ -151, -151,    0,    0,    0,   87,  -40,  -40,  -40,  -78,
+  -37,  -37,  213,    0,    0, -132, -132,  -93,    0,  213,
+  213,  145,  -75,    0,    0,    0,    0,    0,    9,   87,
+  -37,  -84,    0,    0,    0,    0,
 };
 final static short yyrindex[] = {                         0,
     0,    0,    0,    0,    0,    0,    0,    0,    0,    0,
     0,    0,    0,    0,    0,    0,    0,    0,    0,    0,
     0,    0,    0,    0,    0,    0,    0,    0,    0,    0,
     0,    0,    0,    0,    0,    0,    0,    0,    0,    0,
-    0,    0,    0,    0,    0,    0,  -41,    0,    0,    0,
-    0,    0,    0,    0,    0,    0,  189,    0,  172,    0,
-    0,    0,    0,    0,    0,    0,  195,    0,    0,    0,
     0,    0,    0,    0,    0,    0,    0,    0,    0,    0,
     0,    0,    0,    0,    0,    0,    0,    0,    0,    0,
-   -4,    0,  196,  119,  -34,  -21,    1,    0,    0,  197,
+    0,  -41,    0,    0,    0,    0,    0,    0,    0,    0,
+    0,    0,  147,    0,  -36,    0,    0,    0,    0,    0,
+    0,    0,    0,    0,  157,    0,    0,    0,    0,    0,
     0,    0,    0,    0,    0,    0,    0,    0,    0,    0,
-  -12,    0,  195,    0,    0,    0,  184,    0,    0,    0,
-    0,    0,  139,    0,    0,    0,    0,    0,    0,    0,
-    0,  -12,    0,    0,    0,    0,    0,    0,    0,    0,
+    0,    0,    0,    0,    0,    0,    0,    0,    0,    0,
+    0,   23,    0,  159,   24,  -34,   -5,    1,    0,    0,
+  160,    0,    0,    0,    0,    0,    0,    0,    0,    0,
+    0,    0,    0,    0,    0,  -12,    0,    0,  157,    0,
+    0,    0,  -35,    0,    0,    0,    0,    0,    0,   32,
+   34,    0,    0,    0,    0,    0,    0,    0,    0,  -12,
+    0,    0,    0,    0,    0,    0,
 };
 final static short yygindex[] = {                         0,
-   -7,  -15,    0,    5,  218,    0,    0,    0,  137,  133,
-    0,   60,   -5,    0,    0,    0,    0,    0,  116,    0,
-    0,  166,  -37,    0,
+   41,   36,    0,   26,  173,   31,    0,    0,  128,   17,
+   71,    0,   58,   70,   91,    0,    0,    0,    0,  185,
+    0,   65,    0,    0,  134,  -43,    0,
 };
-final static int YYTABLESIZE=298;
+final static int YYTABLESIZE=324;
 static short yytable[];
 static { yytable();}
 static void yytable(){
-yytable = new short[]{                         38,
-   38,   38,   38,   38,   37,   38,   40,   40,   40,   40,
-   40,   33,   40,   26,   39,    1,   54,   38,   38,   33,
-   38,   33,   33,   33,   40,   40,    3,   40,   46,   46,
-   46,   46,   46,   61,   46,  135,   49,   33,   33,   49,
-   33,   34,  101,   34,   34,   34,   46,   46,   39,   46,
-   45,   38,   25,  114,   49,   49,   30,   49,   40,   34,
-   34,  115,   34,   75,   73,   44,   74,   87,   76,   31,
-  106,   33,   75,   73,   33,   74,  125,   76,   27,  109,
-   46,   77,  108,   78,  136,   67,    6,    7,   49,   35,
-   53,   68,   28,   34,   57,   59,   60,   15,   75,   32,
-   39,  120,   10,   76,   45,   16,   66,   17,   33,   40,
-   41,   18,   87,  134,   81,   75,   73,   19,   74,   62,
-   76,   28,   46,   85,   90,   91,   94,   43,   39,   47,
-   48,   56,   96,   97,   98,   99,   15,   15,  100,   38,
-   82,   46,   55,   63,   16,   16,   17,   17,   47,   48,
-   18,   18,   64,   65,   83,   15,   19,   19,  118,   19,
-   15,   80,   19,   16,  117,   17,   84,   95,   16,   18,
-   17,  123,   94,   15,   18,   19,  139,  105,  102,   20,
-   19,   16,   20,   17,  107,   36,    5,   18,    6,    7,
-  104,    8,   86,   19,    6,    7,    9,    8,  129,  111,
-    6,    7,    9,    8,   10,  110,   75,   73,    9,   74,
-   10,   76,   75,   73,  116,   74,   10,   76,  112,  113,
-  121,  126,  127,  128,  130,  132,  133,  138,  140,   28,
-   31,   38,   38,   38,   38,   18,   17,   53,   40,   40,
-   40,   40,   32,   42,  119,  124,    0,  137,  103,    0,
-    0,   33,   33,   33,   33,    0,    0,    0,    0,    0,
-   46,   46,   46,   46,    0,    0,    0,    0,   49,   49,
-   49,   49,    0,   34,   34,   34,   34,    0,    0,    0,
-    0,    0,    0,    0,    0,    0,    0,    0,    0,    0,
-    0,    0,    0,    0,   69,   70,   71,   72,
+yytable = new short[]{                         46,
+   46,   46,   46,   46,   64,   46,   49,   49,   49,   49,
+   49,  133,   49,  134,  132,  138,  132,   46,   46,   64,
+   46,   47,   39,   40,   49,   49,   43,   49,   55,   55,
+   55,   55,   55,   59,   55,   41,   32,   41,   41,   41,
+   18,   42,    5,   42,   42,   42,   55,   55,   47,   55,
+   36,   46,  162,   41,   41,  122,   41,    1,   49,   42,
+   42,   37,   42,   58,   26,   60,   58,   26,   94,   92,
+   34,   93,   27,   95,   25,   27,   29,   25,    2,   41,
+   55,   58,   58,   85,   58,   79,   96,   41,   97,   86,
+   71,   77,   78,   42,   69,   30,  153,   94,   73,   75,
+   76,  163,   95,   56,   84,  107,  107,   70,   80,    8,
+    9,   39,  105,  106,   45,   58,   31,   94,   92,   45,
+   93,   33,   95,    6,   57,   12,    7,   81,    8,    9,
+  123,   10,   82,  125,  128,   34,   11,  140,  129,   83,
+  111,  112,  115,   51,   12,  141,   52,  144,  145,  117,
+  118,  119,  120,   87,   99,  121,  107,  107,  102,  116,
+   45,  100,   94,   92,  103,   93,  126,   95,  104,  127,
+  130,  154,  155,  146,  147,  136,  139,  148,   19,  142,
+   38,  156,  157,  143,  158,  160,   20,   35,   21,   39,
+  161,  165,   22,  166,  150,  151,  115,   24,   23,   23,
+   62,   49,   19,   19,   55,   50,   44,   42,  110,  152,
+   20,   20,   21,   21,   46,   54,   22,   22,   46,   39,
+   40,   49,   23,   23,  164,    0,  131,  137,  131,   61,
+   39,   46,   46,   46,   46,  124,   62,   63,   49,   49,
+   49,   49,    0,   55,   61,   46,    0,    0,    0,    0,
+   41,   62,   63,   72,   94,   92,   42,   93,    0,   95,
+   55,   55,   55,   55,    0,    0,   58,   41,   41,   41,
+   41,    0,   19,   42,   42,   42,   42,    0,   58,   26,
+   20,    0,   21,    0,    0,    0,   22,   27,    0,   25,
+    0,    0,   23,    0,    0,   58,   58,   58,   58,   88,
+   89,   90,   91,   19,    0,    0,  101,    0,  135,   94,
+   92,   20,   93,   21,   95,    0,    0,   22,    0,    0,
+    0,    0,    0,   23,
 };
 }
 static short yycheck[];
 static { yycheck(); }
 static void yycheck() {
 yycheck = new short[] {                         41,
-   42,   43,   44,   45,   91,   47,   41,   42,   43,   44,
-   45,   17,   47,    9,   20,  277,   32,   59,   60,   41,
-   62,   43,   44,   45,   59,   60,   59,   62,   41,   42,
-   43,   44,   45,   41,   47,   44,   41,   59,   60,   44,
-   62,   41,   80,   43,   44,   45,   59,   60,   54,   62,
-   44,   93,  277,  258,   59,   60,   40,   62,   93,   59,
-   60,  266,   62,   42,   43,   59,   45,   63,   47,   40,
-   86,   93,   42,   43,   80,   45,  114,   47,  263,   41,
-   93,   60,   44,   62,   93,   40,  261,  262,   93,   40,
-   31,   46,  277,   93,   35,   36,   37,  257,   42,  259,
-  106,  109,  277,   47,   44,  265,   61,  267,  114,   59,
-  259,  271,  108,  129,   41,   42,   43,  277,   45,   59,
-   47,  277,  270,   93,   65,   66,   67,  277,  134,  277,
-  278,  279,   73,   74,   75,   76,  257,  257,   79,  260,
-  260,  270,  268,   40,  265,  265,  267,  267,  277,  278,
-  271,  271,  277,   40,   40,  257,  277,  277,  260,   41,
-  257,   41,   44,  265,  105,  267,   41,  277,  265,  271,
-  267,  112,  113,  257,  271,  277,  260,   61,   59,   41,
-  277,  265,   44,  267,  277,  272,  259,  271,  261,  262,
-   59,  264,  259,  277,  261,  262,  269,  264,  259,   41,
-  261,  262,  269,  264,  277,   41,   42,   43,  269,   45,
-  277,   47,   42,   43,   41,   45,  277,   47,   44,   40,
-   91,   59,   59,  260,  278,   41,  266,   59,  278,   41,
-   59,  273,  274,  275,  276,   41,   41,   41,  273,  274,
-  275,  276,   59,   26,  108,  113,   -1,  132,   83,   -1,
-   -1,  273,  274,  275,  276,   -1,   -1,   -1,   -1,   -1,
-  273,  274,  275,  276,   -1,   -1,   -1,   -1,  273,  274,
-  275,  276,   -1,  273,  274,  275,  276,   -1,   -1,   -1,
-   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,
-   -1,   -1,   -1,   -1,  273,  274,  275,  276,
+   42,   43,   44,   45,   45,   47,   41,   42,   43,   44,
+   45,   41,   47,   41,   44,   44,   44,   59,   60,   45,
+   62,   59,   59,   59,   59,   60,   91,   62,   41,   42,
+   43,   44,   45,   44,   47,   41,   11,   43,   44,   45,
+    5,   41,    2,   43,   44,   45,   59,   60,   59,   62,
+   40,   93,   44,   59,   60,   99,   62,  256,   93,   59,
+   60,   40,   62,   41,   41,   35,   44,   44,   42,   43,
+  277,   45,   41,   47,   41,   44,    7,   44,  277,   40,
+   93,   59,   60,   40,   62,   55,   60,   93,   62,   46,
+  268,   51,   52,   93,   37,  256,  140,   42,   41,   42,
+   43,   93,   47,  256,   61,   80,   81,   38,   40,  261,
+  262,   21,   77,   78,   24,   93,  277,   42,   43,   29,
+   45,  263,   47,  256,  277,  277,  259,   40,  261,  262,
+  100,  264,  277,  103,  256,  277,  269,  258,  260,   40,
+   83,   84,   85,  256,  277,  266,  259,  131,  132,   92,
+   93,   94,   95,  278,   41,   98,  131,  132,   40,  277,
+   70,   41,   42,   43,   41,   45,   61,   47,   93,  260,
+  277,  141,  142,  133,  134,   41,   40,   91,  257,   41,
+  259,  146,  147,  126,  278,   41,  265,   41,  267,   99,
+  266,  161,  271,  278,  137,  138,  139,   41,  277,   41,
+   41,  256,  257,  257,   32,  260,  260,  272,   81,  139,
+  265,  265,  267,  267,  256,   31,  271,  271,  256,  256,
+  256,  256,  277,  277,  160,   -1,  256,  256,  256,  270,
+  140,  273,  274,  275,  276,  102,  277,  278,  273,  274,
+  275,  276,   -1,  256,  270,  256,   -1,   -1,   -1,   -1,
+  256,  277,  278,  279,   42,   43,  256,   45,   -1,   47,
+  273,  274,  275,  276,   -1,   -1,  277,  273,  274,  275,
+  276,   -1,  257,  273,  274,  275,  276,   -1,  256,  256,
+  265,   -1,  267,   -1,   -1,   -1,  271,  256,   -1,  256,
+   -1,   -1,  277,   -1,   -1,  273,  274,  275,  276,  273,
+  274,  275,  276,  257,   -1,   -1,  260,   -1,   41,   42,
+   43,  265,   45,  267,   47,   -1,   -1,  271,   -1,   -1,
+   -1,   -1,   -1,  277,
 };
 }
-final static short YYFINAL=2;
-final static short YYMAXTOKEN=279;
+final static short YYFINAL=3;
+final static short YYMAXTOKEN=280;
 final static String yyname[] = {
 "end-of-file",null,null,null,null,null,null,null,null,null,null,null,null,null,
 null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,
@@ -353,40 +373,48 @@ null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,
 null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,
 null,null,null,null,null,null,null,"IF","ELSE","BEGIN","END","USHORTINT",
 "DOUBLEF","FUNCTION","CLASS","RET","END_IF","REPEAT","WHILE","COMPTIME","TOUS",
-"POUT","ASSIG","DIST","EQUAL","LTE","GTE","ID","CTE","CHAIN",
+"POUT","ASSIG","DIST","EQUAL","LTE","GTE","ID","CTE","CHAIN","UMINUS",
 };
 final static String yyrule[] = {
 "$accept : programa",
-"programa : ID ';' declarative_sentences BEGIN exe_sentences END",
+"programa : ID declarative_sentences begin_end_structure",
+"programa : error declarative_sentences begin_end_structure",
 "declarative_sentences : declarative_sentences declarative_sentence",
 "declarative_sentences :",
-"declarative_sentence : type variables_list ';'",
-"declarative_sentence : COMPTIME type variables_list ';'",
+"declarative_sentence : type variables_list semicolon_control",
+"declarative_sentence : COMPTIME type variables_list semicolon_control",
 "declarative_sentence : func_declaration",
 "declarative_sentence : class_declaration",
 "type : USHORTINT",
 "type : DOUBLEF",
 "type : ID",
+"semicolon_control : ';'",
+"semicolon_control : error",
 "variables_list : variables_list ',' ID",
 "variables_list : ID",
-"func_declaration : type FUNCTION ID '(' formal_parameters ')' declarative_sentences BEGIN exe_sentences END",
+"variables_list : variables_list ID",
+"func_declaration : type FUNCTION ID '(' formal_parameters ')' declarative_sentences begin_end_structure",
+"func_declaration : type FUNCTION error '(' formal_parameters ')' declarative_sentences begin_end_structure",
 "formal_parameters : formal_parameters ',' formal_parameter",
 "formal_parameters : formal_parameter",
+"formal_parameters : formal_parameters error formal_parameter",
 "formal_parameter : type ID",
 "real_parameters : expression_list",
 "real_parameters :",
-"expression_list : expression",
 "expression_list : expression_list ',' expression",
+"expression_list : expression",
+"expression_list : expression_list error expression",
 "exe_sentences : exe_sentences exe_sentence",
 "exe_sentences : exe_sentence",
-"exe_sentence : assignation ';'",
+"exe_sentence : assignation semicolon_control",
 "exe_sentence : control_structure",
-"exe_sentence : POUT '(' message_sentence ')' ';'",
+"exe_sentence : POUT '(' message_sentence ')' semicolon_control",
 "exe_sentence : return",
 "message_sentence : CHAIN",
 "message_sentence : expression",
-"return : RET '(' expression ')' ';'",
-"class_declaration : CLASS ID BEGIN declarative_sentences BEGIN exe_sentences END END",
+"return : RET '(' expression ')' semicolon_control",
+"class_declaration : CLASS ID class_begin_end_structure",
+"class_declaration : CLASS error class_begin_end_structure",
 "assignation : ID ASSIG expression",
 "assignation : ID '[' expression ']' '=' expression",
 "expression : expression '+' expression",
@@ -396,6 +424,7 @@ final static String yyrule[] = {
 "expression : operations",
 "operations : ID",
 "operations : CTE",
+"operations : '-' CTE",
 "operations : ID '.' ID",
 "operations : ID '(' real_parameters ')' parameters_order",
 "operations : ID '.' ID '(' real_parameters ')' parameters_order",
@@ -406,9 +435,9 @@ final static String yyrule[] = {
 "constants_list : CTE",
 "constants_list : constants_list ',' CTE",
 "inline_assig : ID '=' expression",
-"control_structure : IF '(' conditions ')' exe_sentences_block END_IF ';'",
-"control_structure : IF '(' conditions ')' exe_sentences_block ELSE exe_sentences_block END_IF ';'",
-"control_structure : REPEAT exe_sentences_block WHILE '(' conditions ')' ';'",
+"control_structure : IF '(' conditions ')' exe_sentences_block END_IF semicolon_control",
+"control_structure : IF '(' conditions ')' exe_sentences_block ELSE exe_sentences_block END_IF semicolon_control",
+"control_structure : REPEAT exe_sentences_block WHILE '(' conditions ')' semicolon_control",
 "conditions : expression comparator expression",
 "comparator : DIST",
 "comparator : EQUAL",
@@ -416,13 +445,20 @@ final static String yyrule[] = {
 "comparator : GTE",
 "comparator : '<'",
 "comparator : '>'",
+"begin_end_structure : BEGIN exe_sentences END",
+"begin_end_structure : BEGIN exe_sentences error",
+"begin_end_structure : error exe_sentences END",
+"class_begin_end_structure : BEGIN declarative_sentences begin_end_structure END",
+"class_begin_end_structure : BEGIN declarative_sentences begin_end_structure error",
+"class_begin_end_structure : error declarative_sentences begin_end_structure END",
 "exe_sentences_block : exe_sentence",
 "exe_sentences_block : BEGIN exe_sentences END",
 };
 
-//#line 185 "src/gramatica.y"
+//#line 236 "src/gramatica.y"
 
-/* Código Java auxiliar */
+/* Código Java auxiliar  */
+
 
 private Lexer lexer;
 
@@ -437,9 +473,82 @@ private int yylex() {
 }
 
 private void yyerror(String msg) {
-    System.err.println("Error sintáctico en la línea " + lexer.getCurrentLine() + ": " + msg);
+    System.err.println("Error sintáctico en la Linea " + lexer.getCurrentLine() + ": " + msg);
 }
-//#line 370 "Parser.java"
+
+
+private static final double MIN_DOUBLEF_NEG = -1.7976931348623157e+308;
+private static final double MAX_DOUBLEF_NEG = -2.2250738585072014e-308;
+
+
+/* checkear dentro del rango constantes negativas */
+
+
+
+private ParserVal negativeRangeCheck(Token tokenCte){
+    if (tokenCte == null) {
+        return new ParserVal();
+    }
+    String lexeme = tokenCte.getLexeme();
+    int currentLine = lexer.getCurrentLine();
+
+    /* si es USHORTINT NO puede tener negativos */
+
+    if (lexeme.endsWith("$us")) {   
+        System.out.println("[ERROR SINTACTICO] Linea " + currentLine + ": las constantes USHORTINT no pueden ser negativas. ('-" + lexeme+"')");
+        return new ParserVal(tokenCte);
+    } 
+
+
+    /* si es DOUBLEF puede tener negativos (con limite) */
+    
+    try {
+        // reemplazamos 'd' a 'E' para notación la científica
+        String doubleStr = "-" + lexeme.replace('d', 'E');
+        double value = Double.parseDouble(doubleStr);
+
+        boolean isOutOfRange = (value != 0.0) && (value < MIN_DOUBLEF_NEG || value > MAX_DOUBLEF_NEG); // func lamda para saber si esta fuera de rango
+
+        if (isOutOfRange) { 
+            System.err.println("[ERROR SINTACTICO] Line " + currentLine  + ": DOUBLEF constant out of negative range: -" + lexeme);
+            return new ParserVal(tokenCte);
+        }
+
+        // AJuste en tabla de simbolos para el valor negativo
+
+        String negativeLexeme = "-" + lexeme;
+        SymbolTableEntry positiveEntry = SymbolTable.getEntry(lexeme); //antigua direccion sin signo
+        SymbolTableEntry targetEntry; //nueva direccion con su signo
+
+        if (positiveEntry != null && positiveEntry.getRefCount() <= 1) { // no tiene referencias
+            SymbolTable.removeEntry(lexeme);
+            targetEntry = new SymbolTableEntry(negativeLexeme, positiveEntry.getTokenType()); //agrega devuelta porque no puede cambiar al ser 'final'
+            SymbolTable.putEntry(negativeLexeme, targetEntry);
+        } else {
+            // esa misma constante tiene otras referencias
+            if (positiveEntry != null) {
+                positiveEntry.decrementRef();
+            }
+            targetEntry = SymbolTable.lookupOrInsert(negativeLexeme, "DOUBLEF");
+        }
+
+        // devuelve el nuevo token negativo
+        Token negativeToken = new Token(
+            tokenCte.getIdToken(), 
+            negativeLexeme, 
+            currentLine, 
+            targetEntry.hashCode()
+        );
+        return new ParserVal(negativeToken);
+
+
+    } catch (NumberFormatException e) {
+        System.err.println("[ERROR SEMÁNTICO] Linea " + currentLine + ": Formato numerico invalido para '-" + lexeme + "'.");
+    }
+
+    return new ParserVal(tokenCte);
+}
+//#line 479 "Parser.java"
 //###############################################################
 // method: yylexdebug : check lexer state
 //###############################################################
@@ -593,6 +702,99 @@ boolean doaction;
     switch(yyn)
       {
 //########## USER-SUPPLIED ACTIONS ##########
+case 2:
+//#line 68 "src/gramatica.y"
+{System.out.println("[ERROR SINTACTICO] Linea " + lexer.getCurrentLine() + ": Error falta de nombre de programa.");}
+break;
+case 5:
+//#line 77 "src/gramatica.y"
+{System.out.println("Declaracion de variable/s");}
+break;
+case 6:
+//#line 78 "src/gramatica.y"
+{System.out.println("Declaracion de variable en tiempo de compilacion");}
+break;
+case 7:
+//#line 79 "src/gramatica.y"
+{System.out.println("Declaracion de funcion");}
+break;
+case 8:
+//#line 80 "src/gramatica.y"
+{System.out.println("Declaracion de clase");}
+break;
+case 13:
+//#line 91 "src/gramatica.y"
+{System.out.println("[ERROR SINTACTICO] Linea " + lexer.getCurrentLine() + ": Error falta de ';' al final de la sentencia.");}
+break;
+case 16:
+//#line 99 "src/gramatica.y"
+{System.out.println("[ERROR SINTACTICO] Linea " + lexer.getCurrentLine() + ": Error falta de ',' en la declaracion de sentencias.");}
+break;
+case 18:
+//#line 105 "src/gramatica.y"
+{System.out.println("[ERROR SINTACTICO] Linea " + lexer.getCurrentLine() + ": Error falta de nombre de la funcion.");}
+break;
+case 21:
+//#line 112 "src/gramatica.y"
+{System.out.println("[ERROR SINTACTICO] Linea " + lexer.getCurrentLine() + ": Error falta de ',' en los param.formales.");}
+break;
+case 27:
+//#line 128 "src/gramatica.y"
+{System.out.println("[ERROR SINTACTICO] Linea " + lexer.getCurrentLine() + ": Error falta de ',' en los param.reales.");}
+break;
+case 30:
+//#line 138 "src/gramatica.y"
+{System.out.println("Asignacion");}
+break;
+case 32:
+//#line 140 "src/gramatica.y"
+{System.out.println("Print Out");}
+break;
+case 33:
+//#line 141 "src/gramatica.y"
+{System.out.println("Sentencia de retorno");}
+break;
+case 38:
+//#line 155 "src/gramatica.y"
+{System.out.println("[ERROR SINTACTICO] Linea " + lexer.getCurrentLine() + ": Error falta de nombre de la clase.");}
+break;
+case 47:
+//#line 174 "src/gramatica.y"
+{ yyval =val_peek(0); }
+break;
+case 48:
+//#line 175 "src/gramatica.y"
+{ yyval = negativeRangeCheck((Token) val_peek(0).obj); }
+break;
+case 59:
+//#line 198 "src/gramatica.y"
+{System.out.println("Sentencia IF");}
+break;
+case 60:
+//#line 199 "src/gramatica.y"
+{System.out.println("Sentencia IF-ELSE");}
+break;
+case 61:
+//#line 200 "src/gramatica.y"
+{System.out.println("Sentencia WHILE");}
+break;
+case 70:
+//#line 219 "src/gramatica.y"
+{System.out.println("[ERROR SINTACTICO] Linea " + lexer.getCurrentLine() + ": Error falta delimitador 'END'.");}
+break;
+case 71:
+//#line 220 "src/gramatica.y"
+{System.out.println("[ERROR SINTACTICO] Linea " + lexer.getCurrentLine() + ": Error falta delimitador 'BEGIN'.");}
+break;
+case 73:
+//#line 226 "src/gramatica.y"
+{System.out.println("[ERROR SINTACTICO] Linea " + lexer.getCurrentLine() + ": Error falta delimitador 'END'.");}
+break;
+case 74:
+//#line 227 "src/gramatica.y"
+{System.out.println("[ERROR SINTACTICO] Linea " + lexer.getCurrentLine() + ": Error falta delimitador 'BEGIN'.");}
+break;
+//#line 720 "Parser.java"
 //########## END OF USER-SUPPLIED ACTIONS ##########
     }//switch
     //#### Now let's reduce... ####

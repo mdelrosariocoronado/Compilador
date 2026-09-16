@@ -1,1 +1,13 @@
-Línea 27 [ERROR LÉXICO]: 0 es una constante entera fuera del rango permitido. El limite es255 -> '0$us'
+Línea 2 [ERROR LÉXICO]: Identificador inválido. Los identificadores solo admiten letras minúsculas, dígitos y '_'. -> 'Iden_mayus'
+Línea 3 [ERROR LÉXICO]: Identificador inválido. Los identificadores solo admiten letras minúsculas, dígitos y '_'. -> 'iden_Mayus2'
+Línea 6 [WARNING]: El identificador 'aaaaaaaaaaaaaaaaaaaaabc' supera los 22 caracteres. Fue truncado. -> 'aaaaaaaaaaaaaaaaaaaaab'
+Línea 21 [ERROR LÉXICO]: Identificador inválido. Los identificadores solo admiten letras minúsculas, dígitos y '_'. -> 'Falta'
+Línea 24 [ERROR LÉXICO]: Caracter invalido
+Línea 24 [ERROR LÉXICO]: Caracter invalido -> 'valido'
+Línea 26 [ERROR LÉXICO]: Caracter invalido -> 'valido'
+Línea 33 [ERROR LÉXICO]: Caracter invalido
+Línea 33 [ERROR LÉXICO]: Caracter invalido
+Línea 33 [ERROR LÉXICO]: Caracter invalido -> '1'
+Línea 40 [ERROR LÉXICO]: Identificador inválido. Los identificadores solo admiten letras minúsculas, dígitos y '_'. -> 'S'
+Línea 42 [ERROR LÉXICO]: Formato de constante entera inválido -> '999999999999999999999999999999$us'
+Línea 46 [ERROR LÉXICO]: Constante de punto flotante fuera del rango permitido -> '1.0d+500'
