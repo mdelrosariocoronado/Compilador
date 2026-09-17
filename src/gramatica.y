@@ -158,6 +158,7 @@ class_declaration
 
 assignation
     : ID ASSIG expression
+    | ID ASSIG {System.out.println("[ERROR SINTACTICO] Linea " + lexer.getCurrentLine() + ": LEXER rechazo el valor de la constante usada en la asignacion.");}
     | ID '[' expression ']' '=' expression /* --TEMA 29 (Consideramos que se pueda hacer x+1, etc)-- */
     ; 
 
