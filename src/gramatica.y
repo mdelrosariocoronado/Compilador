@@ -101,14 +101,14 @@ variables_list
 func_declaration
     : type FUNCTION ID '(' formal_parameters ')' declarative_sentences begin_end_structure 
     /*Errores*/
-    | type FUNCTION error '(' formal_parameters ')' declarative_sentences begin_end_structure   { registerSyntaxError(" Falta el nombre de la funcion.");}
+    | type FUNCTION '(' formal_parameters ')' declarative_sentences begin_end_structure   { registerSyntaxError(" Falta el nombre de la funcion.");}
     ;
 
 formal_parameters
     : formal_parameters ',' formal_parameter
     | formal_parameter
     /*Errores*/
-    | formal_parameters error formal_parameter          {registerSyntaxError( " Falta de ',' en los parametros formales.");}
+    | formal_parameters formal_parameter          {registerSyntaxError( " Falta de ',' en los parametros formales.");}
     ;
 
 formal_parameter
@@ -127,7 +127,6 @@ expression_list
     | expression_list error expression                  {registerSyntaxError(" Falta de ',' en los parametros reales.");}
     ;
 
-
 exe_sentences
     : exe_sentences exe_sentence
     | exe_sentence
@@ -141,6 +140,7 @@ exe_sentence
     /*Errores*/
     | assignation                                       { registerSyntaxError(" Falta de ';' al final de la sentencia.");}
     | POUT '(' message_sentence ')'                     { registerSyntaxError(" Falta de ';' al final de la sentencia.");}
+    | POUT '(' ')' ';'                                  { registerSyntaxError(" Falta argumento en sentencia pout.");}
     ;
 
 message_sentence
@@ -156,7 +156,7 @@ return
 
 class_declaration
     : CLASS ID class_begin_end_structure
-    | CLASS error class_begin_end_structure             {registerSyntaxError(" Falta el nombre de la clase.");}
+    | CLASS class_begin_end_structure                   {registerSyntaxError(" Falta el nombre de la clase.");}
     ;
 
 
@@ -172,6 +172,11 @@ expression
     | expression '*' expression
     | expression '/' expression
     | operations
+    /*Errores*/
+    | expression '+' error { registerSyntaxError("Falta operando a la derecha del operador '+'."); }
+    | expression '-' error { registerSyntaxError("Falta operando a la derecha del operador '-'."); }
+    | expression '*' error { registerSyntaxError("Falta operando a la derecha del operador '*'."); }
+    | expression '/' error { registerSyntaxError("Falta operando a la derecha del operador '/'."); }
     ;
 
 operations
