@@ -263,8 +263,8 @@ private int yylex() {
 
 private void yyerror(String msg) {
     //funcion que usa yacc si una regla no coincide o se entra en modo panico por el token error.
-    registerSyntaxError("[ERROR SINTÁCTICO]  (" + msg + ")");
-}
+    // en cada caso muestra su mensaje con su error definido en la gramatica
+    }
 
 
 
@@ -352,8 +352,26 @@ private ParserVal negativeRangeCheck(Token tokenCte){
 
 
     } catch (NumberFormatException e) {
-        registerSyntaxError" Formato numerico invalido para '-" + lexeme + "'.");
+        registerSyntaxError(" Formato numerico invalido para '-" + lexeme + "'.");
     }
 
     return new ParserVal(tokenCte);
+}
+
+
+
+// guardar en archivo
+public void saveSyntaxErrors(String path) {
+    try (java.io.PrintWriter writer = new java.io.PrintWriter(path)) {
+        if (syntaxErrors.isEmpty()) {
+            writer.println("No se detectaron errores sintácticos.");
+        } else {
+            for (String err : syntaxErrors) {
+                writer.println(err);
+            }
+        }
+        System.out.println("[INFO] Errores sintácticos guardados en: " + path);
+    } catch (java.io.IOException e) {
+        System.err.println("Error al escribir errores sintácticos: " + e.getMessage());
+    }
 }
