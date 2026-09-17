@@ -277,7 +277,9 @@ public void registerSyntaxError(String desc) {
     if(lexer != null){
         line = lexer.getCurrentLine();
     } else { line =-1;}
-    syntaxErrors.add("[ERROR SINTÁCTICO] Línea " + line + ": " + desc);
+    String errorMsg = String.format("[ERROR SINTÁCTICO] Línea %d: %s", line, desc);
+    System.err.println(errorMsg); //muestra en consola
+    syntaxErrors.add(errorMsg); //guarda en lista
 }
 
 public java.util.List<String> getSyntaxErrors() {
