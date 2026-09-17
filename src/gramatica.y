@@ -276,7 +276,7 @@ public void registerSyntaxError(String desc) {
     int line;
     if(lexer != null){
         line = lexer.getCurrentLine();
-    } else { -1;}
+    } else { line =-1;}
     syntaxErrors.add("[ERROR SINTÁCTICO] Línea " + line + ": " + desc);
 }
 
@@ -288,6 +288,7 @@ public boolean hasErrors() {
     return !syntaxErrors.isEmpty();
 }
 
+// guardar en archivo txt
 
 
 // checkear dentro del rango constantes negativas 
