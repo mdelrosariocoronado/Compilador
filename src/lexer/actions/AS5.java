@@ -7,6 +7,8 @@ import tables.TPR;
 public class AS5 implements SemanticAction {
     // Verifica el rango especificado (0 < NUM < 255) para las constantes tipo USHORTINT
 
+    private final SemanticAction AS_TS_US = new AS_TS_US();
+
     @Override
     public Token doSemanticActions(char c, Lexer lexer) {
         lexer.addCharToLexeme(c);
@@ -19,14 +21,13 @@ public class AS5 implements SemanticAction {
             long limSup = (long) Math.pow(2, 8) - 1; // 255
             
             if (valor > 0 && valor < limSup) {
-                int idToken = TPR.getTokenID("USHORTINT");
-                return AS7.guardarEnTS(lexer, "CTE_USHORTINT", idToken);
+                return AS_TS_US.doSemanticActions(c, lexer);
             } else {
-                lexer.reportError("Contante entera fuera del rango permitido: " + limSup);
+                lexer.registerError("Contante entera fuera del rango permitido: " + limSup, lexeme);
                 return null;
             }
         } catch (NumberFormatException e) {
-            lexer.reportError("Formato de constante entera inválido");
+            lexer.registerError("Formato de constante entera inválido", lexeme);
         }
 
         return null;

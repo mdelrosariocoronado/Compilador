@@ -1,0 +1,1545 @@
+   0  $accept : programa $end
+
+   1  programa : ID ';' declarative_sentences BEGIN exe_sentences END
+
+   2  declarative_sentences : declarative_sentences declarative_sentence
+   3                        |
+
+   4  declarative_sentence : type variables_list ';'
+   5                       | COMPTIME type variables_list ';'
+   6                       | func_declaration
+   7                       | class_declaration
+
+   8  type : USHORTINT
+   9       | DOUBLEF
+  10       | ID
+
+  11  variables_list : variables_list ',' ID
+  12                 | ID
+
+  13  func_declaration : type FUNCTION ID '(' formal_parameters ')' declarative_sentences BEGIN exe_sentences END
+
+  14  formal_parameters : formal_parameters ',' formal_parameter
+  15                    | formal_parameter
+
+  16  formal_parameter : type ID
+
+  17  real_parameters : expression_list
+  18                  |
+
+  19  expression_list : expression
+  20                  | expression_list ',' expression
+
+  21  exe_sentences : exe_sentences exe_sentence
+  22                | exe_sentence
+
+  23  exe_sentence : assignation ';'
+  24               | control_structure
+  25               | POUT '(' message_sentence ')' ';'
+  26               | return
+
+  27  message_sentence : CHAIN
+  28                   | expression
+
+  29  return : RET '(' expression ')' ';'
+
+  30  class_declaration : CLASS ID BEGIN declarative_sentences BEGIN exe_sentences END END
+
+  31  assignation : ID ASSIG expression
+  32              | ID '[' expression ']' '=' expression
+
+  33  expression : expression '+' expression
+  34             | expression '-' expression
+  35             | expression '*' expression
+  36             | expression '/' expression
+  37             | operations
+
+  38  operations : ID
+  39             | CTE
+  40             | ID '.' ID
+  41             | ID '(' real_parameters ')' parameters_order
+  42             | ID '.' ID '(' real_parameters ')' parameters_order
+  43             | inline_assig
+  44             | TOUS '(' expression ')'
+
+  45  parameters_order : '[' constants_list ']'
+  46                   |
+
+  47  constants_list : CTE
+  48                 | constants_list ',' CTE
+
+  49  inline_assig : ID '=' expression
+
+  50  control_structure : IF '(' conditions ')' exe_sentences_block END_IF ';'
+  51                    | IF '(' conditions ')' exe_sentences_block ELSE exe_sentences_block END_IF ';'
+  52                    | REPEAT exe_sentences_block WHILE '(' conditions ')' ';'
+
+  53  conditions : expression comparator expression
+
+  54  comparator : DIST
+  55             | EQUAL
+  56             | LTE
+  57             | GTE
+  58             | '<'
+  59             | '>'
+
+  60  exe_sentences_block : exe_sentence
+  61                      | BEGIN exe_sentences END
+
+state 0
+	$accept : . programa $end  (0)
+
+	ID  shift 1
+	.  error
+
+	programa  goto 2
+
+
+state 1
+	programa : ID . ';' declarative_sentences BEGIN exe_sentences END  (1)
+
+	';'  shift 3
+	.  error
+
+
+state 2
+	$accept : programa . $end  (0)
+
+	$end  accept
+
+
+state 3
+	programa : ID ';' . declarative_sentences BEGIN exe_sentences END  (1)
+	declarative_sentences : .  (3)
+
+	.  reduce 3
+
+	declarative_sentences  goto 4
+
+
+state 4
+	programa : ID ';' declarative_sentences . BEGIN exe_sentences END  (1)
+	declarative_sentences : declarative_sentences . declarative_sentence  (2)
+
+	BEGIN  shift 5
+	USHORTINT  shift 6
+	DOUBLEF  shift 7
+	CLASS  shift 8
+	COMPTIME  shift 9
+	ID  shift 10
+	.  error
+
+	declarative_sentence  goto 11
+	type  goto 12
+	func_declaration  goto 13
+	class_declaration  goto 14
+
+
+state 5
+	programa : ID ';' declarative_sentences BEGIN . exe_sentences END  (1)
+
+	IF  shift 15
+	RET  shift 16
+	REPEAT  shift 17
+	POUT  shift 18
+	ID  shift 19
+	.  error
+
+	exe_sentences  goto 20
+	exe_sentence  goto 21
+	assignation  goto 22
+	control_structure  goto 23
+	return  goto 24
+
+
+state 6
+	type : USHORTINT .  (8)
+
+	.  reduce 8
+
+
+state 7
+	type : DOUBLEF .  (9)
+
+	.  reduce 9
+
+
+state 8
+	class_declaration : CLASS . ID BEGIN declarative_sentences BEGIN exe_sentences END END  (30)
+
+	ID  shift 25
+	.  error
+
+
+state 9
+	declarative_sentence : COMPTIME . type variables_list ';'  (5)
+
+	USHORTINT  shift 6
+	DOUBLEF  shift 7
+	ID  shift 10
+	.  error
+
+	type  goto 26
+
+
+state 10
+	type : ID .  (10)
+
+	.  reduce 10
+
+
+state 11
+	declarative_sentences : declarative_sentences declarative_sentence .  (2)
+
+	.  reduce 2
+
+
+state 12
+	declarative_sentence : type . variables_list ';'  (4)
+	func_declaration : type . FUNCTION ID '(' formal_parameters ')' declarative_sentences BEGIN exe_sentences END  (13)
+
+	FUNCTION  shift 27
+	ID  shift 28
+	.  error
+
+	variables_list  goto 29
+
+
+state 13
+	declarative_sentence : func_declaration .  (6)
+
+	.  reduce 6
+
+
+state 14
+	declarative_sentence : class_declaration .  (7)
+
+	.  reduce 7
+
+
+state 15
+	control_structure : IF . '(' conditions ')' exe_sentences_block END_IF ';'  (50)
+	control_structure : IF . '(' conditions ')' exe_sentences_block ELSE exe_sentences_block END_IF ';'  (51)
+
+	'('  shift 30
+	.  error
+
+
+state 16
+	return : RET . '(' expression ')' ';'  (29)
+
+	'('  shift 31
+	.  error
+
+
+state 17
+	control_structure : REPEAT . exe_sentences_block WHILE '(' conditions ')' ';'  (52)
+
+	IF  shift 15
+	BEGIN  shift 32
+	RET  shift 16
+	REPEAT  shift 17
+	POUT  shift 18
+	ID  shift 19
+	.  error
+
+	exe_sentence  goto 33
+	assignation  goto 22
+	control_structure  goto 23
+	return  goto 24
+	exe_sentences_block  goto 34
+
+
+state 18
+	exe_sentence : POUT . '(' message_sentence ')' ';'  (25)
+
+	'('  shift 35
+	.  error
+
+
+state 19
+	assignation : ID . ASSIG expression  (31)
+	assignation : ID . '[' expression ']' '=' expression  (32)
+
+	ASSIG  shift 36
+	'['  shift 37
+	.  error
+
+
+state 20
+	programa : ID ';' declarative_sentences BEGIN exe_sentences . END  (1)
+	exe_sentences : exe_sentences . exe_sentence  (21)
+
+	IF  shift 15
+	END  shift 38
+	RET  shift 16
+	REPEAT  shift 17
+	POUT  shift 18
+	ID  shift 19
+	.  error
+
+	exe_sentence  goto 39
+	assignation  goto 22
+	control_structure  goto 23
+	return  goto 24
+
+
+state 21
+	exe_sentences : exe_sentence .  (22)
+
+	.  reduce 22
+
+
+state 22
+	exe_sentence : assignation . ';'  (23)
+
+	';'  shift 40
+	.  error
+
+
+state 23
+	exe_sentence : control_structure .  (24)
+
+	.  reduce 24
+
+
+state 24
+	exe_sentence : return .  (26)
+
+	.  reduce 26
+
+
+state 25
+	class_declaration : CLASS ID . BEGIN declarative_sentences BEGIN exe_sentences END END  (30)
+
+	BEGIN  shift 41
+	.  error
+
+
+state 26
+	declarative_sentence : COMPTIME type . variables_list ';'  (5)
+
+	ID  shift 28
+	.  error
+
+	variables_list  goto 42
+
+
+state 27
+	func_declaration : type FUNCTION . ID '(' formal_parameters ')' declarative_sentences BEGIN exe_sentences END  (13)
+
+	ID  shift 43
+	.  error
+
+
+state 28
+	variables_list : ID .  (12)
+
+	.  reduce 12
+
+
+state 29
+	declarative_sentence : type variables_list . ';'  (4)
+	variables_list : variables_list . ',' ID  (11)
+
+	';'  shift 44
+	','  shift 45
+	.  error
+
+
+state 30
+	control_structure : IF '(' . conditions ')' exe_sentences_block END_IF ';'  (50)
+	control_structure : IF '(' . conditions ')' exe_sentences_block ELSE exe_sentences_block END_IF ';'  (51)
+
+	TOUS  shift 46
+	ID  shift 47
+	CTE  shift 48
+	.  error
+
+	expression  goto 49
+	operations  goto 50
+	inline_assig  goto 51
+	conditions  goto 52
+
+
+state 31
+	return : RET '(' . expression ')' ';'  (29)
+
+	TOUS  shift 46
+	ID  shift 47
+	CTE  shift 48
+	.  error
+
+	expression  goto 53
+	operations  goto 50
+	inline_assig  goto 51
+
+
+state 32
+	exe_sentences_block : BEGIN . exe_sentences END  (61)
+
+	IF  shift 15
+	RET  shift 16
+	REPEAT  shift 17
+	POUT  shift 18
+	ID  shift 19
+	.  error
+
+	exe_sentences  goto 54
+	exe_sentence  goto 21
+	assignation  goto 22
+	control_structure  goto 23
+	return  goto 24
+
+
+state 33
+	exe_sentences_block : exe_sentence .  (60)
+
+	.  reduce 60
+
+
+state 34
+	control_structure : REPEAT exe_sentences_block . WHILE '(' conditions ')' ';'  (52)
+
+	WHILE  shift 55
+	.  error
+
+
+state 35
+	exe_sentence : POUT '(' . message_sentence ')' ';'  (25)
+
+	TOUS  shift 46
+	ID  shift 47
+	CTE  shift 48
+	CHAIN  shift 56
+	.  error
+
+	expression  goto 57
+	message_sentence  goto 58
+	operations  goto 50
+	inline_assig  goto 51
+
+
+state 36
+	assignation : ID ASSIG . expression  (31)
+
+	TOUS  shift 46
+	ID  shift 47
+	CTE  shift 48
+	.  error
+
+	expression  goto 59
+	operations  goto 50
+	inline_assig  goto 51
+
+
+state 37
+	assignation : ID '[' . expression ']' '=' expression  (32)
+
+	TOUS  shift 46
+	ID  shift 47
+	CTE  shift 48
+	.  error
+
+	expression  goto 60
+	operations  goto 50
+	inline_assig  goto 51
+
+
+state 38
+	programa : ID ';' declarative_sentences BEGIN exe_sentences END .  (1)
+
+	.  reduce 1
+
+
+state 39
+	exe_sentences : exe_sentences exe_sentence .  (21)
+
+	.  reduce 21
+
+
+state 40
+	exe_sentence : assignation ';' .  (23)
+
+	.  reduce 23
+
+
+state 41
+	class_declaration : CLASS ID BEGIN . declarative_sentences BEGIN exe_sentences END END  (30)
+	declarative_sentences : .  (3)
+
+	.  reduce 3
+
+	declarative_sentences  goto 61
+
+
+state 42
+	declarative_sentence : COMPTIME type variables_list . ';'  (5)
+	variables_list : variables_list . ',' ID  (11)
+
+	';'  shift 62
+	','  shift 45
+	.  error
+
+
+state 43
+	func_declaration : type FUNCTION ID . '(' formal_parameters ')' declarative_sentences BEGIN exe_sentences END  (13)
+
+	'('  shift 63
+	.  error
+
+
+state 44
+	declarative_sentence : type variables_list ';' .  (4)
+
+	.  reduce 4
+
+
+state 45
+	variables_list : variables_list ',' . ID  (11)
+
+	ID  shift 64
+	.  error
+
+
+state 46
+	operations : TOUS . '(' expression ')'  (44)
+
+	'('  shift 65
+	.  error
+
+
+state 47
+	operations : ID .  (38)
+	operations : ID . '.' ID  (40)
+	operations : ID . '(' real_parameters ')' parameters_order  (41)
+	operations : ID . '.' ID '(' real_parameters ')' parameters_order  (42)
+	inline_assig : ID . '=' expression  (49)
+
+	'='  shift 66
+	'('  shift 67
+	'.'  shift 68
+	DIST  reduce 38
+	EQUAL  reduce 38
+	LTE  reduce 38
+	GTE  reduce 38
+	'+'  reduce 38
+	'-'  reduce 38
+	'*'  reduce 38
+	'/'  reduce 38
+	';'  reduce 38
+	','  reduce 38
+	')'  reduce 38
+	']'  reduce 38
+	'<'  reduce 38
+	'>'  reduce 38
+
+
+state 48
+	operations : CTE .  (39)
+
+	.  reduce 39
+
+
+state 49
+	expression : expression . '+' expression  (33)
+	expression : expression . '-' expression  (34)
+	expression : expression . '*' expression  (35)
+	expression : expression . '/' expression  (36)
+	conditions : expression . comparator expression  (53)
+
+	DIST  shift 69
+	EQUAL  shift 70
+	LTE  shift 71
+	GTE  shift 72
+	'+'  shift 73
+	'-'  shift 74
+	'*'  shift 75
+	'/'  shift 76
+	'<'  shift 77
+	'>'  shift 78
+	.  error
+
+	comparator  goto 79
+
+
+state 50
+	expression : operations .  (37)
+
+	.  reduce 37
+
+
+state 51
+	operations : inline_assig .  (43)
+
+	.  reduce 43
+
+
+state 52
+	control_structure : IF '(' conditions . ')' exe_sentences_block END_IF ';'  (50)
+	control_structure : IF '(' conditions . ')' exe_sentences_block ELSE exe_sentences_block END_IF ';'  (51)
+
+	')'  shift 80
+	.  error
+
+
+state 53
+	return : RET '(' expression . ')' ';'  (29)
+	expression : expression . '+' expression  (33)
+	expression : expression . '-' expression  (34)
+	expression : expression . '*' expression  (35)
+	expression : expression . '/' expression  (36)
+
+	'+'  shift 73
+	'-'  shift 74
+	'*'  shift 75
+	'/'  shift 76
+	')'  shift 81
+	.  error
+
+
+state 54
+	exe_sentences : exe_sentences . exe_sentence  (21)
+	exe_sentences_block : BEGIN exe_sentences . END  (61)
+
+	IF  shift 15
+	END  shift 82
+	RET  shift 16
+	REPEAT  shift 17
+	POUT  shift 18
+	ID  shift 19
+	.  error
+
+	exe_sentence  goto 39
+	assignation  goto 22
+	control_structure  goto 23
+	return  goto 24
+
+
+state 55
+	control_structure : REPEAT exe_sentences_block WHILE . '(' conditions ')' ';'  (52)
+
+	'('  shift 83
+	.  error
+
+
+state 56
+	message_sentence : CHAIN .  (27)
+
+	.  reduce 27
+
+
+state 57
+	message_sentence : expression .  (28)
+	expression : expression . '+' expression  (33)
+	expression : expression . '-' expression  (34)
+	expression : expression . '*' expression  (35)
+	expression : expression . '/' expression  (36)
+
+	'+'  shift 73
+	'-'  shift 74
+	'*'  shift 75
+	'/'  shift 76
+	')'  reduce 28
+
+
+state 58
+	exe_sentence : POUT '(' message_sentence . ')' ';'  (25)
+
+	')'  shift 84
+	.  error
+
+
+state 59
+	assignation : ID ASSIG expression .  (31)
+	expression : expression . '+' expression  (33)
+	expression : expression . '-' expression  (34)
+	expression : expression . '*' expression  (35)
+	expression : expression . '/' expression  (36)
+
+	'+'  shift 73
+	'-'  shift 74
+	'*'  shift 75
+	'/'  shift 76
+	';'  reduce 31
+
+
+state 60
+	assignation : ID '[' expression . ']' '=' expression  (32)
+	expression : expression . '+' expression  (33)
+	expression : expression . '-' expression  (34)
+	expression : expression . '*' expression  (35)
+	expression : expression . '/' expression  (36)
+
+	'+'  shift 73
+	'-'  shift 74
+	'*'  shift 75
+	'/'  shift 76
+	']'  shift 85
+	.  error
+
+
+state 61
+	declarative_sentences : declarative_sentences . declarative_sentence  (2)
+	class_declaration : CLASS ID BEGIN declarative_sentences . BEGIN exe_sentences END END  (30)
+
+	BEGIN  shift 86
+	USHORTINT  shift 6
+	DOUBLEF  shift 7
+	CLASS  shift 8
+	COMPTIME  shift 9
+	ID  shift 10
+	.  error
+
+	declarative_sentence  goto 11
+	type  goto 12
+	func_declaration  goto 13
+	class_declaration  goto 14
+
+
+state 62
+	declarative_sentence : COMPTIME type variables_list ';' .  (5)
+
+	.  reduce 5
+
+
+state 63
+	func_declaration : type FUNCTION ID '(' . formal_parameters ')' declarative_sentences BEGIN exe_sentences END  (13)
+
+	USHORTINT  shift 6
+	DOUBLEF  shift 7
+	ID  shift 10
+	.  error
+
+	type  goto 87
+	formal_parameters  goto 88
+	formal_parameter  goto 89
+
+
+state 64
+	variables_list : variables_list ',' ID .  (11)
+
+	.  reduce 11
+
+
+state 65
+	operations : TOUS '(' . expression ')'  (44)
+
+	TOUS  shift 46
+	ID  shift 47
+	CTE  shift 48
+	.  error
+
+	expression  goto 90
+	operations  goto 50
+	inline_assig  goto 51
+
+
+state 66
+	inline_assig : ID '=' . expression  (49)
+
+	TOUS  shift 46
+	ID  shift 47
+	CTE  shift 48
+	.  error
+
+	expression  goto 91
+	operations  goto 50
+	inline_assig  goto 51
+
+
+state 67
+	operations : ID '(' . real_parameters ')' parameters_order  (41)
+	real_parameters : .  (18)
+
+	TOUS  shift 46
+	ID  shift 47
+	CTE  shift 48
+	')'  reduce 18
+
+	real_parameters  goto 92
+	expression_list  goto 93
+	expression  goto 94
+	operations  goto 50
+	inline_assig  goto 51
+
+
+state 68
+	operations : ID '.' . ID  (40)
+	operations : ID '.' . ID '(' real_parameters ')' parameters_order  (42)
+
+	ID  shift 95
+	.  error
+
+
+state 69
+	comparator : DIST .  (54)
+
+	.  reduce 54
+
+
+state 70
+	comparator : EQUAL .  (55)
+
+	.  reduce 55
+
+
+state 71
+	comparator : LTE .  (56)
+
+	.  reduce 56
+
+
+state 72
+	comparator : GTE .  (57)
+
+	.  reduce 57
+
+
+state 73
+	expression : expression '+' . expression  (33)
+
+	TOUS  shift 46
+	ID  shift 47
+	CTE  shift 48
+	.  error
+
+	expression  goto 96
+	operations  goto 50
+	inline_assig  goto 51
+
+
+state 74
+	expression : expression '-' . expression  (34)
+
+	TOUS  shift 46
+	ID  shift 47
+	CTE  shift 48
+	.  error
+
+	expression  goto 97
+	operations  goto 50
+	inline_assig  goto 51
+
+
+state 75
+	expression : expression '*' . expression  (35)
+
+	TOUS  shift 46
+	ID  shift 47
+	CTE  shift 48
+	.  error
+
+	expression  goto 98
+	operations  goto 50
+	inline_assig  goto 51
+
+
+state 76
+	expression : expression '/' . expression  (36)
+
+	TOUS  shift 46
+	ID  shift 47
+	CTE  shift 48
+	.  error
+
+	expression  goto 99
+	operations  goto 50
+	inline_assig  goto 51
+
+
+state 77
+	comparator : '<' .  (58)
+
+	.  reduce 58
+
+
+state 78
+	comparator : '>' .  (59)
+
+	.  reduce 59
+
+
+state 79
+	conditions : expression comparator . expression  (53)
+
+	TOUS  shift 46
+	ID  shift 47
+	CTE  shift 48
+	.  error
+
+	expression  goto 100
+	operations  goto 50
+	inline_assig  goto 51
+
+
+state 80
+	control_structure : IF '(' conditions ')' . exe_sentences_block END_IF ';'  (50)
+	control_structure : IF '(' conditions ')' . exe_sentences_block ELSE exe_sentences_block END_IF ';'  (51)
+
+	IF  shift 15
+	BEGIN  shift 32
+	RET  shift 16
+	REPEAT  shift 17
+	POUT  shift 18
+	ID  shift 19
+	.  error
+
+	exe_sentence  goto 33
+	assignation  goto 22
+	control_structure  goto 23
+	return  goto 24
+	exe_sentences_block  goto 101
+
+
+state 81
+	return : RET '(' expression ')' . ';'  (29)
+
+	';'  shift 102
+	.  error
+
+
+state 82
+	exe_sentences_block : BEGIN exe_sentences END .  (61)
+
+	.  reduce 61
+
+
+state 83
+	control_structure : REPEAT exe_sentences_block WHILE '(' . conditions ')' ';'  (52)
+
+	TOUS  shift 46
+	ID  shift 47
+	CTE  shift 48
+	.  error
+
+	expression  goto 49
+	operations  goto 50
+	inline_assig  goto 51
+	conditions  goto 103
+
+
+state 84
+	exe_sentence : POUT '(' message_sentence ')' . ';'  (25)
+
+	';'  shift 104
+	.  error
+
+
+state 85
+	assignation : ID '[' expression ']' . '=' expression  (32)
+
+	'='  shift 105
+	.  error
+
+
+state 86
+	class_declaration : CLASS ID BEGIN declarative_sentences BEGIN . exe_sentences END END  (30)
+
+	IF  shift 15
+	RET  shift 16
+	REPEAT  shift 17
+	POUT  shift 18
+	ID  shift 19
+	.  error
+
+	exe_sentences  goto 106
+	exe_sentence  goto 21
+	assignation  goto 22
+	control_structure  goto 23
+	return  goto 24
+
+
+state 87
+	formal_parameter : type . ID  (16)
+
+	ID  shift 107
+	.  error
+
+
+state 88
+	func_declaration : type FUNCTION ID '(' formal_parameters . ')' declarative_sentences BEGIN exe_sentences END  (13)
+	formal_parameters : formal_parameters . ',' formal_parameter  (14)
+
+	','  shift 108
+	')'  shift 109
+	.  error
+
+
+state 89
+	formal_parameters : formal_parameter .  (15)
+
+	.  reduce 15
+
+
+state 90
+	expression : expression . '+' expression  (33)
+	expression : expression . '-' expression  (34)
+	expression : expression . '*' expression  (35)
+	expression : expression . '/' expression  (36)
+	operations : TOUS '(' expression . ')'  (44)
+
+	'+'  shift 73
+	'-'  shift 74
+	'*'  shift 75
+	'/'  shift 76
+	')'  shift 110
+	.  error
+
+
+state 91
+	expression : expression . '+' expression  (33)
+	expression : expression . '-' expression  (34)
+	expression : expression . '*' expression  (35)
+	expression : expression . '/' expression  (36)
+	inline_assig : ID '=' expression .  (49)
+
+	'+'  shift 73
+	'-'  shift 74
+	'*'  shift 75
+	'/'  shift 76
+	DIST  reduce 49
+	EQUAL  reduce 49
+	LTE  reduce 49
+	GTE  reduce 49
+	';'  reduce 49
+	','  reduce 49
+	')'  reduce 49
+	']'  reduce 49
+	'<'  reduce 49
+	'>'  reduce 49
+
+
+state 92
+	operations : ID '(' real_parameters . ')' parameters_order  (41)
+
+	')'  shift 111
+	.  error
+
+
+state 93
+	real_parameters : expression_list .  (17)
+	expression_list : expression_list . ',' expression  (20)
+
+	','  shift 112
+	')'  reduce 17
+
+
+state 94
+	expression_list : expression .  (19)
+	expression : expression . '+' expression  (33)
+	expression : expression . '-' expression  (34)
+	expression : expression . '*' expression  (35)
+	expression : expression . '/' expression  (36)
+
+	'+'  shift 73
+	'-'  shift 74
+	'*'  shift 75
+	'/'  shift 76
+	','  reduce 19
+	')'  reduce 19
+
+
+state 95
+	operations : ID '.' ID .  (40)
+	operations : ID '.' ID . '(' real_parameters ')' parameters_order  (42)
+
+	'('  shift 113
+	DIST  reduce 40
+	EQUAL  reduce 40
+	LTE  reduce 40
+	GTE  reduce 40
+	'+'  reduce 40
+	'-'  reduce 40
+	'*'  reduce 40
+	'/'  reduce 40
+	';'  reduce 40
+	','  reduce 40
+	')'  reduce 40
+	']'  reduce 40
+	'<'  reduce 40
+	'>'  reduce 40
+
+
+state 96
+	expression : expression . '+' expression  (33)
+	expression : expression '+' expression .  (33)
+	expression : expression . '-' expression  (34)
+	expression : expression . '*' expression  (35)
+	expression : expression . '/' expression  (36)
+
+	'*'  shift 75
+	'/'  shift 76
+	DIST  reduce 33
+	EQUAL  reduce 33
+	LTE  reduce 33
+	GTE  reduce 33
+	'+'  reduce 33
+	'-'  reduce 33
+	';'  reduce 33
+	','  reduce 33
+	')'  reduce 33
+	']'  reduce 33
+	'<'  reduce 33
+	'>'  reduce 33
+
+
+state 97
+	expression : expression . '+' expression  (33)
+	expression : expression . '-' expression  (34)
+	expression : expression '-' expression .  (34)
+	expression : expression . '*' expression  (35)
+	expression : expression . '/' expression  (36)
+
+	'*'  shift 75
+	'/'  shift 76
+	DIST  reduce 34
+	EQUAL  reduce 34
+	LTE  reduce 34
+	GTE  reduce 34
+	'+'  reduce 34
+	'-'  reduce 34
+	';'  reduce 34
+	','  reduce 34
+	')'  reduce 34
+	']'  reduce 34
+	'<'  reduce 34
+	'>'  reduce 34
+
+
+state 98
+	expression : expression . '+' expression  (33)
+	expression : expression . '-' expression  (34)
+	expression : expression . '*' expression  (35)
+	expression : expression '*' expression .  (35)
+	expression : expression . '/' expression  (36)
+
+	.  reduce 35
+
+
+state 99
+	expression : expression . '+' expression  (33)
+	expression : expression . '-' expression  (34)
+	expression : expression . '*' expression  (35)
+	expression : expression . '/' expression  (36)
+	expression : expression '/' expression .  (36)
+
+	.  reduce 36
+
+
+state 100
+	expression : expression . '+' expression  (33)
+	expression : expression . '-' expression  (34)
+	expression : expression . '*' expression  (35)
+	expression : expression . '/' expression  (36)
+	conditions : expression comparator expression .  (53)
+
+	'+'  shift 73
+	'-'  shift 74
+	'*'  shift 75
+	'/'  shift 76
+	')'  reduce 53
+
+
+state 101
+	control_structure : IF '(' conditions ')' exe_sentences_block . END_IF ';'  (50)
+	control_structure : IF '(' conditions ')' exe_sentences_block . ELSE exe_sentences_block END_IF ';'  (51)
+
+	ELSE  shift 114
+	END_IF  shift 115
+	.  error
+
+
+state 102
+	return : RET '(' expression ')' ';' .  (29)
+
+	.  reduce 29
+
+
+state 103
+	control_structure : REPEAT exe_sentences_block WHILE '(' conditions . ')' ';'  (52)
+
+	')'  shift 116
+	.  error
+
+
+state 104
+	exe_sentence : POUT '(' message_sentence ')' ';' .  (25)
+
+	.  reduce 25
+
+
+state 105
+	assignation : ID '[' expression ']' '=' . expression  (32)
+
+	TOUS  shift 46
+	ID  shift 47
+	CTE  shift 48
+	.  error
+
+	expression  goto 117
+	operations  goto 50
+	inline_assig  goto 51
+
+
+state 106
+	exe_sentences : exe_sentences . exe_sentence  (21)
+	class_declaration : CLASS ID BEGIN declarative_sentences BEGIN exe_sentences . END END  (30)
+
+	IF  shift 15
+	END  shift 118
+	RET  shift 16
+	REPEAT  shift 17
+	POUT  shift 18
+	ID  shift 19
+	.  error
+
+	exe_sentence  goto 39
+	assignation  goto 22
+	control_structure  goto 23
+	return  goto 24
+
+
+state 107
+	formal_parameter : type ID .  (16)
+
+	.  reduce 16
+
+
+state 108
+	formal_parameters : formal_parameters ',' . formal_parameter  (14)
+
+	USHORTINT  shift 6
+	DOUBLEF  shift 7
+	ID  shift 10
+	.  error
+
+	type  goto 87
+	formal_parameter  goto 119
+
+
+state 109
+	func_declaration : type FUNCTION ID '(' formal_parameters ')' . declarative_sentences BEGIN exe_sentences END  (13)
+	declarative_sentences : .  (3)
+
+	.  reduce 3
+
+	declarative_sentences  goto 120
+
+
+state 110
+	operations : TOUS '(' expression ')' .  (44)
+
+	.  reduce 44
+
+
+state 111
+	operations : ID '(' real_parameters ')' . parameters_order  (41)
+	parameters_order : .  (46)
+
+	'['  shift 121
+	DIST  reduce 46
+	EQUAL  reduce 46
+	LTE  reduce 46
+	GTE  reduce 46
+	'+'  reduce 46
+	'-'  reduce 46
+	'*'  reduce 46
+	'/'  reduce 46
+	';'  reduce 46
+	','  reduce 46
+	')'  reduce 46
+	']'  reduce 46
+	'<'  reduce 46
+	'>'  reduce 46
+
+	parameters_order  goto 122
+
+
+state 112
+	expression_list : expression_list ',' . expression  (20)
+
+	TOUS  shift 46
+	ID  shift 47
+	CTE  shift 48
+	.  error
+
+	expression  goto 123
+	operations  goto 50
+	inline_assig  goto 51
+
+
+state 113
+	operations : ID '.' ID '(' . real_parameters ')' parameters_order  (42)
+	real_parameters : .  (18)
+
+	TOUS  shift 46
+	ID  shift 47
+	CTE  shift 48
+	')'  reduce 18
+
+	real_parameters  goto 124
+	expression_list  goto 93
+	expression  goto 94
+	operations  goto 50
+	inline_assig  goto 51
+
+
+state 114
+	control_structure : IF '(' conditions ')' exe_sentences_block ELSE . exe_sentences_block END_IF ';'  (51)
+
+	IF  shift 15
+	BEGIN  shift 32
+	RET  shift 16
+	REPEAT  shift 17
+	POUT  shift 18
+	ID  shift 19
+	.  error
+
+	exe_sentence  goto 33
+	assignation  goto 22
+	control_structure  goto 23
+	return  goto 24
+	exe_sentences_block  goto 125
+
+
+state 115
+	control_structure : IF '(' conditions ')' exe_sentences_block END_IF . ';'  (50)
+
+	';'  shift 126
+	.  error
+
+
+state 116
+	control_structure : REPEAT exe_sentences_block WHILE '(' conditions ')' . ';'  (52)
+
+	';'  shift 127
+	.  error
+
+
+state 117
+	assignation : ID '[' expression ']' '=' expression .  (32)
+	expression : expression . '+' expression  (33)
+	expression : expression . '-' expression  (34)
+	expression : expression . '*' expression  (35)
+	expression : expression . '/' expression  (36)
+
+	'+'  shift 73
+	'-'  shift 74
+	'*'  shift 75
+	'/'  shift 76
+	';'  reduce 32
+
+
+state 118
+	class_declaration : CLASS ID BEGIN declarative_sentences BEGIN exe_sentences END . END  (30)
+
+	END  shift 128
+	.  error
+
+
+state 119
+	formal_parameters : formal_parameters ',' formal_parameter .  (14)
+
+	.  reduce 14
+
+
+state 120
+	declarative_sentences : declarative_sentences . declarative_sentence  (2)
+	func_declaration : type FUNCTION ID '(' formal_parameters ')' declarative_sentences . BEGIN exe_sentences END  (13)
+
+	BEGIN  shift 129
+	USHORTINT  shift 6
+	DOUBLEF  shift 7
+	CLASS  shift 8
+	COMPTIME  shift 9
+	ID  shift 10
+	.  error
+
+	declarative_sentence  goto 11
+	type  goto 12
+	func_declaration  goto 13
+	class_declaration  goto 14
+
+
+state 121
+	parameters_order : '[' . constants_list ']'  (45)
+
+	CTE  shift 130
+	.  error
+
+	constants_list  goto 131
+
+
+state 122
+	operations : ID '(' real_parameters ')' parameters_order .  (41)
+
+	.  reduce 41
+
+
+state 123
+	expression_list : expression_list ',' expression .  (20)
+	expression : expression . '+' expression  (33)
+	expression : expression . '-' expression  (34)
+	expression : expression . '*' expression  (35)
+	expression : expression . '/' expression  (36)
+
+	'+'  shift 73
+	'-'  shift 74
+	'*'  shift 75
+	'/'  shift 76
+	','  reduce 20
+	')'  reduce 20
+
+
+state 124
+	operations : ID '.' ID '(' real_parameters . ')' parameters_order  (42)
+
+	')'  shift 132
+	.  error
+
+
+state 125
+	control_structure : IF '(' conditions ')' exe_sentences_block ELSE exe_sentences_block . END_IF ';'  (51)
+
+	END_IF  shift 133
+	.  error
+
+
+state 126
+	control_structure : IF '(' conditions ')' exe_sentences_block END_IF ';' .  (50)
+
+	.  reduce 50
+
+
+state 127
+	control_structure : REPEAT exe_sentences_block WHILE '(' conditions ')' ';' .  (52)
+
+	.  reduce 52
+
+
+state 128
+	class_declaration : CLASS ID BEGIN declarative_sentences BEGIN exe_sentences END END .  (30)
+
+	.  reduce 30
+
+
+state 129
+	func_declaration : type FUNCTION ID '(' formal_parameters ')' declarative_sentences BEGIN . exe_sentences END  (13)
+
+	IF  shift 15
+	RET  shift 16
+	REPEAT  shift 17
+	POUT  shift 18
+	ID  shift 19
+	.  error
+
+	exe_sentences  goto 134
+	exe_sentence  goto 21
+	assignation  goto 22
+	control_structure  goto 23
+	return  goto 24
+
+
+state 130
+	constants_list : CTE .  (47)
+
+	.  reduce 47
+
+
+state 131
+	parameters_order : '[' constants_list . ']'  (45)
+	constants_list : constants_list . ',' CTE  (48)
+
+	','  shift 135
+	']'  shift 136
+	.  error
+
+
+state 132
+	operations : ID '.' ID '(' real_parameters ')' . parameters_order  (42)
+	parameters_order : .  (46)
+
+	'['  shift 121
+	DIST  reduce 46
+	EQUAL  reduce 46
+	LTE  reduce 46
+	GTE  reduce 46
+	'+'  reduce 46
+	'-'  reduce 46
+	'*'  reduce 46
+	'/'  reduce 46
+	';'  reduce 46
+	','  reduce 46
+	')'  reduce 46
+	']'  reduce 46
+	'<'  reduce 46
+	'>'  reduce 46
+
+	parameters_order  goto 137
+
+
+state 133
+	control_structure : IF '(' conditions ')' exe_sentences_block ELSE exe_sentences_block END_IF . ';'  (51)
+
+	';'  shift 138
+	.  error
+
+
+state 134
+	func_declaration : type FUNCTION ID '(' formal_parameters ')' declarative_sentences BEGIN exe_sentences . END  (13)
+	exe_sentences : exe_sentences . exe_sentence  (21)
+
+	IF  shift 15
+	END  shift 139
+	RET  shift 16
+	REPEAT  shift 17
+	POUT  shift 18
+	ID  shift 19
+	.  error
+
+	exe_sentence  goto 39
+	assignation  goto 22
+	control_structure  goto 23
+	return  goto 24
+
+
+state 135
+	constants_list : constants_list ',' . CTE  (48)
+
+	CTE  shift 140
+	.  error
+
+
+state 136
+	parameters_order : '[' constants_list ']' .  (45)
+
+	.  reduce 45
+
+
+state 137
+	operations : ID '.' ID '(' real_parameters ')' parameters_order .  (42)
+
+	.  reduce 42
+
+
+state 138
+	control_structure : IF '(' conditions ')' exe_sentences_block ELSE exe_sentences_block END_IF ';' .  (51)
+
+	.  reduce 51
+
+
+state 139
+	func_declaration : type FUNCTION ID '(' formal_parameters ')' declarative_sentences BEGIN exe_sentences END .  (13)
+
+	.  reduce 13
+
+
+state 140
+	constants_list : constants_list ',' CTE .  (48)
+
+	.  reduce 48
+
+
+39 terminals, 26 nonterminals
+62 grammar rules, 141 states

@@ -12,7 +12,7 @@ public class ASErr1 implements SemanticAction {
     public Token doSemanticActions (char c, Lexer lexer) {
         String description = "Caracter o símbolo no permitido en el lenguaje: '" + c + "'";
         
-        lexer.registerError(description, c);
+        lexer.registerError(description, String.valueOf(c));
         lexer.clearLexeme();
 
         return null;

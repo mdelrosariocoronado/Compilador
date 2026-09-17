@@ -20,9 +20,10 @@ public class Main {
 
         String pathFile = args[0];
         List<Token> tokensReconocidos = new ArrayList<>();
+        SymbolTable tablaSimbolos = new SymbolTable();
 
         try {
-            Lexer myLexer = new Lexer(pathFile);
+            Lexer myLexer = new Lexer(pathFile, tablaSimbolos);
                 Token tokenObtenido ;
                 while ((tokenObtenido = myLexer.getNextToken()) != null){
                     tokensReconocidos.add(tokenObtenido);

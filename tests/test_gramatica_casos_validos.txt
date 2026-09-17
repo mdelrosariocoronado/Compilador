@@ -1,0 +1,51 @@
+programa_1;
+
+USHORTINT x, y, z;
+DOUBLEF f1, f2;
+
+
+CLASS mi_clase
+BEGIN
+    USHORTINT atributo1;
+    DOUBLEF atributo2;
+
+
+    DOUBLEF FUNCTION calc_promedio(DOUBLEF p1)
+        USHORTINT temp;
+        DOUBLEF acumulador;
+            BEGIN
+                temp := 10$us;
+                acumulador := p1;
+                RET (acumulador);
+            END
+    BEGIN
+        atributo1 := 0$us;
+    END
+END
+
+mi_clase a1, a2;  
+
+BEGIN
+
+POUT(' Hola mundo desde el compilador ');
+
+x := 10$us + 20$us * 3$us;
+f1 := 3.14d+0;
+
+
+a1[0$us] = 25$us;
+a1[x] = 50$us;
+
+x := y = 2$us;                         
+f2 := calc_promedio(f1 = 3.0d+0);  
+z := x + y = 4$us;                    
+
+    x := tous(f1);                        
+    z := tous(f1 * 2.5d+0) + 5$us;         
+    a1[tous(f2)] = 100$us;   
+
+    IF ( x > 20$us )
+        POUT(' x es mayor a 20 ');
+    END_IF;          
+
+END

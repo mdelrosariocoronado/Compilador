@@ -1,0 +1,202 @@
+%{
+    import lexer.Lexer;
+    import model.Token;
+    import java.io.*;
+%}
+
+
+/* Declaración de Tokens */
+/*--Palabras reservadas--*/
+%token IF
+%token ELSE
+%token BEGIN
+%token END
+%token USHORTINT
+%token DOUBLEF
+%token FUNCTION
+%token CLASS
+%token RET
+%token END_IF
+%token REPEAT
+%token WHILE
+%token COMPTIME
+%token TOUS
+%token POUT
+
+/*--Simbolos compuestos--*/
+%token ASSIG
+%token DIST
+%token EQUAL
+%token LTE
+%token GTE
+
+/*--tipos*/
+
+%token ID
+%token CTE
+%token CHAIN 
+
+%right '=' ASSIG
+%left '+' '-'
+%left '*' '/'
+
+%%
+
+programa 
+    : ID ';' declarative_sentences BEGIN exe_sentences END 
+    ;
+
+declarative_sentences  
+    : declarative_sentences declarative_sentence
+    | 
+    ;
+
+declarative_sentence
+    : type variables_list ';'
+    | COMPTIME type variables_list ';'
+    | func_declaration
+    | class_declaration
+    ;
+
+type
+    : USHORTINT
+    | DOUBLEF
+    | ID
+    ;
+
+/*Preguntar si se puede asignar valores en esta lista de variables ej INT x,y,z = numero random */
+variables_list
+    : variables_list ',' ID
+    | ID
+    ;
+
+func_declaration
+    : type FUNCTION ID '(' formal_parameters ')' declarative_sentences BEGIN exe_sentences END 
+    ;
+
+formal_parameters
+    : formal_parameters ',' formal_parameter
+    | formal_parameter
+    ;
+
+formal_parameter
+    : type ID
+    ;
+
+real_parameters
+    : expression_list
+    | 
+    ;
+
+expression_list
+    : expression
+    | expression_list ',' expression
+    ;
+
+
+exe_sentences
+    : exe_sentences exe_sentence
+    | exe_sentence
+    ;
+
+exe_sentence
+    : assignation ';'
+    | control_structure
+    | POUT '(' message_sentence ')' ';'
+    | return
+    ;
+
+message_sentence
+    : CHAIN    /*ESTA BIEN ESCRITO ESTO?????????????  (SACAMOS LAS COMILLAS)  */
+    | expression
+    ;
+
+return
+    : RET '(' expression ')' ';' 
+    ;
+
+class_declaration
+    : CLASS ID BEGIN declarative_sentences BEGIN exe_sentences END END
+    ;
+
+
+assignation
+    : ID ASSIG expression
+    | ID '[' expression ']' '=' expression /* --TEMA 29 (Consideramos que se pueda hacer x+1, etc)-- */
+    ; 
+
+expression
+    : expression '+' expression
+    | expression '-' expression
+    | expression '*' expression
+    | expression '/' expression
+    | operations
+    ;
+
+operations
+    : ID
+    | CTE
+    | ID '.' ID
+    | ID '('real_parameters')' parameters_order
+    | ID '.' ID '('real_parameters')' parameters_order
+    | inline_assig /* --TEMA 18-- */
+    | TOUS '(' expression ')' /* --TEMA 34 -- */
+    ;
+
+parameters_order /* --TEMA 20-- */
+    : '[' constants_list ']'
+    | 
+    ;
+
+constants_list
+    : CTE
+    | constants_list ',' CTE
+    ;
+
+inline_assig
+    : ID '=' expression
+    ;
+
+control_structure
+    : IF '(' conditions ')' exe_sentences_block END_IF ';'
+    | IF '(' conditions ')' exe_sentences_block ELSE exe_sentences_block END_IF ';'
+    | REPEAT exe_sentences_block WHILE '(' conditions ')' ';'
+    ;
+
+conditions
+    : expression comparator expression
+    ;
+
+comparator
+    : DIST
+    | EQUAL
+    | LTE
+    | GTE
+    | '<'
+    | '>'
+    ;
+
+exe_sentences_block
+    : exe_sentence
+    | BEGIN exe_sentences END 
+    ;
+
+%%
+
+/* Código Java auxiliar */
+
+private Lexer lexer;
+
+public Parser(Lexer lexer) {
+    this.lexer = lexer;
+}
+
+private int yylex() {
+    int token = lexer.yylex();
+    this.yylval = lexer.getYYLVal();
+    return token;
+}
+
+private void yyerror(String msg) {
+    System.err.println("Error sintáctico en la línea " + lexer.getCurrentLine() + ": " + msg);
+}

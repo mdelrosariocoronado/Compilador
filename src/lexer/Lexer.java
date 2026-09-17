@@ -176,6 +176,8 @@ public class Lexer{
         }
     }
 
+    // --- Gestión de Errores ---
+    
     public void registerError(String msg, String lexeme){
         //agrega a la lista de errores y warnings
         lexErrors.add(new LexError(this.currentLine, msg, lexeme, false));

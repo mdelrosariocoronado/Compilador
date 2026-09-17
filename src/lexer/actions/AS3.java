@@ -6,10 +6,10 @@ import tables.TPR;
 
 public class AS3 implements SemanticAction{
     // Devuelve el último caracter al estado 0, valida y trunca a 22 caracteres (emitiendo Warning), consulta la TPR,
-    // valida minúsculas e invoca el alta en la TS (A.S. 7)
+    // valida minúsculas e invoca el alta en la TS
     
-    private static final SemanticAction AS7 = new AS7();
-    private static final SemanticAction AS8 = new AS8();
+    private final SemanticAction AS_TS_ID = new AS_TS_ID();
+    private static final SemanticAction ASTPR = new ASTPR();
 
     @Override
     public Token doSemanticActions(char c, Lexer lexer) {
@@ -18,23 +18,22 @@ public class AS3 implements SemanticAction{
         String lexeme = lexer.getLexeme();
 
         if (TPR.isPR(lexeme)){
-            int idToken = TPR.getTokenID(lexeme);
-            return new Token (idToken, lexeme, lexer.getCurrentLine(), null);
+            return ASTPR.doSemanticActions(c, lexer);
         }
 
         if (lexeme.length() > 22) {
             String lexeme1 = lexeme.substring(0, 22);
-            lexer.reportWarning("El identificador '" + lexeme + "' supera los 22 caracteres. Fue truncado a: '" + lexeme1 + "'");
+            lexer.registerWarning("El identificador '" + lexeme + "' supera los 22 caracteres. Fue truncado a: '" + lexeme1 + "'", lexeme);
             lexer.setLexeme(lexeme1);
         }
 
         if (!idValid(lexeme)) {
-            lexer.reportError("Identificador inválido '" + lexeme + "'. Los identificadores solo admiten letras minúsculas, dígitos y '_'.");
+            lexer.registerError("Identificador inválido '" + lexeme + "'. Los identificadores solo admiten letras minúsculas, dígitos y '_'.", lexeme);
             return null;
         }
 
-        // Si es minúscula válida -> AS7
-        return AS7.doSemanticActions(c, lexer);
+        // Si es minúscula válida -> TS
+        return AS_TS_ID.doSemanticActions(c, lexer);
 
     }
 

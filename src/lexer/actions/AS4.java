@@ -8,7 +8,6 @@ public class AS4 implements SemanticAction {
 
     @Override
     public Token doSemanticActions(char c, Lexer lexer) {
-        lexer.clearLexeme();
         lexer.addCharToLexeme(c);
         String lexeme = lexer.getLexeme();
 

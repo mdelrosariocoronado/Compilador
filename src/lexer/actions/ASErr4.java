@@ -15,7 +15,7 @@ public class ASErr4 implements SemanticAction {
     @Override
     public Token doSemanticActions (char c, Lexer lexer) {
         String actualLexeme = lexer.getLexeme();
-        String fixedLexeme = new StringBuilder(actualLexeme);
+        StringBuilder fixedLexeme = new StringBuilder(actualLexeme);
         String description;
         boolean consumedChar = false; // Indica si 'c' fue absorbido como parte del exponente
 

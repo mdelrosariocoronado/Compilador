@@ -10,7 +10,7 @@ public class ASCM1 implements SemanticAction {
     public Token doSemanticActions(char c, Lexer lexer) {
         lexer.unread(c);
         String description = "Símbolo '{' aislado (se esperaba '{{' para iniciar comentario multilínea)";
-        lexer.registerError(description, c);
+        lexer.registerError(description, String.valueOf(c));
         lexer.clearLexeme();
         return null;
     }

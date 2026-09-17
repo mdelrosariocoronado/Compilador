@@ -2,26 +2,40 @@ package lexer.actions;
 
 import lexer.Lexer;
 import model.Token;
-import tables.SymbolTable;
-import tables.SymbolTableEntry;
+import tables.TPR;
 
 public class AS7 implements SemanticAction {
-    // Alta / Búsqueda en la Tabla de Símbolos (TS)
+    // Consulta la Tabla de Palabras Reservadas (TPR). Si el lexema es una palabra reservada, retorna el Token de la TPR.
 
-    // Método por defecto si se invoca como SemanticAction directa (para identificadores)
+    private static final SemanticAction ASTPR = new ASTPR();
+    private static final SemanticAction ASClean = new ASClean();
+    
     @Override
     public Token doSemanticActions(char c, Lexer lexer) {
-        return guardarEnTS(lexer, "ID", 257); // ID Token por defecto para Identificadores
-    }
+        if (c == '=') {
+            lexer.addCharToLexeme(c);
+        } else {
+            lexer.unread(c);
+        }
 
-    // Método centralizado para dar de alta en TS y retornar el Token
-    public static Token guardarEnTS(Lexer lexer, String tokenType, int idToken) {
         String lexeme = lexer.getLexeme();
 
-        SymbolTableEntry entry = SymbolTable.lookupOrInsert(lexeme, tokenType);
+        if (TPR.isPR(lexeme)) {
+            return ASTPR.doSemanticActions(c, lexer);
+        }
 
-        Integer pointerST = entry.hashCode();
+        if (lexeme.length() == 1) {
+            char op = lexeme.charAt(0);
 
-        return new Token(idToken, lexeme, lexer.getCurrentLine(), pointerST);
-    }
+            if (op == '<' || op == '>' || op == '=') {
+                ASClean.doSemanticActions(c, lexer);
+                return new AS4().doSemanticActions(c, lexer); // Retorna el código ASCII
+            }
+        }
+        
+        lexer.registerError("Operador o símbolo no reconocido o incompleto '" + lexeme + "'.", lexeme);
+        return null;
+    }    
+    
 }
+    
