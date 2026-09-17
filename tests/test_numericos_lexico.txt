@@ -8,13 +8,14 @@ u_casi := 254$us;
 u_max := 255$us;
 
 {{ USHORTINT: Casos Fuera de Rango o Mal Formados}}
-u_err1 := 256$us;
-u_err2 := 999$us;
-u_err3 := 25$;
-u_err4 := 25$u;
+us_err1 := 256$us;
+us_err2 := 999$us;
+us_err3 := 25$;
+us_err4 := 25$u;
+err_u5 := 50$s;
 
-{{ DOUBLEF: Variaciones Morfologicas Validas}}
-d_normal   := 15.2;
+{{ DOUBLEF: Variaciones Validas}}
+d_normal_neg   := -15.2;
 d_sindig   := .6;
 d_cero     := 0.0;
 d_exp_pos1 := 1.2d+10;

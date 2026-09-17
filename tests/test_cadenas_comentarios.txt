@@ -1,0 +1,36 @@
+cadenas_y_comentarios
+
+Begin
+
+{{ =========================================================================
+    Cadenas de caracteres (Tema 9) y Comentarios multilínea (Tema 16)
+   Comportamiento esperado:
+   - Cadenas validas van a la Tabla de Simbolos como CHAIN.
+   - Saltos de linea en cadenas de 1 linea disparan [ERROR LEXICO].
+   - Comentarios deben ser descartados sin emitir token.
+   ========================================================================= }}
+
+{{ --- Comentarios bien escritos --- }}
+{{ Comentario simple de una sola linea }}
+{{ Comentario
+   multilinea
+   que ocupa varios renglones sin problema }}
+{{}} {{ Comentario vacio valido }}
+
+{{ --- Cadenas bien escritas (delimitadas por comillas simples) --- }}
+POUT('Hola mundo desde el compilador');  
+POUT('');                               
+POUT('Cadena con numeros 1234 y simbolos: + - / * ! =');
+
+{{ --- Cadenas mal escritas: Salto de linea antes de cerrar comilla --- }}
+
+POUT('Esta cadena no se cerro
+y tiene un salto de linea'); 
+{{ se espera [ERROR LEXICO]: Cadena de una linea no admite salto de linea }}
+
+
+
+{{ --- Comentario mal escrito: Sin llave de cierre antes del fin de archivo --- }}
+{{ Este comentario abre aqui pero nunca se cierra con doble llave...
+
+End
