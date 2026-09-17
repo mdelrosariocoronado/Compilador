@@ -1,0 +1,42 @@
+package lexer.actions;
+
+import lexer.Lexer;
+import model.LexError;
+import model.Token;
+
+public class ASErr2 implements SemanticAction {
+
+    private final String expectedChar;
+    
+    public ASErr2(String expectedChar) {
+        this.expectedChar = expectedChar;
+    }
+
+    @Override
+    public Token doSemanticActions (char c, Lexer lexer) {
+        String lexeme = lexer.getLexeme();
+        String foundChar = charToString(c);
+
+        String description = "Se esperaba " + expectedChar + " luego de '" + lexeme + "', pero se encontró '" + foundChar + "'.";
+        
+        lexer.registerError(description, lexeme);
+        
+        // Si el carácter leído NO es el salto de línea, lo devolvemos al flujo para el siguiente token 
+        if (c != '\n' && c != '\r') {
+            lexer.unread(c);
+        }
+
+        lexer.clearLexeme();
+        return null;
+    }
+
+    // Representación imprimible de c por si es salto de línea o tabulación 
+    private String charToString(char c) {
+        switch (c) {
+            case '\n': return "\\n";
+            case '\r': return "\\r";
+            case '\t': return "\\t";
+            default: return String.valueOf(c);
+        }
+    }
+}

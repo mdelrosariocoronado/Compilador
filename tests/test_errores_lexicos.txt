@@ -1,0 +1,69 @@
+test_errores_estados
+
+BEGIN
+    {{ ========================================================================= }}
+    {{ CASOS DE PRUEBA: ERRORES LEXICOS EN LA MATRIZ DE TRANSICION (ESTADOS SIN ARCO) }}
+    {{ ========================================================================= }}
+
+    {{ ------------------------------------------------------------------------- }}
+    {{ 1. ESTADO 3: Leyo '$' tras enteros. Solo admite 'u' hacia el Estado 4.    }}
+    {{    Cualquier caracter distinto de 'u' no tiene arco de salida.           }}
+    {{ ------------------------------------------------------------------------- }}
+    x := 10$a;
+    x := 50$1;
+    x := 25$+;
+    x := 99$;
+
+    {{ ------------------------------------------------------------------------- }}
+    {{ 2. ESTADO 4: Leyo '$u'. Solo admite 's' hacia el estado Final (F).        }}
+    {{    Cualquier caracter distinto de 's' no tiene arco de salida.           }}
+    {{ ------------------------------------------------------------------------- }}
+    x := 10$ua;
+    x := 25$u5;
+    x := 40$u+;
+    x := 100$u ;
+
+    {{ ------------------------------------------------------------------------- }}
+    {{ 3. ESTADO 5: Leyo '.' (flotante). Exige estrictamente digito 'D'.        }}
+    {{    Letras, operadores, delimitadores y espacios no tienen arco de salida. }}
+    {{ ------------------------------------------------------------------------- }}
+    y := 12.a;
+    y := 15.+;
+    y := 34.;
+    y := .b;
+    y := .;
+
+    {{ ------------------------------------------------------------------------- }}
+    {{ 4. ESTADO 7: Leyo 'd' de exponente DOUBLEF. Espera digito o '+' / '-'.   }}
+    {{    Letras, fin de sentencia o delimitadores no tienen arco de salida.     }}
+    {{ ------------------------------------------------------------------------- }}
+    y := 1.5da;
+    y := 2.0d*;
+    y := 3.14d;
+    y := .5d/;
+
+    {{ ------------------------------------------------------------------------- }}
+    {{ 5. ESTADO 8: Leyo el signo del exponente ('d+' o 'd-'). Exige digito.    }}
+    {{    Cualquier caracter no numerico no tiene arco de salida.               }}
+    {{ ------------------------------------------------------------------------- }}
+    y := 1.2d+a;
+    y := 3.4d-;
+    y := 5.0d++;
+    y := 2.2d-*;
+
+    {{ ------------------------------------------------------------------------- }}
+    {{ 6. ESTADO TRAS '!': Solo admite '=' para formar el operador '!='.        }}
+    {{    Blancos, letras, numeros u otros simbolos no tienen arco de salida.    }}
+    {{ ------------------------------------------------------------------------- }}
+    x := 5$us ! 3$us;
+    x := 10$us !a;
+    x := 20$us !+;
+
+    {{ ------------------------------------------------------------------------- }}
+    {{ 7. ESTADO DE CADENA DE UNA LINEA: No admite saltos de linea (SL / '\n').  }}
+    {{    Un retorno de carro / Enter interrumpe la cadena sin arco a F.        }}
+    {{ ------------------------------------------------------------------------- }}
+    POUT('cadena sin cerrar antes del salto
+    ');
+
+END
