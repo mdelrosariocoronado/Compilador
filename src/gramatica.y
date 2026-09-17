@@ -304,7 +304,7 @@ private ParserVal negativeRangeCheck(Token tokenCte){
     /* si es USHORTINT NO puede tener negativos */
 
     if (lexeme.endsWith("$us")) {   
-        System.out.println("[ERROR SINTACTICO] Linea " + currentLine + ": las constantes USHORTINT no pueden ser negativas. ('-" + lexeme+"')");
+        registerSyntaxError(" las constantes USHORTINT no pueden ser negativas. ('-" + lexeme+"')");
         return new ParserVal(tokenCte);
     } 
 
@@ -319,7 +319,7 @@ private ParserVal negativeRangeCheck(Token tokenCte){
         boolean isOutOfRange = (value != 0.0) && (value < MIN_DOUBLEF_NEG || value > MAX_DOUBLEF_NEG); // func lamda para saber si esta fuera de rango
 
         if (isOutOfRange) { 
-            System.err.println("[ERROR SINTACTICO] Line " + currentLine  + ": DOUBLEF constant out of negative range: -" + lexeme);
+            registerSyntaxError(": DOUBLEF constante negativa fuera de rango: -" + lexeme);
             return new ParserVal(tokenCte);
         }
 
@@ -352,7 +352,7 @@ private ParserVal negativeRangeCheck(Token tokenCte){
 
 
     } catch (NumberFormatException e) {
-        System.err.println("[ERROR SEMÁNTICO] Linea " + currentLine + ": Formato numerico invalido para '-" + lexeme + "'.");
+        registerSyntaxError" Formato numerico invalido para '-" + lexeme + "'.");
     }
 
     return new ParserVal(tokenCte);
