@@ -41,9 +41,18 @@ public class Token{
             tipo = (ts_dir != null) ? ts_dir.getTokenType() : "IDENTIFICADOR";
             ptrTS = String.valueOf(this.getPointerST());
         } else {
+            if (this.getIdToken()>0 && this.getIdToken()<256) {
+                    
+                tipo = "ASCII";
+                ptrTS = " - ";
+            } else {
+
             tipo = "PALABRA RESERVADA";
             ptrTS = " - ";
         }
+        }
+        
+        
 
         return String.format(
             "[LEXER] Line: %-4d | Token ID: %-5d | TIPO: %-18s | Pointer TS: %-18s | Lexema: %s",
