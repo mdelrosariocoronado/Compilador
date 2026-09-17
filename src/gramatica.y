@@ -4,6 +4,7 @@ import lexer.Lexer;
 import model.Token;
 import tables.SymbolTable;
 import model.SymbolTableEntry;
+import java.util.*;
 %}
 
 /* ===== Declaración de Tokens ===== */
@@ -65,7 +66,7 @@ si pasamos todo token con yylval se trabaja asi para acceder en la gramatica:
 programa 
     : ID declarative_sentences begin_end_structure
     /*Errores*/
-    | error declarative_sentences begin_end_structure     {System.out.println("[ERROR SINTACTICO] Linea " + lexer.getCurrentLine() + ": Error falta de nombre de programa.");}
+    | error declarative_sentences begin_end_structure     { registerSyntaxError("Falta el nombre del programa."); }
     ;
 
 declarative_sentences  
@@ -88,7 +89,7 @@ type
 
 semicolon_control
     : ';'
-    | error                                             {System.out.println("[ERROR SINTACTICO] Linea " + lexer.getCurrentLine() + ": Error falta de ';' al final de la sentencia.");}
+    | error                                             { registerSyntaxError(" Falta de ';' al final de la sentencia.");}
     ;
 
 /*Preguntar si se puede asignar valores en esta lista de variables ej INT x,y,z = numero random */
@@ -96,20 +97,20 @@ variables_list
     : variables_list ',' ID
     | ID
     /*Errores*/
-    | variables_list ID                                 {System.out.println("[ERROR SINTACTICO] Linea " + lexer.getCurrentLine() + ": Error falta de ',' en la declaracion de sentencias.");}
+    | variables_list ID                                 { registerSyntaxError(" Falta de ',' en la declaracion de sentencias.");}
     ;
 
 func_declaration
     : type FUNCTION ID '(' formal_parameters ')' declarative_sentences begin_end_structure 
     /*Errores*/
-    | type FUNCTION error '(' formal_parameters ')' declarative_sentences begin_end_structure   {System.out.println("[ERROR SINTACTICO] Linea " + lexer.getCurrentLine() + ": Error falta de nombre de la funcion.");}
+    | type FUNCTION error '(' formal_parameters ')' declarative_sentences begin_end_structure   { registerSyntaxError(" Falta el nombre de la funcion.");}
     ;
 
 formal_parameters
     : formal_parameters ',' formal_parameter
     | formal_parameter
     /*Errores*/
-    | formal_parameters error formal_parameter          {System.out.println("[ERROR SINTACTICO] Linea " + lexer.getCurrentLine() + ": Error falta de ',' en los param.formales.");}
+    | formal_parameters error formal_parameter          {registerSyntaxError( " Falta de ',' en los parametros formales.");}
     ;
 
 formal_parameter
@@ -125,7 +126,7 @@ expression_list
     : expression_list ',' expression
     | expression
     /*Errores*/
-    | expression_list error expression                  {System.out.println("[ERROR SINTACTICO] Linea " + lexer.getCurrentLine() + ": Error falta de ',' en los param.reales.");}
+    | expression_list error expression                  {registerSyntaxError(" Falta de ',' en los parametros reales.");}
     ;
 
 
@@ -152,13 +153,13 @@ return
 
 class_declaration
     : CLASS ID class_begin_end_structure
-    | CLASS error class_begin_end_structure             {System.out.println("[ERROR SINTACTICO] Linea " + lexer.getCurrentLine() + ": Error falta de nombre de la clase.");}
+    | CLASS error class_begin_end_structure             {registerSyntaxError(" Falta el nombre de la clase.");}
     ;
 
 
 assignation
     : ID ASSIG expression
-    | ID ASSIG {System.out.println("[ERROR SINTACTICO] Linea " + lexer.getCurrentLine() + ": LEXER rechazo el valor de la constante usada en la asignacion.");}
+    | ID ASSIG { registerSyntaxError( "LEXER rechazo el valor de la constante usada en la asignacion.");}
     | ID '[' expression ']' '=' expression /* --TEMA 29 (Consideramos que se pueda hacer x+1, etc)-- */
     ; 
 
@@ -217,15 +218,15 @@ comparator
 begin_end_structure
     : BEGIN exe_sentences END
     /*Errores*/
-    | BEGIN exe_sentences error             {System.out.println("[ERROR SINTACTICO] Linea " + lexer.getCurrentLine() + ": Error falta delimitador 'END'.");}
-    | error exe_sentences END               {System.out.println("[ERROR SINTACTICO] Linea " + lexer.getCurrentLine() + ": Error falta delimitador 'BEGIN'.");}
+    | BEGIN exe_sentences error             {registerSyntaxError(" Falta del delimitador 'END'.");}
+    | error exe_sentences END               {registerSyntaxError(" Falta del delimitador 'BEGIN'.");}
     ;
 
 class_begin_end_structure
     : BEGIN declarative_sentences begin_end_structure END
     /*Errores*/    
-    | BEGIN declarative_sentences begin_end_structure error     {System.out.println("[ERROR SINTACTICO] Linea " + lexer.getCurrentLine() + ": Error falta delimitador 'END'.");}
-    | error declarative_sentences begin_end_structure END       {System.out.println("[ERROR SINTACTICO] Linea " + lexer.getCurrentLine() + ": Error falta delimitador 'BEGIN'.");}
+    | BEGIN declarative_sentences begin_end_structure error     {registerSyntaxError(" Falta del delimitador 'END'.");}
+    | error declarative_sentences begin_end_structure END       {registerSyntaxError( " Falta del delimitador 'BEGIN'.");}
     ;
 
 exe_sentences_block
@@ -240,6 +241,16 @@ exe_sentences_block
 
 private Lexer lexer;
 
+//guardar errores sintacticos
+private java.util.List<String> syntaxErrors = new java.util.ArrayList<>();
+
+//Usado en chequeo de limites 
+private static final double MIN_DOUBLEF_NEG = -1.7976931348623157e+308;
+private static final double MAX_DOUBLEF_NEG = -2.2250738585072014e-308;
+
+
+//funciones para parser
+
 public Parser(Lexer lexer) {
     this.lexer = lexer;
 }
@@ -251,18 +262,35 @@ private int yylex() {
 }
 
 private void yyerror(String msg) {
-    System.err.println("Error sintáctico en la Linea " + lexer.getCurrentLine() + ": " + msg);
+    //funcion que usa yacc si una regla no coincide o se entra en modo panico por el token error.
+    registerSyntaxError("[ERROR SINTÁCTICO]  (" + msg + ")");
 }
 
 
-private static final double MIN_DOUBLEF_NEG = -1.7976931348623157e+308;
-private static final double MAX_DOUBLEF_NEG = -2.2250738585072014e-308;
-
-
-/* checkear dentro del rango constantes negativas */
 
 
 
+// Codigo Adicional  ----------------------------------------------------------------------
+
+public void registerSyntaxError(String desc) {
+    int line;
+    if(lexer != null){
+        line = lexer.getCurrentLine();
+    } else { -1;}
+    syntaxErrors.add("[ERROR SINTÁCTICO] Línea " + line + ": " + desc);
+}
+
+public java.util.List<String> getSyntaxErrors() {
+    return syntaxErrors;
+}
+
+public boolean hasErrors() {
+    return !syntaxErrors.isEmpty();
+}
+
+
+
+// checkear dentro del rango constantes negativas 
 private ParserVal negativeRangeCheck(Token tokenCte){
     if (tokenCte == null) {
         return new ParserVal();
