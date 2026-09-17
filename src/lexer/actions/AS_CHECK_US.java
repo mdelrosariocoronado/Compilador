@@ -11,8 +11,9 @@ public class AS_CHECK_US implements SemanticAction {
 
     @Override
     public Token doSemanticActions(char c, Lexer lexer) {
-        
-        AS_ADD_LEX.doSemanticActions(c, lexer);
+        if (lexer.getLexeme().endsWith("$u")){                //verificar
+            AS_ADD_LEX.doSemanticActions(c, lexer);
+        }
 
         String lexeme = lexer.getLexeme();
 
@@ -22,7 +23,7 @@ public class AS_CHECK_US implements SemanticAction {
             
             long upper_limit = (long) Math.pow(2, 8) - 1; // 255
             
-            if (value >= 0 && value < upper_limit) {
+            if (value >= 0 && value <= upper_limit) {
                 return AS_TS_US.doSemanticActions(c, lexer);
             } else {
                 lexer.registerError( value + " es una constante entera fuera del rango permitido. El limite es de o a " + upper_limit, lexeme);
