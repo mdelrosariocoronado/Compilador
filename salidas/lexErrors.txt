@@ -1,13 +1,9 @@
-Línea 2 [ERROR LÉXICO]: Identificador inválido. Los identificadores solo admiten letras minúsculas, dígitos y '_'. -> 'Iden_mayus'
-Línea 3 [ERROR LÉXICO]: Identificador inválido. Los identificadores solo admiten letras minúsculas, dígitos y '_'. -> 'iden_Mayus2'
-Línea 6 [WARNING]: El identificador 'aaaaaaaaaaaaaaaaaaaaabc' supera los 22 caracteres. Fue truncado. -> 'aaaaaaaaaaaaaaaaaaaaab'
-Línea 21 [ERROR LÉXICO]: Identificador inválido. Los identificadores solo admiten letras minúsculas, dígitos y '_'. -> 'Falta'
-Línea 24 [ERROR LÉXICO]: Caracter invalido
-Línea 24 [ERROR LÉXICO]: Caracter invalido -> 'valido'
-Línea 26 [ERROR LÉXICO]: Caracter invalido -> 'valido'
-Línea 33 [ERROR LÉXICO]: Caracter invalido
-Línea 33 [ERROR LÉXICO]: Caracter invalido
-Línea 33 [ERROR LÉXICO]: Caracter invalido -> '1'
-Línea 40 [ERROR LÉXICO]: Identificador inválido. Los identificadores solo admiten letras minúsculas, dígitos y '_'. -> 'S'
-Línea 42 [ERROR LÉXICO]: Formato de constante entera inválido -> '999999999999999999999999999999$us'
-Línea 46 [ERROR LÉXICO]: Constante de punto flotante fuera del rango permitido -> '1.0d+500'
+Línea 5 [ERROR LÉXICO]: Caracter invalido
+Línea 5 [ERROR LÉXICO]: Identificador inválido. Los identificadores solo admiten letras minúsculas, dígitos y '_'. -> 'ERROR'
+Línea 5 [ERROR LÉXICO]: Identificador inválido. Los identificadores solo admiten letras minúsculas, dígitos y '_'. -> 'LEXICO'
+Línea 18 [WARNING]: El identificador 'mi_variable_muy_larga_limite' supera los 22 caracteres. Fue truncado. -> 'mi_variable_muy_larga_'
+Línea 20 [WARNING]: El identificador 'un_identificador_gigantesco_prueba' supera los 22 caracteres. Fue truncado. -> 'un_identificador_gigan'
+Línea 24 [ERROR LÉXICO]: Caracter invalido -> 'var'
+Línea 26 [ERROR LÉXICO]: Caracter invalido -> 'variable'
+Línea 30 [ERROR LÉXICO]: Identificador inválido. Los identificadores solo admiten letras minúsculas, dígitos y '_'. -> 'VariableMayus'
+Línea 31 [ERROR LÉXICO]: Identificador inválido. Los identificadores solo admiten letras minúsculas, dígitos y '_'. -> 'totalAcumulado'
