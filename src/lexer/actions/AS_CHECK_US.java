@@ -11,7 +11,8 @@ public class AS_CHECK_US implements SemanticAction {
 
     @Override
     public Token doSemanticActions(char c, Lexer lexer) {
-        if (lexer.getLexeme().endsWith("$u")){                //verificar
+        //Dependiendo del camino en que se llama (si viene de un error(err3) que corrigio el lexema, revalida, da de alta en ts ...)
+        if (lexer.getLexeme().endsWith("$u")){                // sino,  es un lexema que esta construyendo agrega la s leida y proccede con el chequeo
             AS_ADD_LEX.doSemanticActions(c, lexer);
         }
 

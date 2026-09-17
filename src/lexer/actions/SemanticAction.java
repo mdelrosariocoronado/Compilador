@@ -7,4 +7,3 @@ import model.Token;
 public interface SemanticAction{
     Token doSemanticActions(char c, Lexer lexer);
 }
-

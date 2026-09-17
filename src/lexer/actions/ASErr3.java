@@ -6,7 +6,7 @@ import model.Token;
 
 public class ASErr3 implements SemanticAction {
 
-    private final SemanticAction as5; // Inyecta la AS5 que procesa enteros USHORTINT
+    private final SemanticAction as5; // Inyecta la AS5(CHECK_US) que procesa enteros USHORTINT
     
     public ASErr3(SemanticAction as5) {
         this.as5 = as5;
@@ -14,21 +14,24 @@ public class ASErr3 implements SemanticAction {
 
     @Override
     public Token doSemanticActions (char c, Lexer lexer) {
-        lexer.unread(c);
+        //lexer.unread(c);
         
         String originalLexeme = lexer.getLexeme();
+        StringBuilder fixedLexeme = new StringBuilder(originalLexeme);
         String missing;
 
         // Evalúa qué parte del sufijo se alcanzó a leer
-        if (originalLexeme.endsWith("$u")) {
+        String lower = originalLexeme.toLowerCase();
+        if (lower.endsWith("$u")) {
+            fixedLexeme.append("s");
             missing = "s";
-        } else if (originalLexeme.endsWith("$")) {
+        } else if (lower.endsWith("$")) {
+            fixedLexeme.append("us");
             missing = "us";
         } else {
+            fixedLexeme.append("$us");
             missing = "$us";
         }
-
-        String fixedLexeme = originalLexeme + missing;
 
         // Registra Warning
         String description = "Sufijo de constante entera incompleto en '" + originalLexeme + "'. Se esperaba '" + missing + "'. Se auto-corrige a '" + fixedLexeme + "'.";
@@ -36,7 +39,8 @@ public class ASErr3 implements SemanticAction {
         lexer.registerWarning(description, originalLexeme);
         
         // Completa los caracteres faltantes en el buffer del lexer
-        for (char ch : missing.toCharArray()) {
+        lexer.clearLexeme();
+        for (char ch : fixedLexeme.toString().toCharArray()) {
             lexer.addCharToLexeme(ch);
         }
 
