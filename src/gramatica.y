@@ -75,21 +75,19 @@ declarative_sentences
     ;
 
 declarative_sentence
-    : type variables_list semicolon_control             {System.out.println("Declaracion de variable/s");}
-    | COMPTIME type variables_list semicolon_control    {System.out.println("Declaracion de variable en tiempo de compilacion");}
+    : type variables_list ';'                           {System.out.println("Declaracion de variable/s");}
+    | COMPTIME type variables_list ';'                  {System.out.println("Declaracion de variable en tiempo de compilacion");}
     | func_declaration                                  {System.out.println("Declaracion de funcion");}
     | class_declaration                                 {System.out.println("Declaracion de clase");}
+    /*Errores*/
+    | type variables_list error                         { registerSyntaxError(" Falta de ';' al final de la sentencia.");}
+    | COMPTIME type variables_list error                { registerSyntaxError(" Falta de ';' al final de la sentencia.");}
     ;
 
 type
     : USHORTINT
     | DOUBLEF
     | ID
-    ;
-
-semicolon_control
-    : ';'
-    | error                                             { registerSyntaxError(" Falta de ';' al final de la sentencia.");}
     ;
 
 /*Preguntar si se puede asignar valores en esta lista de variables ej INT x,y,z = numero random */
@@ -136,10 +134,13 @@ exe_sentences
     ;
 
 exe_sentence
-    : assignation semicolon_control                     {System.out.println("Asignacion");}
+    : assignation ';'                                   {System.out.println("Asignacion");}
     | control_structure
-    | POUT '(' message_sentence ')' semicolon_control   {System.out.println("Print Out");}
+    | POUT '(' message_sentence ')' ';'                 {System.out.println("Print Out");}
     | return                                            {System.out.println("Sentencia de retorno");}
+    /*Errores*/
+    | assignation                                       { registerSyntaxError(" Falta de ';' al final de la sentencia.");}
+    | POUT '(' message_sentence ')'                     { registerSyntaxError(" Falta de ';' al final de la sentencia.");}
     ;
 
 message_sentence
@@ -148,7 +149,9 @@ message_sentence
     ;
 
 return
-    : RET '(' expression ')' semicolon_control
+    : RET '(' expression ')' ';'
+    /*Errores*/
+    | RET '(' expression ')'                            { registerSyntaxError(" Falta de ';' al final de la sentencia.");}
     ;
 
 class_declaration
@@ -159,7 +162,7 @@ class_declaration
 
 assignation
     : ID ASSIG expression
-    | ID ASSIG { registerSyntaxError( "LEXER rechazo el valor de la constante usada en la asignacion.");}
+    | ID ASSIG error                                    { registerSyntaxError( "LEXER rechazo el valor de la constante usada en la asignacion.");}
     | ID '[' expression ']' '=' expression /* --TEMA 29 (Consideramos que se pueda hacer x+1, etc)-- */
     ; 
 
@@ -197,9 +200,13 @@ inline_assig
     ;
 
 control_structure
-    : IF '(' conditions ')' exe_sentences_block END_IF semicolon_control                            {System.out.println("Sentencia IF");}
-    | IF '(' conditions ')' exe_sentences_block ELSE exe_sentences_block END_IF semicolon_control   {System.out.println("Sentencia IF-ELSE");}
-    | REPEAT exe_sentences_block WHILE '(' conditions ')' semicolon_control                         {System.out.println("Sentencia WHILE");}
+    : IF '(' conditions ')' exe_sentences_block END_IF ';'                                          {System.out.println("Sentencia IF");}
+    | IF '(' conditions ')' exe_sentences_block ELSE exe_sentences_block END_IF ';'                 {System.out.println("Sentencia IF-ELSE");}
+    | REPEAT exe_sentences_block WHILE '(' conditions ')' ';'                                       {System.out.println("Sentencia WHILE");}
+    /*Errores*/
+    | IF '(' conditions ')' exe_sentences_block END_IF                                              { registerSyntaxError(" Falta de ';' al final de la sentencia.");}
+    | IF '(' conditions ')' exe_sentences_block ELSE exe_sentences_block END_IF                     { registerSyntaxError(" Falta de ';' al final de la sentencia.");}
+    | REPEAT exe_sentences_block WHILE '(' conditions ')'                                           { registerSyntaxError(" Falta de ';' al final de la sentencia.");}
     ;
 
 conditions
