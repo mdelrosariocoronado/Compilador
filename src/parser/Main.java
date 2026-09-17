@@ -31,6 +31,7 @@ public class Main {
             Parser parser = new Parser(myLexer);
 
             int resultSintacticAnalyse= parser.yyparse();
+            parser.saveSyntaxErrors("salidas/syntaxErrors.txt");
             myLexer.closeTokensFile();
 
             System.out.println(" Resultado del analisis SINTACTICO - PARSER Y YACC");
@@ -68,4 +69,5 @@ public class Main {
 
 
     }
+
 }
