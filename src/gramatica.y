@@ -64,9 +64,12 @@ si pasamos todo token con yylval se trabaja asi para acceder en la gramatica:
 */
 
 programa 
-    : ID declarative_sentences begin_end_structure
+    : ID declarative_sentences BEGIN exe_sentences END
     /*Errores*/
-    | error declarative_sentences begin_end_structure     { registerSyntaxError("Falta el nombre del programa."); }
+    | error declarative_sentences BEGIN exe_sentences END           { registerSyntaxError("Falta el nombre del programa."); }
+    | ID declarative_sentences exe_sentences END                    {registerSyntaxError(" Falta del delimitador 'BEGIN'.");}
+    | ID declarative_sentences BEGIN exe_sentences                  {registerSyntaxError(" Falta del delimitador 'END'.");}
+    | ID declarative_sentences BEGIN exe_sentences END error        { registerSyntaxError("Sentencias definidas fuera del bloque de programa"); }
     ;
 
 declarative_sentences  
@@ -82,6 +85,7 @@ declarative_sentence
     /*Errores*/
     | type variables_list error                         { registerSyntaxError(" Falta de ';' al final de la sentencia.");}
     | COMPTIME type variables_list error                { registerSyntaxError(" Falta de ';' al final de la sentencia.");}
+    /*| error                                             { registerSyntaxError(" Error a nivel de sentencia declarativa.");}*/
     ;
 
 type
@@ -99,16 +103,16 @@ variables_list
     ;
 
 func_declaration
-    : type FUNCTION ID '(' formal_parameters ')' declarative_sentences begin_end_structure 
+    : type FUNCTION ID '(' formal_parameters ')' declarative_sentences BEGIN exe_sentences END 
     /*Errores*/
-    | type FUNCTION '(' formal_parameters ')' declarative_sentences begin_end_structure   { registerSyntaxError(" Falta el nombre de la funcion.");}
+    | type FUNCTION '(' formal_parameters ')' declarative_sentences BEGIN exe_sentences END             { registerSyntaxError(" Falta el nombre de la funcion.");}
     ;
 
 formal_parameters
     : formal_parameters ',' formal_parameter
     | formal_parameter
     /*Errores*/
-    | formal_parameters formal_parameter          {registerSyntaxError( " Falta de ',' en los parametros formales.");}
+    | formal_parameters formal_parameter                {registerSyntaxError( " Falta de ',' en los parametros formales.");}
     ;
 
 formal_parameter
@@ -227,18 +231,12 @@ comparator
     | '>'
     ;
 
-begin_end_structure
-    : BEGIN exe_sentences END
-    /*Errores*/
-    | BEGIN exe_sentences error             {registerSyntaxError(" Falta del delimitador 'END'.");}
-    | error exe_sentences END               {registerSyntaxError(" Falta del delimitador 'BEGIN'.");}
-    ;
 
 class_begin_end_structure
-    : BEGIN declarative_sentences begin_end_structure END
+    : BEGIN declarative_sentences BEGIN exe_sentences END END
     /*Errores*/    
-    | BEGIN declarative_sentences begin_end_structure error     {registerSyntaxError(" Falta del delimitador 'END'.");}
-    | error declarative_sentences begin_end_structure END       {registerSyntaxError( " Falta del delimitador 'BEGIN'.");}
+    | BEGIN declarative_sentences BEGIN exe_sentences END error     {registerSyntaxError(" Falta del delimitador 'END'.");}
+    | error declarative_sentences BEGIN exe_sentences END END       {registerSyntaxError( " Falta del delimitador 'BEGIN'.");}
     ;
 
 exe_sentences_block
