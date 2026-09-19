@@ -64,11 +64,12 @@ si pasamos todo token con yylval se trabaja asi para acceder en la gramatica:
 */
 
 programa 
-    : ID declarative_sentences BEGIN exe_sentences END
+    : ID declarative_sentences BEGIN exe_sentences END ';'
     /*Errores*/
     | error declarative_sentences BEGIN exe_sentences END           { registerSyntaxError("Falta el nombre del programa."); }
-    | ID declarative_sentences exe_sentences END                    {registerSyntaxError(" Falta del delimitador 'BEGIN'.");}
-    | ID declarative_sentences BEGIN exe_sentences                  {registerSyntaxError(" Falta del delimitador 'END'.");}
+    | ID declarative_sentences exe_sentences END                    { registerSyntaxError(" Falta del delimitador 'BEGIN'.");}
+    | ID declarative_sentences BEGIN exe_sentences                  { registerSyntaxError(" Falta del delimitador 'END'.");}
+    | ID declarative_sentences BEGIN exe_sentences END              { registerSyntaxError(" Falta de ';' luego de la palabra 'END'.");}
     | ID declarative_sentences BEGIN exe_sentences END error        { registerSyntaxError("Sentencias definidas fuera del bloque de programa"); }
     ;
 
@@ -80,12 +81,13 @@ declarative_sentences
 declarative_sentence
     : type variables_list ';'                           {System.out.println("Declaracion de variable/s");}
     | COMPTIME type variables_list ';'                  {System.out.println("Declaracion de variable en tiempo de compilacion");}
-    | func_declaration                                  {System.out.println("Declaracion de funcion");}
+    | func_declaration ';'                              {System.out.println("Declaracion de funcion");}
     | class_declaration                                 {System.out.println("Declaracion de clase");}
     /*Errores*/
     | type variables_list error                         { registerSyntaxError(" Falta de ';' al final de la sentencia.");}
     | COMPTIME type variables_list error                { registerSyntaxError(" Falta de ';' al final de la sentencia.");}
-    /*| error                                             { registerSyntaxError(" Error a nivel de sentencia declarativa.");}*/
+    | func_declaration                                  { registerSyntaxError(" Falta de ';' luego de la palabra 'END' de la funcion.");}
+    /*| error                                           { registerSyntaxError(" Error a nivel de sentencia declarativa.");}*/
     ;
 
 type
@@ -94,7 +96,6 @@ type
     | ID
     ;
 
-/*Preguntar si se puede asignar valores en esta lista de variables ej INT x,y,z = numero random */
 variables_list
     : variables_list ',' ID
     | ID
@@ -103,20 +104,26 @@ variables_list
     ;
 
 func_declaration
-    : type FUNCTION ID '(' formal_parameters ')' declarative_sentences BEGIN exe_sentences END 
+    : type FUNCTION ID '(' formal_parameters ')' declarative_sentences BEGIN exe_sentences END
     /*Errores*/
+    | FUNCTION ID '(' formal_parameters ')' declarative_sentences BEGIN exe_sentences END               { registerSyntaxError(" Falta el tipo de la funcion.");}
     | type FUNCTION '(' formal_parameters ')' declarative_sentences BEGIN exe_sentences END             { registerSyntaxError(" Falta el nombre de la funcion.");}
+    | type FUNCTION ID formal_parameters ')' declarative_sentences BEGIN exe_sentences END              { registerSyntaxError(" Falta el '(' en los parametros de la funcion.");}
+    | type FUNCTION ID '(' formal_parameters ';' declarative_sentences BEGIN exe_sentences END          { registerSyntaxError(" Falta el ')' en los parametros de la funcion.");}
+    | type FUNCTION ID '(' formal_parameters ')' declarative_sentences exe_sentences END                { registerSyntaxError(" Falta del delimitador 'BEGIN' de la funcion.");}
+    | type FUNCTION ID '(' formal_parameters ')' declarative_sentences BEGIN exe_sentences error        { registerSyntaxError(" Falta del delimitador 'END' de la funcion.");}
     ;
 
 formal_parameters
     : formal_parameters ',' formal_parameter
     | formal_parameter
     /*Errores*/
-    | formal_parameters formal_parameter                {registerSyntaxError( " Falta de ',' en los parametros formales.");}
+    | formal_parameters formal_parameter                                                                { registerSyntaxError(" Falta de ',' en los parametros formales de la funcion");}
     ;
 
 formal_parameter
     : type ID
+    | type error                                                                                        { registerSyntaxError(" Falta de tipo o nombre de parametro formal en declaracion de funcion.");}
     ;
 
 real_parameters
@@ -213,9 +220,9 @@ control_structure
     | IF '(' conditions ')' exe_sentences_block ELSE exe_sentences_block END_IF ';'                 {System.out.println("Sentencia IF-ELSE");}
     | REPEAT exe_sentences_block WHILE '(' conditions ')' ';'                                       {System.out.println("Sentencia WHILE");}
     /*Errores*/
-    | IF '(' conditions ')' exe_sentences_block END_IF                                              { registerSyntaxError(" Falta de ';' al final de la sentencia.");}
-    | IF '(' conditions ')' exe_sentences_block ELSE exe_sentences_block END_IF                     { registerSyntaxError(" Falta de ';' al final de la sentencia.");}
-    | REPEAT exe_sentences_block WHILE '(' conditions ')'                                           { registerSyntaxError(" Falta de ';' al final de la sentencia.");}
+    | IF '(' conditions ')' exe_sentences_block END_IF                                              { registerSyntaxError(" Falta de ';' al final de la sentencia 'IF'.");}
+    | IF '(' conditions ')' exe_sentences_block ELSE exe_sentences_block END_IF                     { registerSyntaxError(" Falta de ';' al final de la sentencia 'IF-ELSE'.");}
+    | REPEAT exe_sentences_block WHILE '(' conditions ')'                                           { registerSyntaxError(" Falta de ';' al final de la sentencia 'WHILE'.");}
     ;
 
 conditions
@@ -230,7 +237,6 @@ comparator
     | '<'
     | '>'
     ;
-
 
 class_begin_end_structure
     : BEGIN declarative_sentences BEGIN exe_sentences END END
