@@ -45,10 +45,6 @@ import java.util.*;
 /* ===== Precedencia ===== */
 
 %right '=' ASSIG
-%left '+' '-'
-%left '*' '/'
-%left UMINUS
-
 
 
 %%
@@ -173,27 +169,25 @@ class_declaration
 
 assignation
     : ID ASSIG expression
-    | ID ASSIG error                                    { registerSyntaxError( "LEXER rechazo el valor de la constante usada en la asignacion.");}
     | ID '[' expression ']' '=' expression /* --TEMA 29 (Consideramos que se pueda hacer x+1, etc)-- */
     ; 
 
 expression
-    : expression '+' expression
-    | expression '-' expression
-    | expression '*' expression
-    | expression '/' expression
-    | operations
-    /*Errores*/
-    | expression '+' error { registerSyntaxError("Falta operando a la derecha del operador '+'."); }
-    | expression '-' error { registerSyntaxError("Falta operando a la derecha del operador '-'."); }
-    | expression '*' error { registerSyntaxError("Falta operando a la derecha del operador '*'."); }
-    | expression '/' error { registerSyntaxError("Falta operando a la derecha del operador '/'."); }
+    : expression '+' term
+    | expression '-' term
+    | term
     ;
 
-operations
+term
+    : term '*' factor
+    | term '/' factor
+    | factor
+    ;
+
+factor
     : ID 
     | CTE { $$ =$1; }
-    | '-' CTE %prec UMINUS { $$ = negativeRangeCheck((Token) $2.obj); }
+    | '-' factor { $$ = negativeRangeCheck((Token) $2.obj); }
     | ID '.' ID
     | ID '('real_parameters')' parameters_order
     | ID '.' ID '('real_parameters')' parameters_order
