@@ -45,6 +45,8 @@ import java.util.*;
 /* ===== Precedencia ===== */
 
 %right '=' ASSIG
+%left '+' '-'
+%left '*' '/'
 
 
 %%
@@ -173,15 +175,35 @@ assignation
     ; 
 
 expression
-    : expression '+' term
-    | expression '-' term
+    : inline_assig /* --TEMA 18-- */
+    | arith_expr
+    ;
+
+inline_assig
+    : ID '=' expression
+    ;
+
+arith_expr
+    : arith_expr '+' term
+    | arith_expr '-' term
     | term
+    /*Errores*/
+    | '+' term              { registerSyntaxError("Falta operando izquierdo para el operador '+'"); }
+    | arith_expr '+' error  { registerSyntaxError("Falta operando derecho para el operador '+'"); }
+    | arith_expr '-' error  { registerSyntaxError("Falta operando derecho para el operador '-'"); }
+    | arith_expr error term { registerSyntaxError("Falta operador aritmético entre operandos"); }
     ;
 
 term
     : term '*' factor
     | term '/' factor
     | factor
+    /*Errores*/
+    | '*' factor            { registerSyntaxError("Falta operando izquierdo para el operador '*'"); }
+    | '/' factor            { registerSyntaxError("Falta operando izquierdo para el operador '/'"); }
+    | term '*' error        { registerSyntaxError("Falta operando derecho para el operador '*'"); }
+    | term '/' error        { registerSyntaxError("Falta operando derecho para el operador '/'"); }
+    | term error factor     { registerSyntaxError("Falta operador (como '*' o '/') entre factores"); }
     ;
 
 factor
@@ -191,7 +213,6 @@ factor
     | ID '.' ID
     | ID '('real_parameters')' parameters_order
     | ID '.' ID '('real_parameters')' parameters_order
-    | inline_assig /* --TEMA 18-- */
     | TOUS '(' expression ')' /* --TEMA 34 -- */
     ;
 
@@ -203,10 +224,6 @@ parameters_order /* --TEMA 20-- */
 constants_list
     : CTE
     | constants_list ',' CTE
-    ;
-
-inline_assig
-    : ID '=' expression
     ;
 
 control_structure
