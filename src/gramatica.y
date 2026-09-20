@@ -171,7 +171,7 @@ class_declaration
 
 assignation
     : ID ASSIG expression
-    | ID '[' expression ']' '=' expression /* --TEMA 29 (Consideramos que se pueda hacer x+1, etc)-- */
+    | ID '[' expression ']' '=' expression %prec '=' /* --TEMA 29 (Consideramos que se pueda hacer x+1, etc)-- */
     ; 
 
 expression
@@ -180,7 +180,8 @@ expression
     ;
 
 inline_assig
-    : ID '=' expression
+    : ID '=' arith_expr
+    | ID '=' inline_assig
     ;
 
 arith_expr
@@ -191,7 +192,6 @@ arith_expr
     | '+' term              { registerSyntaxError("Falta operando izquierdo para el operador '+'"); }
     | arith_expr '+' error  { registerSyntaxError("Falta operando derecho para el operador '+'"); }
     | arith_expr '-' error  { registerSyntaxError("Falta operando derecho para el operador '-'"); }
-    | arith_expr error term { registerSyntaxError("Falta operador aritmético entre operandos"); }
     ;
 
 term
@@ -203,8 +203,8 @@ term
     | '/' factor            { registerSyntaxError("Falta operando izquierdo para el operador '/'"); }
     | term '*' error        { registerSyntaxError("Falta operando derecho para el operador '*'"); }
     | term '/' error        { registerSyntaxError("Falta operando derecho para el operador '/'"); }
-    | term error factor     { registerSyntaxError("Falta operador (como '*' o '/') entre factores"); }
     ;
+
 
 factor
     : ID 
