@@ -3,7 +3,7 @@
 direccion_archivo=$1
 
 echo "Generacion del Parser con BYACC/J"
-wine yacc.exe -J -Jclass=Parser -Jpackage=parser src/gramatica.y
+wine yacc.exe -J -v -Jclass=Parser -Jpackage=parser src/gramatica.y
 
 echo "Moviendo archivos generados a src/parser/ "
 mv Parser.java ParserVal.java src/parser/ 2>/dev/null
