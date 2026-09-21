@@ -52,14 +52,18 @@ import java.util.*;
 %%
 /*
 
-si pasamos todo token con yylval se trabaja asi para acceder en la gramatica: 
-        {
-          Token tokenID = (Token) $1.obj;
-          System.out.println("Asignando a: " + tokenID.getLexeme());
-          System.out.println("Linea: " + tokenID.getLine());
-        }   
+//pendiente agregar a la gramatica
+| ID ASSIG error ';'
+      {
+          // $1 es el 'ID' con el que inició la asignación
+          Token idToken = (Token) $1.obj; 
+          int startLine = (idToken != null) ? idToken.getLine() : lexer.getCurrentLine();
 
+          registerSyntaxError(startLine, "Expresión inválida en la asignación.");
+          yyerrok;
+      }
 */
+
 
 programa 
     : ID declarative_sentences BEGIN exe_sentences END ';'
@@ -289,8 +293,7 @@ private int yylex() {
 }
 
 private void yyerror(String msg) {
-    //funcion que usa yacc si una regla no coincide o se entra en modo panico por el token error.
-    // en cada caso muestra su mensaje con su error definido en la gramatica
+        registerSyntaxError("Error de sintaxis cerca del elemento actual (" + msg + ")");
     }
 
 
@@ -299,14 +302,19 @@ private void yyerror(String msg) {
 
 // Codigo Adicional  ----------------------------------------------------------------------
 
-public void registerSyntaxError(String desc) {
-    int line;
-    if(lexer != null){
+public boolean customErrorMade;
+
+public void registerSyntaxError(int line, String desc) {
+    if(line<=0 && lexer != null){
         line = lexer.getCurrentLine();
-    } else { line =-1;}
+    } 
     String errorMsg = String.format("[ERROR SINTÁCTICO] Línea %d: %s", line, desc);
-    System.err.println(errorMsg); //muestra en consola
     syntaxErrors.add(errorMsg); //guarda en lista
+    customErrorMade = true;
+}
+
+public void registerSyntaxError(String desc) { //linea actual si no se indica una
+    registerSyntaxError((lexer != null) ? lexer.getCurrentLine() : -1, desc);
 }
 
 public java.util.List<String> getSyntaxErrors() {
