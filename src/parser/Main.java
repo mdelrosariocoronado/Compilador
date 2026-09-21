@@ -2,7 +2,6 @@ package parser;
 // actua como consumidor de tokens de prueba (todavia sin implementar Yacc)
 
 import java.io.FileWriter;
-import java.io.IOException;
 import java.io.PrintWriter;
 
 import lexer.Lexer;

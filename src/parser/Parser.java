@@ -18,7 +18,6 @@ package parser;
 
 
 //#line 2 "src/gramatica.y"
-import java.io.*;
 import lexer.Lexer;
 import model.Token;
 import tables.SymbolTable;
