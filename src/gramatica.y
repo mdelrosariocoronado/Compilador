@@ -84,12 +84,14 @@ declarative_sentence
     : type variables_list ';'                           {System.out.println("Declaracion de variable/s");}
     | COMPTIME type variables_list ';'                  {System.out.println("Declaracion de variable en tiempo de compilacion");}
     | func_declaration ';'                              {System.out.println("Declaracion de funcion");}
-    | class_declaration                                 {System.out.println("Declaracion de clase");}
+    | class_declaration ';'                             {System.out.println("Declaracion de clase");}
     /*Errores*/
     | type variables_list error                         { registerSyntaxError(" Falta de ';' al final de la sentencia.");}
     | COMPTIME type variables_list error                { registerSyntaxError(" Falta de ';' al final de la sentencia.");}
+    | COMPTIME error variables_list ';'                 { registerSyntaxError(" Falta de tipo en sentencia COMPTIME.");}
     | func_declaration                                  { registerSyntaxError(" Falta de ';' luego de la palabra 'END' de la funcion.");}
-    /*| error                                           { registerSyntaxError(" Error a nivel de sentencia declarativa.");}*/
+    | class_declaration                                 { registerSyntaxError(" Falta de ';' luego de la palabra 'END' de la clase.");}
+    /*| error ';'                                       { registerSyntaxError(" Error a nivel de sentencia declarativa.");}*/
     ;
 
 type
@@ -146,14 +148,14 @@ exe_sentences
     ;
 
 exe_sentence
-    : assignation ';'                                   {System.out.println("Asignacion");}
-    | control_structure
+    : assignation                                       {System.out.println("Asignacion");}
+    | control_structure ';'                             {System.out.println("Estructura de control");}
     | POUT '(' message_sentence ')' ';'                 {System.out.println("Print Out");}
     | return                                            {System.out.println("Sentencia de retorno");}
     /*Errores*/
-    | assignation                                       { registerSyntaxError(" Falta de ';' al final de la sentencia.");}
     | POUT '(' message_sentence ')'                     { registerSyntaxError(" Falta de ';' al final de la sentencia.");}
     | POUT '(' ')' ';'                                  { registerSyntaxError(" Falta argumento en sentencia pout.");}
+    | control_structure                                 { registerSyntaxError(" Falta de ';' al final de la estructura de control.");}
     ;
 
 message_sentence
@@ -168,18 +170,27 @@ return
     ;
 
 class_declaration
-    : CLASS ID class_begin_end_structure
-    | CLASS class_begin_end_structure                   {registerSyntaxError(" Falta el nombre de la clase.");}
+    : CLASS ID BEGIN declarative_sentences BEGIN exe_sentences END ';' END
+    /*Errores*/
+    | CLASS BEGIN declarative_sentences BEGIN exe_sentences END ';' END             { registerSyntaxError(" Falta el nombre de la clase.");}
+    | CLASS ID BEGIN declarative_sentences BEGIN exe_sentences END END              { registerSyntaxError(" Falta de ';' luego de la palabra 'END' de la sentencia ejecutable.");}
+    | CLASS ID error ';' declarative_sentences BEGIN exe_sentences END ';' END      { registerSyntaxError(" Falta del delimitador 'BEGIN' de la clase.");}
+    | CLASS ID BEGIN error END ';' END                                              { registerSyntaxError(" Falta del delimitador 'BEGIN' de la sentencia ejecutable");}
+    | CLASS ID BEGIN declarative_sentences BEGIN exe_sentences END ';' error        { registerSyntaxError(" Falta del delimitador 'END'.");}
+    | CLASS ID BEGIN declarative_sentences BEGIN END ';' END                        { registerSyntaxError(" Falta de sentencias ejecutables.");}
     ;
 
 
 assignation
-    : ID ASSIG expression
+    : ID ASSIG expression ';'
     | ID '[' expression ']' '=' expression %prec '=' /* --TEMA 29 (Consideramos que se pueda hacer x+1, etc)-- */
+    /*Errores*/
+    | ID ASSIG expression                                           { registerSyntaxError(" Falta de ';' al final de la sentencia.");}
+    | ID '[' expression ']' ASSIG expression                        { registerSyntaxError(" Se encontro un ':=' donde deberia haber un '='.");}
     ; 
 
 expression
-    : inline_assig /* --TEMA 18-- */
+    : inline_assig /* --TEMA 18-- */                                {System.out.println("Asignacion en una linea");}
     | arith_expr
     ;
 
@@ -231,17 +242,29 @@ constants_list
     ;
 
 control_structure
-    : IF '(' conditions ')' exe_sentences_block END_IF ';'                                          {System.out.println("Sentencia IF");}
-    | IF '(' conditions ')' exe_sentences_block ELSE exe_sentences_block END_IF ';'                 {System.out.println("Sentencia IF-ELSE");}
-    | REPEAT exe_sentences_block WHILE '(' conditions ')' ';'                                       {System.out.println("Sentencia WHILE");}
-    /*Errores*/
-    | IF '(' conditions ')' exe_sentences_block END_IF                                              { registerSyntaxError(" Falta de ';' al final de la sentencia 'IF'.");}
-    | IF '(' conditions ')' exe_sentences_block ELSE exe_sentences_block END_IF                     { registerSyntaxError(" Falta de ';' al final de la sentencia 'IF-ELSE'.");}
-    | REPEAT exe_sentences_block WHILE '(' conditions ')'                                           { registerSyntaxError(" Falta de ';' al final de la sentencia 'WHILE'.");}
+    : IF '(' conditions ')' exe_sentences_block END_IF                                              {System.out.println("Sentencia IF");}
+    | IF '(' conditions ')' exe_sentences_block ELSE exe_sentences_block END_IF                     {System.out.println("Sentencia IF-ELSE");}
+    | REPEAT exe_sentences_block WHILE '(' conditions ')'                                           {System.out.println("Sentencia WHILE");}
+    /*Errores IF*/
+    | IF conditions ')' exe_sentences_block END_IF                                                  { registerSyntaxError(" Falta el '(' en la condicion.");}
+    | IF '(' conditions exe_sentences_block END_IF                                                  { registerSyntaxError(" Falta el ')' en la condicion.");}
+    | IF conditions exe_sentences_block END_IF                                                      { registerSyntaxError(" Faltan los delimitadores '(' y ')' de la condicion.");}
+    | IF '(' conditions ')' exe_sentences_block error ';'                                           { registerSyntaxError(" Falta de 'END_IF'.");}    
+    /*Errores IF-ELSE*/
+    | IF '(' conditions  exe_sentences_block ELSE exe_sentences_block END_IF                        { registerSyntaxError(" Falta el '(' en la condicion.");}
+    | IF  conditions ')' exe_sentences_block ELSE exe_sentences_block END_IF                        { registerSyntaxError(" Falta el ')' en la condicion.");}
+    | IF  conditions  exe_sentences_block ELSE exe_sentences_block END_IF                           { registerSyntaxError(" Faltan los delimitadores '(' y ')' de la condicion.");}
+    | IF '(' conditions ')' exe_sentences_block ELSE exe_sentences_block error ';'                  { registerSyntaxError(" Falta de 'END_IF'.");}  
+    /*Errores WHILE */
+    |  REPEAT exe_sentences_block WHILE  conditions ')'                                             { registerSyntaxError(" Falta el '(' en la condicion.");}
+    |  REPEAT exe_sentences_block WHILE '(' conditions                                              { registerSyntaxError(" Falta el ')' en la condicion.");}
+    |  REPEAT exe_sentences_block WHILE  conditions                                                 { registerSyntaxError(" Faltan los delimitadores '(' y ')' de la condicion.");}
+    |  REPEAT exe_sentences_block error '(' conditions ')'                                          { registerSyntaxError(" Falta la palabra 'WHILE' en la estructura de control.");}
+    |  REPEAT error WHILE '(' conditions ')'                                          { registerSyntaxError(" Falta de sentencias ejecutables luego del 'REPEAT'.");}
     ;
 
 conditions
-    : expression comparator expression
+    : expression comparator expression                                                              {System.out.println("Condicion");}
     ;
 
 comparator
@@ -253,16 +276,10 @@ comparator
     | '>'
     ;
 
-class_begin_end_structure
-    : BEGIN declarative_sentences BEGIN exe_sentences END END
-    /*Errores*/    
-    | BEGIN declarative_sentences BEGIN exe_sentences END error     {registerSyntaxError(" Falta del delimitador 'END'.");}
-    | error declarative_sentences BEGIN exe_sentences END END       {registerSyntaxError( " Falta del delimitador 'BEGIN'.");}
-    ;
-
 exe_sentences_block
     : exe_sentence
-    | BEGIN exe_sentences END 
+    | BEGIN exe_sentences END ';'
+    | BEGIN exe_sentences END     { registerSyntaxError(" Falta de ';' luego de la palabra 'END' en el bloque de sentencias.");}
     ;
 
 %%
@@ -309,6 +326,7 @@ public void registerSyntaxError(int line, String desc) {
         line = lexer.getCurrentLine();
     } 
     String errorMsg = String.format("[ERROR SINTÁCTICO] Línea %d: %s", line, desc);
+    //System.err.println(errorMsg); //HABILITAR PARA LA IMPRESION DE LOS ERRORES SINTACTICOS
     syntaxErrors.add(errorMsg); //guarda en lista
     customErrorMade = true;
 }
