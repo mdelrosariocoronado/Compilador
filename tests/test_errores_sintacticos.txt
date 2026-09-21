@@ -1,0 +1,20 @@
+mi_programa; 
+USHORTINT x, y;  
+DOUBLEF z; 
+
+BEGIN 
+x := 10$us + ;
+
+y := x * ; 
+
+IF (x > 5$us) 
+    x := 1$us;
+    
+    DOUBLEF FUNCTION calcular(DOUBLEF a)
+    USHORTINT res; 
+    BEGIN 
+        res := a;
+    END 
+    
+    x := -50$us; 
+END;
