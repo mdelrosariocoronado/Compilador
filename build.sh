@@ -2,6 +2,8 @@
 
 direccion_archivo=$1
 
+clean
+
 echo "Generacion del Parser con BYACC/J"
 wine yacc.exe -J -v -Jclass=Parser -Jpackage=parser src/gramatica.y
 
