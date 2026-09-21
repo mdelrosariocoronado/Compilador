@@ -322,7 +322,7 @@ public void registerSyntaxError(String desc) {
         line = lexer.getCurrentLine();
     } else { line =-1;}
     String errorMsg = String.format("[ERROR SINTÁCTICO] Línea %d: %s", line, desc);
-    System.err.println(errorMsg); //muestra en consola
+    //System.err.println(errorMsg); //HABILITAR PARA LA IMPRESION DE LOS ERRORES SINTACTICOS
     syntaxErrors.add(errorMsg); //guarda en lista
 }
 
