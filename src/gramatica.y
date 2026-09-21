@@ -153,9 +153,10 @@ exe_sentence
     | POUT '(' message_sentence ')' ';'                 {System.out.println("Print Out");}
     | return                                            {System.out.println("Sentencia de retorno");}
     /*Errores*/
+    | control_structure                                 { registerSyntaxError(" Falta de ';' al final de la estructura de control.");}
     | POUT '(' message_sentence ')'                     { registerSyntaxError(" Falta de ';' al final de la sentencia.");}
     | POUT '(' ')' ';'                                  { registerSyntaxError(" Falta argumento en sentencia pout.");}
-    | control_structure                                 { registerSyntaxError(" Falta de ';' al final de la estructura de control.");}
+    
     ;
 
 message_sentence
@@ -183,14 +184,16 @@ class_declaration
 
 assignation
     : ID ASSIG expression ';'
-    | ID '[' expression ']' '=' expression %prec '=' /* --TEMA 29 (Consideramos que se pueda hacer x+1, etc)-- */
+    | ID '[' expression ']' '=' expression ';' %prec '=' /* --TEMA 29 (Consideramos que se pueda hacer x+1, etc)-- */
     /*Errores*/
-    | ID ASSIG expression                                           { registerSyntaxError(" Falta de ';' al final de la sentencia.");}
-    | ID '[' expression ']' ASSIG expression                        { registerSyntaxError(" Se encontro un ':=' donde deberia haber un '='.");}
+    | ID ASSIG expression                                                           { registerSyntaxError(" Falta de ';' al final de la asignacion.");}
+    | ID ASSIG ';'                                                                  { registerSyntaxError(" Falta de expresion en la sentencia de asignacion.");}
+    | ID '[' expression ']' ASSIG expression                                        { registerSyntaxError(" Se encontro un ':=' donde deberia haber un '='.");}
+    | ID '=' expression ';'                                                         { registerSyntaxError(" Se encontro un '=' donde deberia haber un ':='.");}
     ; 
 
 expression
-    : inline_assig /* --TEMA 18-- */                                {System.out.println("Asignacion en una linea");}
+    : inline_assig /* --TEMA 18-- */                                                {System.out.println("Asignacion en una linea");}
     | arith_expr
     ;
 
@@ -310,7 +313,7 @@ private int yylex() {
 }
 
 private void yyerror(String msg) {
-        registerSyntaxError("Error de sintaxis cerca del elemento actual (" + msg + ")");
+        //registerSyntaxError("Error de sintaxis cerca del elemento actual (" + msg + ")");
     }
 
 
@@ -326,7 +329,7 @@ public void registerSyntaxError(int line, String desc) {
         line = lexer.getCurrentLine();
     } 
     String errorMsg = String.format("[ERROR SINTÁCTICO] Línea %d: %s", line, desc);
-    //System.err.println(errorMsg); //HABILITAR PARA LA IMPRESION DE LOS ERRORES SINTACTICOS
+    System.err.println(errorMsg); //HABILITAR PARA LA IMPRESION DE LOS ERRORES SINTACTICOS
     syntaxErrors.add(errorMsg); //guarda en lista
     customErrorMade = true;
 }
@@ -357,7 +360,7 @@ private ParserVal negativeRangeCheck(Token tokenCte){
     /* si es USHORTINT NO puede tener negativos */
 
     if (lexeme.endsWith("$us")) {   
-        registerSyntaxError(" las constantes USHORTINT no pueden ser negativas. ('-" + lexeme+"')");
+        registerSyntaxError("Las constantes USHORTINT no pueden ser negativas. ('-" + lexeme+"')");
         return new ParserVal(tokenCte);
     } 
 
