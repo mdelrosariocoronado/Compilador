@@ -84,9 +84,10 @@ declarative_sentence
     /*Errores*/
     | type variables_list error                         { registerSyntaxError(" Falta de ';' al final de la sentencia.");}
     | COMPTIME type variables_list error                { registerSyntaxError(" Falta de ';' al final de la sentencia.");}
+    | COMPTIME error variables_list ';'                 { registerSyntaxError(" Falta de tipo en sentencia COMPTIME.");}
     | func_declaration                                  { registerSyntaxError(" Falta de ';' luego de la palabra 'END' de la funcion.");}
     | class_declaration                                 { registerSyntaxError(" Falta de ';' luego de la palabra 'END' de la clase.");}
-    /*| error ';'                                         { registerSyntaxError(" Error a nivel de sentencia declarativa.");}*/
+    /*| error ';'                                       { registerSyntaxError(" Error a nivel de sentencia declarativa.");}*/
     ;
 
 type
@@ -180,11 +181,12 @@ assignation
     : ID ASSIG expression ';'
     | ID '[' expression ']' '=' expression %prec '=' /* --TEMA 29 (Consideramos que se pueda hacer x+1, etc)-- */
     /*Errores*/
-    | ID ASSIG expression                               { registerSyntaxError(" Falta de ';' al final de la sentencia.");}
+    | ID ASSIG expression                                           { registerSyntaxError(" Falta de ';' al final de la sentencia.");}
+    | ID '[' expression ']' ASSIG expression                        { registerSyntaxError(" Se encontro un ':=' donde deberia haber un '='.");}
     ; 
 
 expression
-    : inline_assig /* --TEMA 18-- */
+    : inline_assig /* --TEMA 18-- */                                {System.out.println("Asignacion en una linea");}
     | arith_expr
     ;
 
@@ -254,11 +256,11 @@ control_structure
     |  REPEAT exe_sentences_block WHILE '(' conditions                                              { registerSyntaxError(" Falta el ')' en la condicion.");}
     |  REPEAT exe_sentences_block WHILE  conditions                                                 { registerSyntaxError(" Faltan los delimitadores '(' y ')' de la condicion.");}
     |  REPEAT exe_sentences_block error '(' conditions ')'                                          { registerSyntaxError(" Falta la palabra 'WHILE' en la estructura de control.");}
-    
+    |  REPEAT error WHILE '(' conditions ')'                                          { registerSyntaxError(" Falta de sentencias ejecutables luego del 'REPEAT'.");}
     ;
 
 conditions
-    : expression comparator expression                                          {System.out.println("Condicion");}
+    : expression comparator expression                                                              {System.out.println("Condicion");}
     ;
 
 comparator
