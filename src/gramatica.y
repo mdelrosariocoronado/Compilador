@@ -284,7 +284,9 @@ comparator
 exe_sentences_block
     : exe_sentence
     | BEGIN exe_sentences END ';'
-    | BEGIN exe_sentences END     { reportErrorInLine( $1.obj," Falta de ';' luego de la palabra 'END' en el bloque de sentencias.");}
+    | BEGIN exe_sentences END       { reportErrorInLine( $1.obj," Falta de ';' luego de la palabra 'END' en el bloque de sentencias.");}
+    | exe_sentences END ';'         { reportErrorInLine( $1.obj," Falta de la palabra 'BEGIN' en el bloque de sentencias.");}
+    | BEGIN exe_sentences           { reportErrorInLine( $1.obj," Falta de la palabra 'END' en el bloque de sentencias.");}
     ;
 
 %%
