@@ -5,7 +5,7 @@ import model.Token;
 import tables.SymbolTable;
 
 
-public class AS_SAVE_TS implements SemanticAction {
+public class AS_TS_ID implements SemanticAction {
     // Alta de identificador en la Tabla de Símbolos (TS)
 
     @Override
