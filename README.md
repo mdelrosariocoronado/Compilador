@@ -1,47 +1,31 @@
-# COMPILADOR
+
+# COMPILADOR GRUPO 5
+
+**Requisito:** Requiere Java 11 o superior instalado.
+
+---
+
+## Ejecución Directa Universal (Windows / Linux / macOS)
+Desde la terminal o consola en la carpeta del proyecto, se puede ejecutar el archivo JAR directamente en cualquier sistema operativo:
+        java -jar Compilador.jar tests/test_gramatica_casos_validos.txt
+
+(En Windows se pueden utilizar tanto barras normales / como invertidas \).
 
 
-- Se debe devolver ejecutable .java del compilador
-- El codigo fuente a compilar se pasa por parametro en la consola (puede ser cualquier txt)
+## Ejecución mediante Scripts Auxiliares
+
+### Linux / macOS:
+Abrir la terminal en la carpeta raíz del proyecto y ejecutar:
+```bash
+./compilador tests/test_gramatica_casos_validos.txt
+```
+Windows (CMD / PowerShell):
+
+Abrir la consola en la carpeta raíz del proyecto y ejecutar:
+```
+compilador.bat tests\test_gramatica_casos_validos.txt
+```
+(Nota en Windows: Si se utiliza PowerShell y no reconoce el comando, ejecutar anteponiendo .\: .\compilador.bat tests\test_gramatica_casos_validos.txt)
 
 
 
-## Para probar lexico en forma aislada -> en tp1
-Usar rama 'parte1', donde el Main.java esta en raiz de src/ 
-Luego para tp2 lo pasamos al archivo de inicializacion de Yacc.
-
-
-
-### Estructura POSIBLE a implementar 
-
-compilador/
-
-- *docs* : 
-    -- informe.md             
-    --catalogo_acciones.md
-
-- *src*
-
-    -- *lexer*:    motor
-
-        --- Lexer.java   :   Clase principal que contiene  matrices y bucle de lectura
-
-        --- TransitionMatrix.java   :  Matriz de estados pura
-
-        --- SemanticAction.java  : interface funcional para ejecutar acciones semanticas
-
-        --- CharacterClassifier.java  : Recibe caracter fisico leido y devuelve el numero de columna de la matriz
-
-    -- *tables*
-
-        --- SymbolTable.java  :  estructura dinamica (HashMap) para guardar id, constantes y cadenas detectadas, se puede acceder con Lexer.java y para el soporte de acciones semanticas del sintactico en tp2
-        --- TPR.java  : tabla de palabras reservadas, tamaño fijo.
-
-    -- *model*: Modelos de datos
-        
-        --- Token.java  : para guardar el tipo de token y su lexema o referencia
-        --- ErrorLexico.java
-
-
--  *tests*
-    -- casos_prueba.txt    : verificar constantes entre los rangos y que identificadores se trunquen a 22 caracteres
