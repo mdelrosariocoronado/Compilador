@@ -51,7 +51,7 @@ public class Main {
                     System.err.println("Error al escribir errores_lexicos.txt: " + e.getMessage());
                 }
             } else {
-                System.out.println("\n[OK] No se detectaron errores lexicos.");
+                System.out.println("\n[EXITO] No se detectaron errores lexicos.");
             }  
 
             // muestra de errores sintacticos
