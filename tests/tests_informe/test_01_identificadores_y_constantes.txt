@@ -1,0 +1,39 @@
+prog1
+ushortint id_val;
+doublef num_val;
+begin
+{{____________IDENTIFICADORES____________}}
+{{ CASO 1 [VALIDO]: ID < 22 chars. Esperado: Token ID reconocido }}
+var_valida := 0$us;
+
+{{ CASO 2 [WARNING]: ID > 22 chars. Esperado: Warning y truncamiento a 22 chars }}
+identificador_demasiado_largo_para_compilador := 1$us;
+
+{{ CASO 3 [ERROR LEXICO]: ID inicia con '_'. Esperado: Error lexico }}
+_variable_invalida := 2$us;
+
+{{ CASO 4 [ERROR LEXICO]: ID contiene '$'. Esperado: Error lexico }}
+variable$nombre := 3$us;
+
+
+{{____________ENTEROS CORTOS SIN SIGNO (USHORTINT)____________}}
+{{ CASO 5 [VALIDO]: ushortint limite inferior (0). Esperado: Token USHORTINT val 0 }}
+id_val := 0$us;
+
+{{ CASO 6 [VALIDO]: ushortint limite superior (255). Esperado: Token USHORTINT val 255 }}
+id_val := 255$us;
+
+{{ CASO 7 [ERROR LEXICO]: ushortint fuera de rango (256). Esperado: Error lexico }}
+id_val := 256$us;
+
+{{ CASO 8 [ERROR LEXICO]: ushortint muy superior (1000). Esperado: Error lexico }}
+id_val := 1000$us;
+
+
+{{____________PUNTO FLOTANTE DE 64 BITS (DOUBLEF)____________}}
+{{ CASO 9 [VALIDO]: doublef dentro de rango. Esperado: Token DOUBLEF }}
+num_val := 1.7976931348623157d+308;
+
+{{ CASO 10 [ERROR LEXICO]: doublef fuera de rango. Esperado: Error lexico }}
+num_val := 1.8000000000000000d+308;
+end

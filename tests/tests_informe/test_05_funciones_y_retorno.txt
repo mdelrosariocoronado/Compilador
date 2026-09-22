@@ -1,0 +1,49 @@
+prog5
+ushortint a;
+
+{{ CASO 1 [ERROR SINTACTICO]: Falta nombre en funcion }}
+ushortint function (ushortint x)
+begin
+    ret (x);
+end;
+
+{{ CASO 2 [VALIDO]: Un parametro formal }}
+doublef function f1(ushortint param1)
+begin
+    ret (1.0);
+end;
+
+{{ CASO 3 [ERROR SINTACTICO]: Falta nombre de parametro }}
+ushortint function f2(ushortint)
+begin
+    ret (1$us);
+end;
+
+{{ CASO 4 [ERROR SINTACTICO]: Falta tipo de parametro }}
+ushortint function f3(param1)
+begin
+    ret (1$us);
+end;
+
+{{ CASO 5 [ERROR SINTACTICO]: Faltan comas entre parametros }}
+ushortint function f4(ushortint x doublef y)
+begin
+    ret (x);
+end;
+
+{{ CASO 6 [VALIDO]: Retorno al final }}
+ushortint function f5(ushortint x)
+begin
+    x := x + 1$us;
+    ret (x);
+end;
+
+{{ CASO 7 [ERROR SINTACTICO]: Funcion sin retorno }}
+ushortint function f6(ushortint x)
+begin
+    x := x + 1$us;
+end;
+
+begin
+    a := f5(1$us);
+end

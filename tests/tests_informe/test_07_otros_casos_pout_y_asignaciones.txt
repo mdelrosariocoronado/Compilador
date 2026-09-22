@@ -1,0 +1,16 @@
+prog7
+ushortint a, b;
+begin
+{{ CASO 1 [ERROR SINTACTICO]: Falta argumento en pout }}
+pout();
+
+{{ CASO 2 [VALIDO]: Pout con cadena de 1 linea (Tema 9) y expresion }}
+pout({ Mensaje de prueba });
+pout(a + 5$us);
+
+{{ CASO 3 [ERROR SINTACTICO]: Uso de ':=' en expresion (Tema 18) }}
+a := b := (2$us);
+
+{{ CASO 4 [VALIDO]: Asignacion con '=' en expresion (Tema 18) }}
+a := b = (2$us);
+end

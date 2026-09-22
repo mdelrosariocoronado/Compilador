@@ -1,0 +1,54 @@
+test_04
+{{Sentencias IF, IF-ELSE y WHILE}}
+
+begin
+
+{{Sentencias IF}}
+{{__Casos validos__}}
+
+if (x == 1$us)
+    a := 10$us;
+end_if;
+
+if (x == 1$us)
+begin
+    a := 10$us;
+    b := 20$us;
+end;
+end_if;
+
+
+{{__Casos con errores__}}
+if x > 5$us)
+    a := 1$us;
+end_if
+
+if (x > 5$us
+    a := 1$us;
+end_if;
+ 
+if (x == 1$us)
+begin
+    a := 10$us;
+    b := 20$us;
+end
+end_if;
+
+if (x == 1$us)
+begin
+    a := 10$us;
+    b := 20$us;
+end_if;
+
+if (x == 1$us)
+    a := 10$us;
+
+
+if (x == 1$us)
+
+    a := 10$us;
+    a := 10$us;
+end;
+end_if;
+
+end;

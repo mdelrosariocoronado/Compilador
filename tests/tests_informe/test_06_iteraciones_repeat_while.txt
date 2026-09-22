@@ -1,0 +1,32 @@
+prog6
+ushortint x, y;
+begin
+{{ CASO 1 [VALIDO]: Repeat-while correcto (Tema 13) }}
+repeat
+begin
+    x := x + 1$us;
+end;
+while (x < 10$us);
+
+{{ CASO 2 [ERROR SINTACTICO]: Falta '(' en condicion }}
+repeat
+    x := x + 1$us;
+while x < 10$us);
+
+{{ CASO 3 [ERROR SINTACTICO]: Falta cuerpo en iteracion }}
+repeat
+while (x < 10$us);
+
+{{ CASO 4 [ERROR SINTACTICO]: Falta palabra 'while' }}
+repeat
+begin
+    x := x + 1$us;
+end;
+(x < 10$us);
+
+{{ CASO 5 [ERROR SINTACTICO]: Bloque multilineal sin begin/end }}
+repeat
+    x := x + 1$us;
+    y := y + 2$us;
+while (x < 10$us);
+end

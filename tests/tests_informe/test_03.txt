@@ -1,0 +1,38 @@
+prog3
+{{sentencias_ejecutables_y_expresiones}}
+ushortint a, b, x, y, val;
+class mi_clase
+begin
+    ushortint atributo_1;
+    ushortint ejecutar_metodo()
+    begin
+        ret (1$us);
+    end;
+end;
+mi_clase mi_obj;
+
+{{ CASO 1 [ERROR SINTACTICO]: Falta delimitador BEGIN }}
+x := 5$us;
+end
+
+prog3_b
+ushortint a, b, x, val;
+mi_clase mi_obj;
+begin
+{{ CASO 2 [ERROR SINTACTICO]: Falta ';' al final de ejecutable }}
+x := a + b
+{{ CASO 3 [VALIDO]: Asignacion de expresion aritmetica }}
+x := a + b;
+{{ CASO 4 [VALIDO]: Expresion con constantes }}
+x := 10$us + 20$us;
+{{ CASO 5 [VALIDO]: Expresion con atributos y metodos }}
+val := mi_obj.atributo_1 + mi_obj.ejecutar_metodo();
+{{ CASO 6 [ERROR SINTACTICO]: Anidamiento de parentesis }}
+x := ((a + b));
+{{ CASO 7 [ERROR SINTACTICO]: Falta operando }}
+x := a + ;
+{{ CASO 8 [ERROR SINTACTICO]: Falta operador }}
+x := a b;
+{{ CASO 9 [ERROR SINTACTICO]: Falta delimitador END }}
+begin
+x := 1$us;

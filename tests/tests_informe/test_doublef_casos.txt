@@ -1,0 +1,96 @@
+{{
+  PROGRAMA DE PRUEBAS: Casos para Punto Flotante de 64 bits (doublef)
+  Estructura canonica de prueba con bloques declarativo y ejecutable.
+}}
+
+programa_prueba_doublef
+ushortint dummy;
+doublef val_double;
+begin
+
+{{ CASO 1: Primer valor dentro del rango negativo (Limite inferior negativo / maximo modulo) }}
+{{ Descripcion: Valor negativo de mayor modulo representable (-1.7976931348623157d+308). }}
+{{ Comportamiento esperado: Valido. Reconoce token DOUBLEF con signo unario o literal negativo y alta en TS. }}
+val_double := -1.7976931348623157d+308;
+
+{{ CASO 2: Ultimo valor dentro del rango negativo (Limite superior negativo / minimo modulo positivo) }}
+{{ Descripcion: Valor negativo mas cercano a cero representable (-2.2250738585072014d-308). }}
+{{ Comportamiento esperado: Valido. Reconoce token DOUBLEF y alta en TS. }}
+val_double := -2.2250738585072014d-308;
+
+{{ CASO 3: Primer valor fuera del rango negativo por exceso (Overflow negativo) }}
+{{ Descripcion: Valor negativo cuyo modulo supera el maximo permitido (-1.8000000000000000d+308). }}
+{{ Comportamiento esperado: Error Lexico. Reporta constante fuera de rango permitido. }}
+val_double := -1.8000000000000000d+308;
+
+{{ CASO 4: Ultimo valor fuera del rango negativo por defecto (Underflow negativo) }}
+{{ Descripcion: Valor negativo cuyo modulo es menor al minimo denormalizado representable (-1.0000000000000000d-310). }}
+{{ Comportamiento esperado: Error Lexico. Reporta constante por debajo del rango representable. }}
+val_double := -1.0000000000000000d-310;
+
+{{ CASO 5: Primer valor dentro del rango positivo (Limite inferior positivo) }}
+{{ Descripcion: Constante positiva minima representable (2.2250738585072014d-308). }}
+{{ Comportamiento esperado: Valido. Reconoce token DOUBLEF y alta en TS. }}
+val_double := 2.2250738585072014d-308;
+
+{{ CASO 6: Ultimo valor dentro del rango positivo (Limite superior positivo) }}
+{{ Descripcion: Constante positiva maxima representable (1.7976931348623157d+308). }}
+{{ Comportamiento esperado: Valido. Reconoce token DOUBLEF y alta en TS. }}
+val_double := 1.7976931348623157d+308;
+
+{{ CASO 7: Primer valor fuera del rango positivo por exceso (Overflow positivo) }}
+{{ Descripcion: Constante positiva que supera el limite maximo (1.8000000000000000d+308). }}
+{{ Comportamiento esperado: Error Lexico. Reporta constante fuera de rango. }}
+val_double := 1.8000000000000000d+308;
+
+{{ CASO 8: Ultimo valor fuera del rango positivo por defecto (Underflow positivo) }}
+{{ Descripcion: Constante positiva menor al limite minimo denormalizado (1.0000000000000000d-310). }}
+{{ Comportamiento esperado: Error Lexico. Reporta constante por debajo del rango representable. }}
+val_double := 1.0000000000000000d-310;
+
+{{ CASO 9: Parte entera, sin parte decimal, sin exponente }}
+{{ Descripcion: Intento de flotante con formato 15. omitiendo parte decimal obligatoria. }}
+{{ Comportamiento esperado: Error Lexico. El punto decimal requiere digitos decimales. }}
+val_double := 15.;
+
+{{ CASO 10: Parte entera, con parte decimal, sin exponente }}
+{{ Descripcion: Numero flotante estandar con parte entera y parte decimal (15.2). }}
+{{ Comportamiento esperado: Valido. Reconoce token DOUBLEF y alta en TS. }}
+val_double := 15.2;
+
+{{ CASO 11: Sin parte entera, con parte decimal, sin exponente }}
+{{ Descripcion: Numero flotante que inicia directamente en punto decimal (.6). }}
+{{ Comportamiento esperado: Valido. Parte entera opcional segun especificacion. Token DOUBLEF reconocido. }}
+val_double := .6;
+
+{{ CASO 12: Parte entera, sin parte decimal, con exponente positivo }}
+{{ Descripcion: Intento de formato flotante 15d2 omitiendo el punto decimal obligatorio. }}
+{{ Comportamiento esperado: Error Lexico. Formato de constante flotante mal construido. }}
+val_double := 15d2;
+
+{{ CASO 13: Parte entera, con parte decimal, con exponente positivo }}
+{{ Descripcion: Flotante completo con parte entera, decimal y exponente positivo (1.2d+10). }}
+{{ Comportamiento esperado: Valido. Reconoce token DOUBLEF y alta en TS. }}
+val_double := 1.2d+10;
+
+{{ CASO 14: Sin parte entera, con parte decimal, con exponente positivo }}
+{{ Descripcion: Flotante sin parte entera, con punto decimal y exponente positivo (.2d34). }}
+{{ Comportamiento esperado: Valido. Reconoce token DOUBLEF y alta en TS. }}
+val_double := .2d34;
+
+{{ CASO 15: Parte entera, sin parte decimal, con exponente negativo }}
+{{ Descripcion: Intento de formato flotante 3d-5 omitiendo el punto decimal obligatorio. }}
+{{ Comportamiento esperado: Error Lexico. Formato invalido por falta de punto decimal. }}
+val_double := 3d-5;
+
+{{ CASO 16: Parte entera, con parte decimal, con exponente negativo }}
+{{ Descripcion: Flotante completo con parte entera, decimal y exponente negativo (3.0d-5). }}
+{{ Comportamiento esperado: Valido. Reconoce token DOUBLEF y alta en TS. }}
+val_double := 3.0d-5;
+
+{{ CASO 17: Sin parte entera, con parte decimal, con exponente negativo }}
+{{ Descripcion: Flotante sin parte entera, con punto decimal y exponente negativo (.5d-8). }}
+{{ Comportamiento esperado: Valido. Reconoce token DOUBLEF y alta en TS. }}
+val_double := .5d-8;
+
+end;
