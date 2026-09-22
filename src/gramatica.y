@@ -66,10 +66,14 @@ declarative_sentences
     ;
 
 declarative_sentence
-    : type variables_list ';'                           {System.out.println("Declaracion de variable/s");}
-    | COMPTIME type variables_list ';'                  {System.out.println("Declaracion de variable en tiempo de compilacion");}
-    | func_declaration ';'                              {System.out.println("Declaracion de funcion");}
-    | class_declaration ';'                             {System.out.println("Declaracion de clase");}
+    : type variables_list ';'                           {   int line = getLineToken($1.obj);
+                                                            System.out.println("Declaracion de variable/s, en linea " + line +". \n");}
+    | COMPTIME type variables_list ';'                  {   int line = getLineToken($1.obj);
+                                                            System.out.println("Declaracion de variable en tiempo de compilacion, en linea " + line +". \n");}
+    | func_declaration ';'                              {   int line = getLineToken($1.obj);
+                                                            System.out.println("Declaracion de funcion, en linea " + line +". \n");}
+    | class_declaration ';'                             {   int line = getLineToken($1.obj);
+                                                            System.out.println("Declaracion de clase, en linea " + line +". \n");}
     /*Errores*/
     | type variables_list error                         { reportErrorInLine( $1.obj," Falta de ';' al final de la sentencia.");}
     | COMPTIME type variables_list error                { reportErrorInLine( $1.obj," Falta de ';' al final de la sentencia.");}
@@ -134,10 +138,14 @@ exe_sentences
     ;
 
 exe_sentence
-    : assignation                                       {System.out.println("Asignacion");}
-    | control_structure ';'                             {System.out.println("Estructura de control");}
-    | POUT '(' message_sentence ')' ';'                 {System.out.println("Print Out");}
-    | return                                            {System.out.println("Sentencia de retorno");}
+    : assignation                                       {   int line = getLineToken($1.obj);
+                                                            System.out.println("Asignacion, en linea " + line +". \n");}
+    | control_structure ';'                             {   int line = getLineToken($1.obj);
+                                                            System.out.println("Estructura de control, en linea " + line +". \n");}
+    | POUT '(' message_sentence ')' ';'                 {   int line = getLineToken($1.obj);
+                                                            System.out.println("Print Out, en linea " + line +". \n");}
+    | return                                            {   int line = getLineToken($1.obj);
+                                                            System.out.println("Sentencia de retorno, en linea " + line +". \n");}
     /*Errores*/
     | control_structure                                 { reportErrorInLine( $1.obj," Falta de ';' al final de la estructura de control.");}
     | POUT '(' message_sentence ')'                     { reportErrorInLine( $1.obj," Falta de ';' al final de la sentencia.");}
@@ -146,7 +154,7 @@ exe_sentence
     ;
 
 message_sentence
-    : CHAIN    /*ESTA BIEN ESCRITO ESTO?????????????  (SACAMOS LAS COMILLAS)  */
+    : CHAIN    
     | expression
     ;
 
@@ -176,10 +184,13 @@ assignation
     | ID ASSIG ';'                                                                  { reportErrorInLine( $1.obj," Falta de expresion en la sentencia de asignacion.");}
     | ID '[' expression ']' ASSIG expression                                        { reportErrorInLine( $1.obj," Se encontro un ':=' donde deberia haber un '='.");}
     | ID '=' expression ';'                                                         { reportErrorInLine( $1.obj," Se encontro un '=' donde deberia haber un ':='.");}
+    | ID ';'                                                                        { reportErrorInLine( $1.obj," Se encontro un error estructural en la asignacion.");
+                                                                                    System.out.println(" -- Lexico no envio la variable si no correspondia o estaba mal escrita.");}
     ; 
 
 expression
-    : inline_assig /* --TEMA 18-- */                                                {System.out.println("Asignacion en una linea");}
+    : inline_assig /* --TEMA 18-- */                                                {   int line = getLineToken($1.obj);
+                                                                                        System.out.println("Asignacion en una linea, en linea " + line +". \n");}
     | arith_expr
     ;
 
@@ -232,9 +243,12 @@ constants_list
     ;
 
 control_structure
-    : IF '(' conditions ')' exe_sentences_block END_IF                                              {System.out.println("Sentencia IF");}
-    | IF '(' conditions ')' exe_sentences_block ELSE exe_sentences_block END_IF                     {System.out.println("Sentencia IF-ELSE");}
-    | REPEAT exe_sentences_block WHILE '(' conditions ')'                                           {System.out.println("Sentencia WHILE");}
+    : IF '(' conditions ')' exe_sentences_block END_IF                                              {   int line = getLineToken($1.obj);
+                                                                                                        System.out.println("Sentencia IF, en linea " + line +". \n");}
+    | IF '(' conditions ')' exe_sentences_block ELSE exe_sentences_block END_IF                     {   int line = getLineToken($1.obj);
+                                                                                                        System.out.println("Sentencia IF-ELSE, en linea " + line +". \n");}
+    | REPEAT exe_sentences_block WHILE '(' conditions ')'                                           {   int line = getLineToken($1.obj);
+                                                                                                        System.out.println("Sentencia WHILE, en linea " + line +". \n");}
     /*Errores IF*/
     | IF conditions ')' exe_sentences_block END_IF                                                  { reportErrorInLine( $1.obj," Falta el '(' en la condicion.");}
     | IF '(' conditions exe_sentences_block END_IF                                                  { reportErrorInLine( $1.obj," Falta el ')' en la condicion.");}
@@ -254,7 +268,8 @@ control_structure
     ;
 
 conditions
-    : expression comparator expression                                                              {System.out.println("Condicion");}
+    : expression comparator expression                                                              {   int line = getLineToken($1.obj);
+                                                                                                        System.out.println("Condicion, en linea " + line +". \n");}
     ;
 
 comparator
@@ -306,10 +321,17 @@ private void yyerror(String msg) {
     
 }
 
+// Codigo para situaciones especificas  
 
 
+private int getLineToken(Object symbolObj) {
+    if (symbolObj instanceof Token) {
+        return ((Token) symbolObj).getLine();
+    }
+    return (lexer != null) ? lexer.getCurrentLine() : -1;
+}
 
-// Codigo para situaciones especificas  ----------------------------------------------------------------------
+
 
 private void reportErrorInLine(Object symbolObj, String msg){
     int startLine = (lexer != null)? lexer.getCurrentLine(): -1;
@@ -338,7 +360,7 @@ public void registerSyntaxError(int line, String desc) {
     } 
     customErrorMade = true;
     String errorMsg = String.format("[ERROR SINTÁCTICO] Línea %d: %s", line, desc);
-    //System.err.println(errorMsg); //HABILITAR PARA LA IMPRESION DE LOS ERRORES SINTACTICOS
+    System.err.println(errorMsg); //HABILITAR PARA LA IMPRESION DE LOS ERRORES SINTACTICOS
     syntaxErrors.add(errorMsg); //guarda en lista
 
 }
@@ -432,8 +454,8 @@ public void saveSyntaxErrors(String path) {
             for (String err : syntaxErrors) {
                 writer.println(err);
             }
+            System.out.println("[INFO] Errores sintácticos guardados en: " + path);
         }
-        System.out.println("[INFO] Errores sintácticos guardados en: " + path);
     } catch (java.io.IOException e) {
         System.err.println("Error al escribir errores sintácticos: " + e.getMessage());
     }
