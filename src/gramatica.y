@@ -108,6 +108,7 @@ formal_parameters
     | formal_parameter
     /*Errores*/
     | formal_parameters formal_parameter                                                                { reportErrorInLine( $1.obj," Falta de ',' en los parametros formales de la funcion");}
+    | error                                                                                             { reportErrorInLine( $1.obj," Parametros formales mal declarados.");}
     ;
 
 formal_parameter
