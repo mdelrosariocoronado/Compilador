@@ -218,6 +218,7 @@ factor
     | ID '('real_parameters')' parameters_order
     | ID '.' ID '('real_parameters')' parameters_order
     | TOUS '(' expression ')' /* --TEMA 34 -- */
+    | '(' error             { reportErrorInLine( $1.obj, " Expresion invalida."); }
     ;
 
 parameters_order /* --TEMA 20-- */
