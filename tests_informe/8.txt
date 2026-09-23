@@ -1,0 +1,49 @@
+funciones_retorno
+
+ushortint a;
+
+{{ [ERROR SINTACTICO]: Falta nombre en funcion }}
+
+ushortint function (ushortint x)
+begin
+    ret (sin_func_nombre);
+end;
+
+{{ [VALIDO]: Un parametro formal }}
+
+doublef function f1(ushortint param1)
+begin
+    ret (1.0);
+end;
+
+{{  [ERROR SINTACTICO]: Falta nombre de parametro }}
+ushortint function f2(ushortint)
+begin
+    ret (1$us);
+end;
+
+{{  [ERROR SINTACTICO]: Falta tipo de parametro }}
+ushortint function f3(param1)
+begin
+    ret (1$us);
+    x := x + 1$us;
+end;
+
+{{   [ERROR SINTACTICO]: Faltan comas entre parametros }}
+ushortint function f4(ushortint x doublef y)
+begin
+    ret (x);
+end;
+
+{{   [VALIDO]: Retorno al final }}
+ushortint function f5(ushortint x)
+begin
+    x := x + 1$us;
+    ret (x);
+end;
+
+
+
+begin
+    pout('solo tiene sentencias declarativas y este mensaje');
+end

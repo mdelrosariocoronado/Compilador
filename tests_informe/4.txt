@@ -1,0 +1,17 @@
+sin_begin_en_ejecutables
+
+
+class mi_clase
+begin
+    ushortint atributo_1;
+    ushortint ejecutar_metodo()
+    begin
+        ret (1$us);
+    end;
+end;
+mi_clase mi_obj;
+
+
+{{ [ERROR SINTACTICO]: Falta delimitador BEGIN en el programa }}
+x := 5$us;
+end
