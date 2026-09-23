@@ -1,0 +1,35 @@
+test_01
+{{Identificadores, USHORTINT, DOUBLEF}}
+
+{{Caso de programa sin bloque de sentencias declarativas}}
+
+BegIn
+
+{{__Identificadores__}}
+{{__Casos validos__}}
+
+var_valida := 0$us;
+vaRIAble1234 := 0$us;
+var_1234_valida := 0$us;
+
+identificador_demasiado_largo_para_compilador := 1$us;
+
+
+{{__Casos con errores}}
+
+_variable_invalida := 2$us;
+
+variable$nombre := 3$us;
+
+
+{{__USHORTINT__}}
+{{__Casos validos__}}
+
+id_val := 0$us;
+
+id_val := 255$us;
+
+{{__Casos con errores__}}
+id_val := 256$us;
+
+eND;

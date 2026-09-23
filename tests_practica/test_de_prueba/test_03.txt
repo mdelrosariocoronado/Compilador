@@ -1,6 +1,5 @@
-prog3
-{{sentencias_ejecutables_y_expresiones}}
-ushortint a, b, x, y, val;
+sentencias_ejecutables_y_expresiones
+
 class mi_clase
 begin
     ushortint atributo_1;

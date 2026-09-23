@@ -17,12 +17,12 @@ BEGIN
             temp := 10$us;
             acumulador := p1;
             RET (acumulador);
-        END
+        END;
 
     BEGIN
         atributo1 := 0$us;
-    END
-END
+    END;
+END;
 
 mi_clase a1, a2;  
 
