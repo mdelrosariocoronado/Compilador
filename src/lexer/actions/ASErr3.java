@@ -6,10 +6,10 @@ import model.Token;
 
 public class ASErr3 implements SemanticAction {
 
-    private final SemanticAction as5; // Inyecta la AS5(CHECK_US) que procesa enteros USHORTINT
+    private final SemanticAction as4; // Inyecta la AS4(CHECK_US) que procesa enteros USHORTINT
     
-    public ASErr3(SemanticAction as5) {
-        this.as5 = as5;
+    public ASErr3(SemanticAction as4) {
+        this.as4 = as4;
     }
 
     @Override
@@ -44,7 +44,7 @@ public class ASErr3 implements SemanticAction {
             lexer.addCharToLexeme(ch);
         }
 
-        // Delega a AS5 para validar el valor numérico
-        return as5.doSemanticActions(c, lexer);
+        // Delega a AS4 para validar el valor numérico
+        return as4.doSemanticActions(c, lexer);
     }
 }

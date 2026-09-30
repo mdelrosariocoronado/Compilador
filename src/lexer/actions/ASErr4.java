@@ -5,10 +5,10 @@ import model.Token;
 
 public class ASErr4 implements SemanticAction {
 
-    private final SemanticAction as6; // Inyecta la AS6(check_df)que procesa constantes DOUBLEF
+    private final SemanticAction as5; // Inyecta la AS5(check_df) que procesa constantes DOUBLEF
     
-    public ASErr4(SemanticAction as6) {
-        this.as6 = as6;
+    public ASErr4(SemanticAction as5) {
+        this.as5 = as5;
     }
 
     @Override
@@ -16,9 +16,6 @@ public class ASErr4 implements SemanticAction {
         String actualLexeme = lexer.getLexeme();
         StringBuilder fixedLexeme = new StringBuilder(actualLexeme);
         String description;
-        
-        //comente porque no se usa
-        //boolean consumedChar = false; // Indica si 'c' fue absorbido como parte del exponente
 
         boolean hasPoint = actualLexeme.contains(".");
         boolean hasD = actualLexeme.toLowerCase().contains("d") || c == 'd' || c == 'D';
@@ -57,7 +54,7 @@ public class ASErr4 implements SemanticAction {
             lexer.addCharToLexeme(ch);
         }
 
-        // Delega a AS6 para validar el valor numérico
-        return as6.doSemanticActions(c, lexer);
+        // Delega a AS5 para validar el valor numérico
+        return as5.doSemanticActions(c, lexer);
     }
 }
