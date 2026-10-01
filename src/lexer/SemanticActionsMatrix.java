@@ -23,7 +23,7 @@ public class SemanticActionsMatrix {
     private static final SemanticAction ASErr2_2 = new ASErr2("=");
     private static final SemanticAction ASErr2_3 = new ASErr2("dígito (0-9)");
     private static final SemanticAction ASErr2_4 = new ASErr2("'+', '-' o dígito (0-9)");
-    private static final SemanticAction ASErr2_5 = new ASErr2("'}'");
+    private static final SemanticAction ASErr2_5 = new ASErr2("'}'", "}");
     private static final SemanticAction ASErr3 = new ASErr3(AS4);
     private static final SemanticAction ASErr4 = new ASErr4(AS5);
     private static final SemanticAction ASErr5 = new ASErr5();

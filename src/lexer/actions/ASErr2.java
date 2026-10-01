@@ -7,14 +7,23 @@ import model.Token;
 public class ASErr2 implements SemanticAction {
 
     private final String expectedChar;
+    private final String fallbackLexeme;
     
     public ASErr2(String expectedChar) {
+        this(expectedChar, null);
+    }
+
+    public ASErr2(String expectedChar, String fallbackLexeme) {
         this.expectedChar = expectedChar;
+        this.fallbackLexeme = fallbackLexeme;
     }
 
     @Override
     public Token doSemanticActions (char c, Lexer lexer) {
         String lexeme = lexer.getLexeme();
+        if ((lexeme == null || lexeme.isEmpty()) && fallbackLexeme != null) {
+            lexeme = fallbackLexeme;
+        }
         String foundChar = charToString(c);
 
         String description = "Se esperaba " + expectedChar + " luego de '" + lexeme + "', pero se encontró '" + foundChar + "'.";
