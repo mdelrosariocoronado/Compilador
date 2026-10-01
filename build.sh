@@ -11,7 +11,7 @@ echo "Moviendo archivos generados a src/parser/ "
 mv Parser.java ParserVal.java src/parser/ 2>/dev/null
 
 echo "Compilando el proyecto "
-javac -d bin -cp src src/parser/*.java src/lexer/*.java src/model/*.java src/tables/*.java
+javac -d bin -cp src src/parser/*.java src/lexer/*.java src/lexer/actions/*.java src/model/*.java src/tables/*.java
 
 echo "Ejecutando"
 java -cp bin parser.Main $direccion_archivo

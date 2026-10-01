@@ -66,11 +66,14 @@ public class Lexer{
                 char nextChar = (char) nextSymbol; //casteo el numero ascii de nextSymbol a un char                
                 int charColumn = CharacterClassifier.getCharColumn(nextChar);
 
-                int charRead = CharacterClassifier.getCharColumn(nextChar);
-
-                if (charRead == CharacterClassifier.INVALID) { // no es reconocido por nuestro alfabeto
-                    this.registerError("Caracter invalido", getLexeme());
-                    break; // Aborta el token actual y pasa al siguiente
+                if (charColumn == CharacterClassifier.INVALID) { // no es reconocido por nuestro alfabeto
+                    if (this.currentState == 10 || this.currentState == 12) {
+                        // En cadenas (estado 10) y comentarios (estado 12) se admite cualquier caracter
+                        charColumn = CharacterClassifier.COL_L;
+                    } else {
+                        this.registerError("Caracter invalido", getLexeme());
+                        break; // Aborta el token actual y pasa al siguiente
+                    }
                 }
 
                 // Ejecutar acción semántica

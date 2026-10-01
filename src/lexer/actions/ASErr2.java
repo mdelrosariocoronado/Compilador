@@ -21,10 +21,7 @@ public class ASErr2 implements SemanticAction {
         
         lexer.registerError(description, lexeme);
         
-        // Si el carácter leído NO es el salto de línea, lo devolvemos al flujo para el siguiente token 
-        if (c != '\n' && c != '\r') {
-            lexer.unread(c);
-        }
+        lexer.unread(c);
 
         lexer.clearLexeme();
         return null;
