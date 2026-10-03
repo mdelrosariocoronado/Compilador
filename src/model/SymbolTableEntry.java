@@ -5,13 +5,11 @@ import java.util.Map;
 
 public class SymbolTableEntry {
     private final String lexeme;
-    private String tokenType;
     private final Map<String, Object> attributes;
     private int refCount;
 
     public SymbolTableEntry(String lexeme, String tokenType) {
         this.lexeme = lexeme;
-        this.tokenType = tokenType;
         this.attributes = new HashMap<>();
         this.refCount = 1;
     }
@@ -20,16 +18,8 @@ public class SymbolTableEntry {
         return lexeme;
     }
 
-    public String getTokenType() {
-        return tokenType;
-    }
-
     public int getRefCount() { 
         return refCount; 
-    }
-    
-    public void setTokenType(String tokenType) {
-        this.tokenType = tokenType;
     }
 
     public void setAttribute(String key, Object value) {
@@ -98,6 +88,6 @@ public class SymbolTableEntry {
     @Override
     public String toString() {
         return String.format("Lexema: '%-22s' | Tipo: %-12s | Atributos: %s", 
-                lexeme, tokenType, attributes.isEmpty() ? "{}" : attributes.toString());
+                lexeme, attributes.isEmpty() ? "{}" : attributes.toString());
     }
 }
