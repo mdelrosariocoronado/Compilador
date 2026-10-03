@@ -69,7 +69,6 @@ public class SymbolTable {
         for (SymbolTableEntry entry : table.values()) {
             System.out.printf("%-25s | %-16s | %-6d | %s%n", 
                     entry.getLexeme(), 
-                    entry.getTokenType(), 
                     entry.getRefCount(), 
                     (entry.toString().contains("Atributos: ") ? entry.toString().split("Atributos: ")[1] : "{}"));
         }
