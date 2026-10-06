@@ -1,5 +1,7 @@
 package ast;
 
+import java.io.PrintStream;
+
 public class Operation extends Node {
     // operador binario ( + , - , * , / , := , = )
 
@@ -20,9 +22,10 @@ public class Operation extends Node {
     }
 
     @Override
-    public void print(String indent) {
-        System.out.println(indent + "OpBinaria (" + getLexeme() + ")" + (getType() != null ? " [" + getType() + "]" : ""));
-        if (left != null) left.print(indent + "  ├─ Izquierda: ");
-        if (right != null) right.print(indent + "  └─ Derecha: ");
+    public void print(PrintStream salida, String indent) {
+        String tipo = (getType() != null) ? " [" + getType() + "]" : "";
+        salida.println(indent + "Nodo Operacion (" + getLexeme() + ")" + tipo);
+        if (left != null) left.print(salida, indent + "  ├─ Hijo izquierdo: ");
+        if (right != null) right.print(salida, indent + "  └─ Hijo derecho: ");
     }
 }

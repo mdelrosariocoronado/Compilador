@@ -1,6 +1,7 @@
 
 package ast;
 
+import java.io.PrintStream;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -23,10 +24,10 @@ public class Block extends Node {
     }
 
     @Override
-    public void print(String indent) {
-        System.out.println(indent + "Bloque: " + getLexeme());
+    public void print(PrintStream salida, String indent) {
+       salida.println(indent + "Bloque: " + getLexeme());
         for (Node n : sentences) {
-            n.print(indent + "  ├─ ");
+            n.print(salida, indent + "  ├─ ");
         }
     }
 }

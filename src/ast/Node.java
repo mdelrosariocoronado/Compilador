@@ -1,5 +1,6 @@
 package ast;
 
+import java.io.PrintStream;
 
 public abstract class Node {
     //clase base para todos los nodos del arbol sintactico
@@ -25,13 +26,16 @@ public abstract class Node {
         this.type = tipoDato;
     }
 
-
-
-
     // IMprimir recursivamente
-    public abstract void print(String indent);
+    public abstract void print(PrintStream salida, String indent);
 
 
+    public void print(String indent){
+        print(System.out, indent);
+    }
+
+
+    
 
 
 

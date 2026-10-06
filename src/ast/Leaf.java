@@ -1,5 +1,7 @@
 package ast;
 
+import java.io.PrintStream;
+
 import model.SymbolTableEntry;
 
 public class Leaf extends Node {
@@ -15,7 +17,7 @@ public class Leaf extends Node {
     }
 
     @Override
-    public void print(String indent) {
-        System.out.println(indent + "Hoja: " + getLexeme() + (getType() != null ? " [" + getType() + "]" : ""));
+    public void print(PrintStream salida, String indent) {
+        salida.println(indent + "Hoja: " + getLexeme() + (getType() != null ? " [" + getType() + "]" : ""));
     }
 }

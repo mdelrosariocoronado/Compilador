@@ -1,5 +1,6 @@
 package ast;
 
+import java.io.PrintStream;
 import java.util.ArrayList;
 import java.util.List;
 import model.SymbolTableEntry;
@@ -21,10 +22,10 @@ public class FuncCall extends Node {
     public List<Integer> getEvaluationOrder() { return evaluationOrder; }
 
     @Override
-    public void print(String indent) {
+    public void print(PrintStream salida,String indent) {
         String orderStr = evaluationOrder.isEmpty() ? "" : " " + evaluationOrder.toString();
         String tipo = (getType() != null) ? " [" + getType() + "]" : "";
-        System.out.println(indent + "LlamadaFuncion: " + getLexeme() + orderStr + tipo);
+        salida.println(indent + "LlamadaFuncion: " + getLexeme() + orderStr + tipo);
         
         for (int i = 0; i < arguments.size(); i++) {
             Node arg = arguments.get(i);

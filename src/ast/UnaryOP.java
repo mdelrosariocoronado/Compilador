@@ -1,6 +1,8 @@
 
 package ast;
 
+import java.io.PrintStream;
+
 public class UnaryOP extends Node {
     private Node child;
 
@@ -12,8 +14,8 @@ public class UnaryOP extends Node {
     public Node getChild() { return child; }
 
     @Override
-    public void print(String indent) {
-        System.out.println(indent + "Operacion Unaria (" + getLexeme() + ")" + (getType() != null ? " [" + getType() + "]" : ""));
-        if (child != null) child.print(indent + "  └─ Hijo: ");
+    public void print(PrintStream salida, String indent) {
+        salida.println(indent + "Operacion Unaria (" + getLexeme() + ")" + (getType() != null ? " [" + getType() + "]" : ""));
+        if (child != null) child.print(salida, indent + "  └─ Hijo: ");
     }
 }

@@ -1,5 +1,7 @@
 package ast;
 
+import java.io.PrintStream;
+
 public class Control extends Node {
     // puede tener 3 hijos si es if-else
     private Node condition;
@@ -15,10 +17,10 @@ public class Control extends Node {
     }
 
     @Override
-    public void print(String indent) {
-        System.out.println(indent + "Control: " + getLexeme());
-        if (condition != null) condition.print(indent + "  ├─ Condicion: ");
-        if (thenBlock != null) thenBlock.print(indent + "  ├─ Cuerpo/Then: ");
-        if (elseBlock != null) elseBlock.print(indent + "  └─ Else: ");
+    public void print(PrintStream salida, String indent) {
+        salida.println(indent + "Control: " + getLexeme());
+        if (condition != null) condition.print(salida,indent + "  ├─ Condicion: ");
+        if (thenBlock != null) thenBlock.print(salida, indent + "  ├─ Cuerpo/Then: ");
+        if (elseBlock != null) elseBlock.print(salida, indent + "  └─ Else: ");
     }
 }
