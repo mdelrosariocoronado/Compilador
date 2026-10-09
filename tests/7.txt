@@ -1,0 +1,45 @@
+sentencias_while
+
+begin
+
+{{Sentencias WHILE}}
+
+REPEAT 
+    x:= 2$us;
+WHILE ( a == b )   ;
+
+
+REPEAT 
+    BEGIN
+        POUT('eSTO ES Un mensaje');
+        suma := a = b = 204$us;
+    END;
+WHILE ( a < b )   ;
+
+
+
+REPEAT 
+    BEGIN
+        POUT('estructura sin WHILE');
+        suma := a = b = $204us;
+    END;
+(a < b  )  ;
+
+
+
+REPEAT 
+    
+        POUT('falta del begin');
+        suma := a = b = 204$us;
+    END;
+WHILE ( a < b )   ;
+
+
+REPEAT 
+    BEGIN
+        POUT('falta del end');
+        suma := a = b = 204$us;
+    
+WHILE ( a < b )   ;
+
+end;

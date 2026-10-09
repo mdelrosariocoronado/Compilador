@@ -1,28 +1,159 @@
-[LEXER] Line: 4    | Token ID: 277   | TIPO: ID                 | Pointer TS: 1418481495         | Lexema: iden
-[LEXER] Line: 5    | Token ID: 277   | TIPO: ID                 | Pointer TS: 1418481495         | Lexema: iden
-[LEXER] Line: 6    | Token ID: 277   | TIPO: ID                 | Pointer TS: 1595428806         | Lexema: aaaaaaaaaaaaaaaaaaaaab
-[LEXER] Line: 7    | Token ID: 277   | TIPO: ID                 | Pointer TS: 1072408673         | Lexema: identificador_val
-[LEXER] Line: 20   | Token ID: 277   | TIPO: ID                 | Pointer TS: 1531448569         | Lexema: linea20
-[LEXER] Line: 22   | Token ID: 277   | TIPO: ID                 | Pointer TS: 1867083167         | Lexema: un
-[LEXER] Line: 22   | Token ID: 277   | TIPO: ID                 | Pointer TS: 1915910607         | Lexema: par
-[LEXER] Line: 22   | Token ID: 277   | TIPO: ID                 | Pointer TS: 284720968          | Lexema: de
-[LEXER] Line: 22   | Token ID: 277   | TIPO: ID                 | Pointer TS: 189568618          | Lexema: llaves
-[LEXER] Line: 24   | Token ID: 277   | TIPO: ID                 | Pointer TS: 793589513          | Lexema: linea24
-[LEXER] Line: 25   | Token ID: 277   | TIPO: ID                 | Pointer TS: 1313922862         | Lexema: es
-[LEXER] Line: 27   | Token ID: 277   | TIPO: ID                 | Pointer TS: 1313922862         | Lexema: es
-[LEXER] Line: 34   | Token ID: 279   | TIPO: CHAIN              | Pointer TS: 1296064247         | Lexema: ¡cadenas de ¿1? linea!
-[LEXER] Line: 37   | Token ID: 277   | TIPO: ID                 | Pointer TS: 1637070917         | Lexema: no
-[LEXER] Line: 37   | Token ID: 277   | TIPO: ID                 | Pointer TS: 1313922862         | Lexema: es
-[LEXER] Line: 37   | Token ID: 277   | TIPO: ID                 | Pointer TS: 284720968          | Lexema: de
-[LEXER] Line: 37   | Token ID: 277   | TIPO: ID                 | Pointer TS: 780237624          | Lexema: una
-[LEXER] Line: 37   | Token ID: 277   | TIPO: ID                 | Pointer TS: 205797316          | Lexema: lineal
-[LEXER] Line: 41   | Token ID: 278   | TIPO: USHORTINT          | Pointer TS: 1128032093         | Lexema: 12$us
-[LEXER] Line: 42   | Token ID: 278   | TIPO: USHORTINT          | Pointer TS: 1128032093         | Lexema: 12$us
-[LEXER] Line: 43   | Token ID: 278   | TIPO: USHORTINT          | Pointer TS: 1128032093         | Lexema: 12$us
-[LEXER] Line: 44   | Token ID: 278   | TIPO: USHORTINT          | Pointer TS: 1128032093         | Lexema: 12$us
-[LEXER] Line: 44   | Token ID: 59    | TIPO: ASCII              | Pointer TS:  -                 | Lexema: ;
-[LEXER] Line: 45   | Token ID: 59    | TIPO: ASCII              | Pointer TS:  -                 | Lexema: ;
-[LEXER] Line: 52   | Token ID: 278   | TIPO: DOUBLEF            | Pointer TS: 835648992          | Lexema: 1.0d-500
-[LEXER] Line: 57   | Token ID: 277   | TIPO: ID                 | Pointer TS: 1134517053         | Lexema: variable1
-[LEXER] Line: 57   | Token ID: 278   | TIPO: DOUBLEF            | Pointer TS: 492228202          | Lexema: .0
-[LEXER] Line: 57   | Token ID: 277   | TIPO: ID                 | Pointer TS: 1368884364         | Lexema: metodo1
+[LEXER] Line: 1    | Token ID: 277   | TIPO: ID                 | Pointer TS: 135721597          | Lexema: identificadores_y_cons
+[LEXER] Line: 2    | Token ID: 261   | TIPO: PALABRA RESERVADA  | Pointer TS:  -                 | Lexema: ushortint
+[LEXER] Line: 2    | Token ID: 277   | TIPO: ID                 | Pointer TS: 81628611           | Lexema: id_val
+[LEXER] Line: 2    | Token ID: 59    | TIPO: ASCII              | Pointer TS:  -                 | Lexema: ;
+[LEXER] Line: 3    | Token ID: 262   | TIPO: PALABRA RESERVADA  | Pointer TS:  -                 | Lexema: doublef
+[LEXER] Line: 3    | Token ID: 277   | TIPO: ID                 | Pointer TS: 1072408673         | Lexema: num_val
+[LEXER] Line: 3    | Token ID: 59    | TIPO: ASCII              | Pointer TS:  -                 | Lexema: ;
+[LEXER] Line: 5    | Token ID: 259   | TIPO: PALABRA RESERVADA  | Pointer TS:  -                 | Lexema: begin
+[LEXER] Line: 8    | Token ID: 277   | TIPO: ID                 | Pointer TS: 1531448569         | Lexema: var_valida
+[LEXER] Line: 8    | Token ID: 272   | TIPO: PALABRA RESERVADA  | Pointer TS:  -                 | Lexema: :=
+[LEXER] Line: 8    | Token ID: 278   | TIPO: USHORTINT          | Pointer TS: 1867083167         | Lexema: 0$us
+[LEXER] Line: 8    | Token ID: 59    | TIPO: ASCII              | Pointer TS:  -                 | Lexema: ;
+[LEXER] Line: 10   | Token ID: 277   | TIPO: ID                 | Pointer TS: 1531448569         | Lexema: var_valida
+[LEXER] Line: 10   | Token ID: 272   | TIPO: PALABRA RESERVADA  | Pointer TS:  -                 | Lexema: :=
+[LEXER] Line: 10   | Token ID: 278   | TIPO: USHORTINT          | Pointer TS: 1915910607         | Lexema: 100$us
+[LEXER] Line: 10   | Token ID: 59    | TIPO: ASCII              | Pointer TS:  -                 | Lexema: ;
+[LEXER] Line: 13   | Token ID: 277   | TIPO: ID                 | Pointer TS: 284720968          | Lexema: identificador_demasiad
+[LEXER] Line: 13   | Token ID: 272   | TIPO: PALABRA RESERVADA  | Pointer TS:  -                 | Lexema: :=
+[LEXER] Line: 13   | Token ID: 278   | TIPO: USHORTINT          | Pointer TS: 189568618          | Lexema: 1$us
+[LEXER] Line: 13   | Token ID: 59    | TIPO: ASCII              | Pointer TS:  -                 | Lexema: ;
+[LEXER] Line: 16   | Token ID: 277   | TIPO: ID                 | Pointer TS: 793589513          | Lexema: variable_invalida
+[LEXER] Line: 16   | Token ID: 272   | TIPO: PALABRA RESERVADA  | Pointer TS:  -                 | Lexema: :=
+[LEXER] Line: 16   | Token ID: 278   | TIPO: USHORTINT          | Pointer TS: 1313922862         | Lexema: 2$us
+[LEXER] Line: 16   | Token ID: 59    | TIPO: ASCII              | Pointer TS:  -                 | Lexema: ;
+[LEXER] Line: 22   | Token ID: 277   | TIPO: ID                 | Pointer TS: 81628611           | Lexema: id_val
+[LEXER] Line: 22   | Token ID: 272   | TIPO: PALABRA RESERVADA  | Pointer TS:  -                 | Lexema: :=
+[LEXER] Line: 22   | Token ID: 278   | TIPO: USHORTINT          | Pointer TS: 1867083167         | Lexema: 0$us
+[LEXER] Line: 22   | Token ID: 59    | TIPO: ASCII              | Pointer TS:  -                 | Lexema: ;
+[LEXER] Line: 25   | Token ID: 277   | TIPO: ID                 | Pointer TS: 81628611           | Lexema: id_val
+[LEXER] Line: 25   | Token ID: 272   | TIPO: PALABRA RESERVADA  | Pointer TS:  -                 | Lexema: :=
+[LEXER] Line: 25   | Token ID: 278   | TIPO: USHORTINT          | Pointer TS: 495053715          | Lexema: 255$us
+[LEXER] Line: 25   | Token ID: 59    | TIPO: ASCII              | Pointer TS:  -                 | Lexema: ;
+[LEXER] Line: 28   | Token ID: 277   | TIPO: ID                 | Pointer TS: 1922154895         | Lexema: id_inval
+[LEXER] Line: 28   | Token ID: 272   | TIPO: PALABRA RESERVADA  | Pointer TS:  -                 | Lexema: :=
+[LEXER] Line: 28   | Token ID: 59    | TIPO: ASCII              | Pointer TS:  -                 | Lexema: ;
+[LEXER] Line: 31   | Token ID: 277   | TIPO: ID                 | Pointer TS: 1922154895         | Lexema: id_inval
+[LEXER] Line: 31   | Token ID: 272   | TIPO: PALABRA RESERVADA  | Pointer TS:  -                 | Lexema: :=
+[LEXER] Line: 31   | Token ID: 59    | TIPO: ASCII              | Pointer TS:  -                 | Lexema: ;
+[LEXER] Line: 36   | Token ID: 277   | TIPO: ID                 | Pointer TS: 1198108795         | Lexema: err_u1
+[LEXER] Line: 36   | Token ID: 272   | TIPO: PALABRA RESERVADA  | Pointer TS:  -                 | Lexema: :=
+[LEXER] Line: 36   | Token ID: 45    | TIPO: ASCII              | Pointer TS:  -                 | Lexema: -
+[LEXER] Line: 36   | Token ID: 278   | TIPO: USHORTINT          | Pointer TS: 214126413          | Lexema: 5$us
+[LEXER] Line: 36   | Token ID: 59    | TIPO: ASCII              | Pointer TS:  -                 | Lexema: ;
+[LEXER] Line: 37   | Token ID: 277   | TIPO: ID                 | Pointer TS: 396873410          | Lexema: err_u2
+[LEXER] Line: 37   | Token ID: 272   | TIPO: PALABRA RESERVADA  | Pointer TS:  -                 | Lexema: :=
+[LEXER] Line: 37   | Token ID: 45    | TIPO: ASCII              | Pointer TS:  -                 | Lexema: -
+[LEXER] Line: 37   | Token ID: 278   | TIPO: USHORTINT          | Pointer TS: 1867083167         | Lexema: 0$us
+[LEXER] Line: 37   | Token ID: 59    | TIPO: ASCII              | Pointer TS:  -                 | Lexema: ;
+[LEXER] Line: 38   | Token ID: 277   | TIPO: ID                 | Pointer TS: 1706234378         | Lexema: err_u3
+[LEXER] Line: 38   | Token ID: 272   | TIPO: PALABRA RESERVADA  | Pointer TS:  -                 | Lexema: :=
+[LEXER] Line: 38   | Token ID: 45    | TIPO: ASCII              | Pointer TS:  -                 | Lexema: -
+[LEXER] Line: 38   | Token ID: 278   | TIPO: USHORTINT          | Pointer TS: 495053715          | Lexema: 255$us
+[LEXER] Line: 38   | Token ID: 59    | TIPO: ASCII              | Pointer TS:  -                 | Lexema: ;
+[LEXER] Line: 43   | Token ID: 277   | TIPO: ID                 | Pointer TS: 1072408673         | Lexema: num_val
+[LEXER] Line: 43   | Token ID: 272   | TIPO: PALABRA RESERVADA  | Pointer TS:  -                 | Lexema: :=
+[LEXER] Line: 43   | Token ID: 59    | TIPO: ASCII              | Pointer TS:  -                 | Lexema: ;
+[LEXER] Line: 46   | Token ID: 277   | TIPO: ID                 | Pointer TS: 933699219          | Lexema: num_inval
+[LEXER] Line: 46   | Token ID: 272   | TIPO: PALABRA RESERVADA  | Pointer TS:  -                 | Lexema: :=
+[LEXER] Line: 46   | Token ID: 59    | TIPO: ASCII              | Pointer TS:  -                 | Lexema: ;
+[LEXER] Line: 52   | Token ID: 277   | TIPO: ID                 | Pointer TS: 2121055098         | Lexema: err_d1
+[LEXER] Line: 52   | Token ID: 272   | TIPO: PALABRA RESERVADA  | Pointer TS:  -                 | Lexema: :=
+[LEXER] Line: 52   | Token ID: 45    | TIPO: ASCII              | Pointer TS:  -                 | Lexema: -
+[LEXER] Line: 52   | Token ID: 59    | TIPO: ASCII              | Pointer TS:  -                 | Lexema: ;
+[LEXER] Line: 53   | Token ID: 277   | TIPO: ID                 | Pointer TS: 2121055098         | Lexema: err_d1
+[LEXER] Line: 53   | Token ID: 272   | TIPO: PALABRA RESERVADA  | Pointer TS:  -                 | Lexema: :=
+[LEXER] Line: 53   | Token ID: 45    | TIPO: ASCII              | Pointer TS:  -                 | Lexema: -
+[LEXER] Line: 53   | Token ID: 59    | TIPO: ASCII              | Pointer TS:  -                 | Lexema: ;
+[LEXER] Line: 58   | Token ID: 277   | TIPO: ID                 | Pointer TS: 2084435065         | Lexema: unica_neg
+[LEXER] Line: 58   | Token ID: 272   | TIPO: PALABRA RESERVADA  | Pointer TS:  -                 | Lexema: :=
+[LEXER] Line: 58   | Token ID: 45    | TIPO: ASCII              | Pointer TS:  -                 | Lexema: -
+[LEXER] Line: 58   | Token ID: 278   | TIPO: DOUBLEF            | Pointer TS: 1896277646         | Lexema: 4.5d+0
+[LEXER] Line: 58   | Token ID: 59    | TIPO: ASCII              | Pointer TS:  -                 | Lexema: ;
+[LEXER] Line: 63   | Token ID: 277   | TIPO: ID                 | Pointer TS: 2128227771         | Lexema: comp_pos
+[LEXER] Line: 63   | Token ID: 272   | TIPO: PALABRA RESERVADA  | Pointer TS:  -                 | Lexema: :=
+[LEXER] Line: 63   | Token ID: 278   | TIPO: DOUBLEF            | Pointer TS: 1702297201         | Lexema: 1.2d+10
+[LEXER] Line: 63   | Token ID: 59    | TIPO: ASCII              | Pointer TS:  -                 | Lexema: ;
+[LEXER] Line: 64   | Token ID: 277   | TIPO: ID                 | Pointer TS: 1996181658         | Lexema: comp_neg
+[LEXER] Line: 64   | Token ID: 272   | TIPO: PALABRA RESERVADA  | Pointer TS:  -                 | Lexema: :=
+[LEXER] Line: 64   | Token ID: 45    | TIPO: ASCII              | Pointer TS:  -                 | Lexema: -
+[LEXER] Line: 64   | Token ID: 278   | TIPO: DOUBLEF            | Pointer TS: 1702297201         | Lexema: 1.2d+10
+[LEXER] Line: 64   | Token ID: 59    | TIPO: ASCII              | Pointer TS:  -                 | Lexema: ;
+[LEXER] Line: 67   | Token ID: 277   | TIPO: ID                 | Pointer TS: 806353501          | Lexema: res
+[LEXER] Line: 67   | Token ID: 272   | TIPO: PALABRA RESERVADA  | Pointer TS:  -                 | Lexema: :=
+[LEXER] Line: 67   | Token ID: 277   | TIPO: ID                 | Pointer TS: 521645586          | Lexema: d1
+[LEXER] Line: 67   | Token ID: 45    | TIPO: ASCII              | Pointer TS:  -                 | Lexema: -
+[LEXER] Line: 67   | Token ID: 277   | TIPO: ID                 | Pointer TS: 1296064247         | Lexema: c1
+[LEXER] Line: 67   | Token ID: 45    | TIPO: ASCII              | Pointer TS:  -                 | Lexema: -
+[LEXER] Line: 67   | Token ID: 278   | TIPO: DOUBLEF            | Pointer TS: 1637070917         | Lexema: 2.5d-1
+[LEXER] Line: 67   | Token ID: 59    | TIPO: ASCII              | Pointer TS:  -                 | Lexema: ;
+[LEXER] Line: 70   | Token ID: 277   | TIPO: ID                 | Pointer TS: 780237624          | Lexema: val_double
+[LEXER] Line: 70   | Token ID: 272   | TIPO: PALABRA RESERVADA  | Pointer TS:  -                 | Lexema: :=
+[LEXER] Line: 70   | Token ID: 45    | TIPO: ASCII              | Pointer TS:  -                 | Lexema: -
+[LEXER] Line: 70   | Token ID: 59    | TIPO: ASCII              | Pointer TS:  -                 | Lexema: ;
+[LEXER] Line: 72   | Token ID: 277   | TIPO: ID                 | Pointer TS: 780237624          | Lexema: val_double
+[LEXER] Line: 72   | Token ID: 272   | TIPO: PALABRA RESERVADA  | Pointer TS:  -                 | Lexema: :=
+[LEXER] Line: 72   | Token ID: 45    | TIPO: ASCII              | Pointer TS:  -                 | Lexema: -
+[LEXER] Line: 72   | Token ID: 59    | TIPO: ASCII              | Pointer TS:  -                 | Lexema: ;
+[LEXER] Line: 74   | Token ID: 277   | TIPO: ID                 | Pointer TS: 780237624          | Lexema: val_double
+[LEXER] Line: 74   | Token ID: 272   | TIPO: PALABRA RESERVADA  | Pointer TS:  -                 | Lexema: :=
+[LEXER] Line: 74   | Token ID: 45    | TIPO: ASCII              | Pointer TS:  -                 | Lexema: -
+[LEXER] Line: 74   | Token ID: 59    | TIPO: ASCII              | Pointer TS:  -                 | Lexema: ;
+[LEXER] Line: 76   | Token ID: 277   | TIPO: ID                 | Pointer TS: 780237624          | Lexema: val_double
+[LEXER] Line: 76   | Token ID: 272   | TIPO: PALABRA RESERVADA  | Pointer TS:  -                 | Lexema: :=
+[LEXER] Line: 76   | Token ID: 45    | TIPO: ASCII              | Pointer TS:  -                 | Lexema: -
+[LEXER] Line: 76   | Token ID: 59    | TIPO: ASCII              | Pointer TS:  -                 | Lexema: ;
+[LEXER] Line: 78   | Token ID: 277   | TIPO: ID                 | Pointer TS: 780237624          | Lexema: val_double
+[LEXER] Line: 78   | Token ID: 272   | TIPO: PALABRA RESERVADA  | Pointer TS:  -                 | Lexema: :=
+[LEXER] Line: 78   | Token ID: 59    | TIPO: ASCII              | Pointer TS:  -                 | Lexema: ;
+[LEXER] Line: 80   | Token ID: 277   | TIPO: ID                 | Pointer TS: 780237624          | Lexema: val_double
+[LEXER] Line: 80   | Token ID: 272   | TIPO: PALABRA RESERVADA  | Pointer TS:  -                 | Lexema: :=
+[LEXER] Line: 80   | Token ID: 59    | TIPO: ASCII              | Pointer TS:  -                 | Lexema: ;
+[LEXER] Line: 82   | Token ID: 277   | TIPO: ID                 | Pointer TS: 780237624          | Lexema: val_double
+[LEXER] Line: 82   | Token ID: 272   | TIPO: PALABRA RESERVADA  | Pointer TS:  -                 | Lexema: :=
+[LEXER] Line: 82   | Token ID: 59    | TIPO: ASCII              | Pointer TS:  -                 | Lexema: ;
+[LEXER] Line: 84   | Token ID: 277   | TIPO: ID                 | Pointer TS: 780237624          | Lexema: val_double
+[LEXER] Line: 84   | Token ID: 272   | TIPO: PALABRA RESERVADA  | Pointer TS:  -                 | Lexema: :=
+[LEXER] Line: 84   | Token ID: 59    | TIPO: ASCII              | Pointer TS:  -                 | Lexema: ;
+[LEXER] Line: 86   | Token ID: 277   | TIPO: ID                 | Pointer TS: 780237624          | Lexema: val_double
+[LEXER] Line: 86   | Token ID: 272   | TIPO: PALABRA RESERVADA  | Pointer TS:  -                 | Lexema: :=
+[LEXER] Line: 86   | Token ID: 278   | TIPO: DOUBLEF            | Pointer TS: 205797316          | Lexema: 15.0
+[LEXER] Line: 86   | Token ID: 59    | TIPO: ASCII              | Pointer TS:  -                 | Lexema: ;
+[LEXER] Line: 88   | Token ID: 277   | TIPO: ID                 | Pointer TS: 780237624          | Lexema: val_double
+[LEXER] Line: 88   | Token ID: 272   | TIPO: PALABRA RESERVADA  | Pointer TS:  -                 | Lexema: :=
+[LEXER] Line: 88   | Token ID: 278   | TIPO: DOUBLEF            | Pointer TS: 1128032093         | Lexema: 15.2
+[LEXER] Line: 88   | Token ID: 59    | TIPO: ASCII              | Pointer TS:  -                 | Lexema: ;
+[LEXER] Line: 90   | Token ID: 277   | TIPO: ID                 | Pointer TS: 780237624          | Lexema: val_double
+[LEXER] Line: 90   | Token ID: 272   | TIPO: PALABRA RESERVADA  | Pointer TS:  -                 | Lexema: :=
+[LEXER] Line: 90   | Token ID: 278   | TIPO: DOUBLEF            | Pointer TS: 1066516207         | Lexema: .6
+[LEXER] Line: 90   | Token ID: 59    | TIPO: ASCII              | Pointer TS:  -                 | Lexema: ;
+[LEXER] Line: 92   | Token ID: 277   | TIPO: ID                 | Pointer TS: 780237624          | Lexema: val_double
+[LEXER] Line: 92   | Token ID: 272   | TIPO: PALABRA RESERVADA  | Pointer TS:  -                 | Lexema: :=
+[LEXER] Line: 92   | Token ID: 277   | TIPO: ID                 | Pointer TS: 2040495657         | Lexema: d2
+[LEXER] Line: 92   | Token ID: 59    | TIPO: ASCII              | Pointer TS:  -                 | Lexema: ;
+[LEXER] Line: 94   | Token ID: 277   | TIPO: ID                 | Pointer TS: 780237624          | Lexema: val_double
+[LEXER] Line: 94   | Token ID: 272   | TIPO: PALABRA RESERVADA  | Pointer TS:  -                 | Lexema: :=
+[LEXER] Line: 94   | Token ID: 278   | TIPO: DOUBLEF            | Pointer TS: 1702297201         | Lexema: 1.2d+10
+[LEXER] Line: 94   | Token ID: 59    | TIPO: ASCII              | Pointer TS:  -                 | Lexema: ;
+[LEXER] Line: 96   | Token ID: 277   | TIPO: ID                 | Pointer TS: 780237624          | Lexema: val_double
+[LEXER] Line: 96   | Token ID: 272   | TIPO: PALABRA RESERVADA  | Pointer TS:  -                 | Lexema: :=
+[LEXER] Line: 96   | Token ID: 278   | TIPO: DOUBLEF            | Pointer TS: 1267032364         | Lexema: .2d34
+[LEXER] Line: 96   | Token ID: 59    | TIPO: ASCII              | Pointer TS:  -                 | Lexema: ;
+[LEXER] Line: 98   | Token ID: 277   | TIPO: ID                 | Pointer TS: 780237624          | Lexema: val_double
+[LEXER] Line: 98   | Token ID: 272   | TIPO: PALABRA RESERVADA  | Pointer TS:  -                 | Lexema: :=
+[LEXER] Line: 98   | Token ID: 277   | TIPO: ID                 | Pointer TS: 661672156          | Lexema: d
+[LEXER] Line: 98   | Token ID: 45    | TIPO: ASCII              | Pointer TS:  -                 | Lexema: -
+[LEXER] Line: 98   | Token ID: 59    | TIPO: ASCII              | Pointer TS:  -                 | Lexema: ;
+[LEXER] Line: 100  | Token ID: 277   | TIPO: ID                 | Pointer TS: 780237624          | Lexema: val_double
+[LEXER] Line: 100  | Token ID: 272   | TIPO: PALABRA RESERVADA  | Pointer TS:  -                 | Lexema: :=
+[LEXER] Line: 100  | Token ID: 278   | TIPO: DOUBLEF            | Pointer TS: 96639997           | Lexema: 3.0d-5
+[LEXER] Line: 100  | Token ID: 59    | TIPO: ASCII              | Pointer TS:  -                 | Lexema: ;
+[LEXER] Line: 102  | Token ID: 277   | TIPO: ID                 | Pointer TS: 780237624          | Lexema: val_double
+[LEXER] Line: 102  | Token ID: 272   | TIPO: PALABRA RESERVADA  | Pointer TS:  -                 | Lexema: :=
+[LEXER] Line: 102  | Token ID: 278   | TIPO: DOUBLEF            | Pointer TS: 128893786          | Lexema: .5d-8
+[LEXER] Line: 102  | Token ID: 59    | TIPO: ASCII              | Pointer TS:  -                 | Lexema: ;
+[LEXER] Line: 105  | Token ID: 272   | TIPO: PALABRA RESERVADA  | Pointer TS:  -                 | Lexema: :=
+[LEXER] Line: 105  | Token ID: 278   | TIPO: USHORTINT          | Pointer TS: 1867083167         | Lexema: 0$us
+[LEXER] Line: 105  | Token ID: 59    | TIPO: ASCII              | Pointer TS:  -                 | Lexema: ;
+[LEXER] Line: 107  | Token ID: 260   | TIPO: PALABRA RESERVADA  | Pointer TS:  -                 | Lexema: end
+[LEXER] Line: 107  | Token ID: 59    | TIPO: ASCII              | Pointer TS:  -                 | Lexema: ;

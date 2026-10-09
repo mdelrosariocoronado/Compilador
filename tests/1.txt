@@ -1,0 +1,107 @@
+identificadores_y_constantes
+ushortint id_val;
+doublef num_val;
+
+begin
+{{____________IDENTIFICADORES____________}}
+{{ [VALIDO]: ID < 22 chars. Esperado: Token ID reconocido }}
+var_valida := 0$us;
+
+var_valida := 100$us;
+
+{{[WARNING]: ID > 22 chars. Esperado: Warning y truncamiento a 22 chars }}
+identificador_demasiado_largo_para_compilador := 1$us;
+
+{{ [ERROR LEXICO]: ID inicia con '_'. Esperado: Error lexico }}
+_variable_invalida := 2$us;
+
+
+
+{{____________ENTEROS CORTOS SIN SIGNO (USHORTINT)____________}}
+{{  [VALIDO]: ushortint limite inferior (0). Esperado: Token USHORTINT val 0 }}
+id_val := 0$us;
+
+{{ [VALIDO]: ushortint limite superior (255). Esperado: Token USHORTINT val 255 }}
+id_val := 255$us;
+
+{{ [ERROR LEXICO]: ushortint fuera de rango (256). Esperado: Error lexico }}
+id_inval := 256$us;
+
+{{ [ERROR LEXICO]: ushortint muy superior (1000). Esperado: Error lexico }}
+id_inval := 1000$us;
+
+
+{{ [ERROR SINTACTICO]: ushortint negativo. Esperado: Error sintactico }}
+
+err_u1 := -5$us;
+err_u2 := -0$us;
+err_u3 := -255$us;
+
+
+{{____________PUNTO FLOTANTE DE 64 BITS (DOUBLEF)____________}}
+{{  [VALIDO]: doublef dentro de rango. Esperado: Token DOUBLEF }}
+num_val := 1.7976931348623157d+308;
+
+{{ [ERROR LEXICO]: doublef fuera de rango. Esperado: Error lexico }}
+num_inval := 1.8000000000000000d+308;
+
+
+{{Caso 4: Control de rango negativo para DOUBLEF}}
+{{Valores que como positivos o al parsearse exceden el rango negativo permitido dan error en analisis lexico antes}}
+{{Debe arrojar [ERROR SINTACTICO]: fuera de rango negativo}}
+err_d1 := -2.2250738585072014d-308; {{Limite maximo negativo (mas cercano a cero)}}
+err_d1 := -1.7976931348623157d+308; {{Limite minimo negativo}}
+
+{{Caso 5: Prueba de comportamiento del Contador de Referencias (TS)}}
+{{Subcaso A: La constante 4.5d+0 aparece SOLO AQUI como negativa}}
+{{'4.5d+0' tiene refCount=1 en el lexico -> se remueve y queda SOLO '-4.5d+0' en la TS}}
+unica_neg := -4.5d+0;
+
+{{Subcaso B: La constante '1.2d+10' se usa primero en positiva y luego en negativa}}
+{{'1.2d+10' queda con refCount=2 -> el parser descuenta 1 a la positiva y da de alta '-1.2d+10'}}
+{{En la TS DEBEN figurar AMBAS: '1.2d+10' y '-1.2d+10'}}
+comp_pos := 1.2d+10;
+comp_neg := -1.2d+10;
+
+{{Subcaso C: Expresion con resta binaria vs menos unario para verificar precedencia}}
+res := d1 - c1 -2.5d-1;
+
+
+val_double := -1.7976931348623157d+308;
+
+val_double := -2.2250738585072014d-308;
+
+val_double := -1.8000000000000000d+308;
+
+val_double := -1.0000000000000000d-310;
+
+val_double := 2.2250738585072014d-308;
+
+val_double := 1.7976931348623157d+308;
+
+val_double := 1.8000000000000000d+308;
+
+val_double := 1.0000000000000000d-310;
+
+val_double := 15.;
+
+val_double := 15.2;
+
+val_double := .6;
+
+val_double := 15d2;
+
+val_double := 1.2d+10;
+
+val_double := .2d34;
+
+val_double := 3d-5;
+
+val_double := 3.0d-5;
+
+val_double := .5d-8;
+
+
+vaRIAble1234invalida := 0$us;
+
+end;

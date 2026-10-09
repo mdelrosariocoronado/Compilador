@@ -1,0 +1,19 @@
+pout_y_especiales
+ushortint a, b;
+begin
+
+{{  [ERROR SINTACTICO]: Falta argumento en pout }}
+pout();
+
+{{ [VALIDO]: Pout con cadena de 1 linea (Tema 9) y expresion }}
+pout(' Mensaje de prueba ');
+pout(a + 5$us);
+
+{{ [ERROR SINTACTICO]: Uso de ':=' en expresion (Tema 18) }}
+a = 2$us;
+
+pout( '');
+
+{{  [VALIDO]: debe haber '=' no un ':=' }}
+a[b] := 2$us;
+end
