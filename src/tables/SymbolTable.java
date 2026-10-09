@@ -63,11 +63,11 @@ public class SymbolTable {
         }
 
         System.out.println("--------------------------------------------------------------------------------------------------");
-        System.out.printf("%-25s | %-16s | %-6s | %s%n", "LEXEMA", "TIPO DE TOKEN", "REFS", "ATRIBUTOS");
+        System.out.printf("%-25s | %-6s | %s%n", "LEXEMA", "REFS", "ATRIBUTOS");
         System.out.println("--------------------------------------------------------------------------------------------------");
         
         for (SymbolTableEntry entry : table.values()) {
-            System.out.printf("%-25s | %-16s | %-6d | %s%n", 
+            System.out.printf("%-25s | %-6d | %s%n", 
                     entry.getLexeme(), 
                     entry.getRefCount(), 
                     (entry.toString().contains("Atributos: ") ? entry.toString().split("Atributos: ")[1] : "{}"));
