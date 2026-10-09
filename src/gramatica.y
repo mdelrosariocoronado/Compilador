@@ -416,7 +416,7 @@ private ParserVal negativeRangeCheck(Token tokenCte){
 
         if (positiveEntry != null && positiveEntry.getRefCount() <= 1) { // no tiene referencias
             SymbolTable.removeEntry(lexeme);
-            targetEntry = new SymbolTableEntry(negativeLexeme, positiveEntry.getTokenType()); //agrega devuelta porque no puede cambiar al ser 'final'
+            targetEntry = new SymbolTableEntry(negativeLexeme, positiveEntry.getType()); //agrega devuelta porque no puede cambiar al ser 'final'
             SymbolTable.putEntry(negativeLexeme, targetEntry);
         } else {
             // esa misma constante tiene otras referencias
