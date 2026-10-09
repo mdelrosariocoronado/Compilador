@@ -1,0 +1,26 @@
+programa_doublef
+
+{{ --- VALORES DENTRO DEL INTERVALO ESTRICTO (ACEPTADOS) --- }}
+valido := 1.8; {{Caso: Valor valido (Comportamiento esperado: aceptado)}}
+valido2:= 0.0; {{Caso: Valor valido (Comportamiento esperado: aceptado)}}
+
+val_positivo_ext_min := 2.2250738585072015d-308; {{Caso: Valor positivo extremo inferior extremo dentro del intervalo (Comportamiento esperado: aceptado)}}
+val_positivo_ext_max := 1.7976931348623156d+308; {{Caso: Valor positivo extremo superior extremo dentro del intervalo (Comportamiento esperado: aceptado)}}
+
+val_negativo_ext_min := -1.7976931348623156d+308; {{Caso: Valor negativo extremo inferior extremo dentro del intervalo (Comportamiento esperado: aceptado)}}
+val_negativo_ext_max := -2.2250738585072015d-308; {{Caso: Valor negativo extremo superior extremo dentro del intervalo (Comportamiento esperado: aceptado)}}
+
+{{ --- VALORES EN LA FRONTERA EXACTA (ERROR FUERA DE RANGO POR DESIGUALDAD ESTRICTA) --- }}
+inv_positivo_ext_min := 2.2250738585072014d-308; {{Caso: Valor positivo extremo inferior fuera del intervalo (Comportamiento esperado: error fuera de rango)}}
+inv_positivo_ext_max := 1.7976931348623157d+308; {{Caso: Valor positivo extremo superior fuera del intervalo (Comportamiento esperado: error fuera de rango)}}
+
+inv_negativo_ext_min := -1.7976931348623157d+308; {{Caso: Valor negativo extremo inferior fuera del intervalo (Comportamiento esperado: error fuera de rango)}}
+inv_negativo_ext_max := -2.2250738585072014d-308; {{Caso: Valor negativo extremo superior fuera del intervalo (Comportamiento esperado: error fuera de rango)}}
+
+{{ --- VALORES CLARAMENTE FUERA DE RANGO (ERROR LEXICO) --- }}
+inv_pos_out_overflow := 1.8000000000000000d+308; {{Caso: Overflow positivo (Comportamiento esperado: error fuera de rango)}}
+inv_neg_out_overflow := -1.8000000000000000d+308; {{Caso: Overflow negativo (Comportamiento esperado: error fuera de rango)}}
+
+begin
+POUT(' Hola mundo desde el compilador ');
+end
