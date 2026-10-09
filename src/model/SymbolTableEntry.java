@@ -12,6 +12,7 @@ public class SymbolTableEntry {
         this.lexeme = lexeme;
         this.attributes = new HashMap<>();
         this.refCount = 1;
+        this.setType(tokenType);
     }
 
     public String getLexeme() {
@@ -43,7 +44,7 @@ public class SymbolTableEntry {
 
     // tipo (type)
     public void setType(Object type) { setAttribute("tipo", type); }
-    public Object getType() { return (Object) getAttribute("tipo"); }
+    public String getType() { return (String) getAttribute("tipo"); }
 
     // valor (value)
     public void setValue(Object value) { setAttribute("valor", value); }
@@ -87,7 +88,7 @@ public class SymbolTableEntry {
 
     @Override
     public String toString() {
-        return String.format("Lexema: '%-22s' | Tipo: %-12s | Atributos: %s", 
+        return String.format("Lexema: '%-22s' | Atributos: %s", 
                 lexeme, attributes.isEmpty() ? "{}" : attributes.toString());
     }
 }
