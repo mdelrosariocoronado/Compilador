@@ -41,6 +41,6 @@ public class AS_CHECK_DF implements SemanticAction {
     }
 
     private boolean esValido(double x) {
-        return (x == 0.0) || (x >= minPos && x <= maxPos) || (x >= minNeg && x <= maxNeg);
+        return (x == 0.0) || (x > minPos && x < maxPos) || (x > minNeg && x < maxNeg);
     }
 }
