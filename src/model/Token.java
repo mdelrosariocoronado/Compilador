@@ -38,7 +38,7 @@ public class Token{
 
         if (this.getPointerST() != null) {
             SymbolTableEntry ts_dir = SymbolTable.getEntry(this.getLexeme());
-            tipo = (ts_dir != null) ? ts_dir.getType().toString() : "IDENTIFICADOR";
+            tipo = (ts_dir != null) ? ts_dir.getType() : "IDENTIFICADOR";
             ptrTS = String.valueOf(this.getPointerST());
         } else {
             if (this.getIdToken()>0 && this.getIdToken()<256) {
