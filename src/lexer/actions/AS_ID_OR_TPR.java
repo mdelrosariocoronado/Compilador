@@ -23,14 +23,15 @@ public class AS_ID_OR_TPR implements SemanticAction{
             return AS_TPR_TOKEN.doSemanticActions(c, lexer);
         }
         
-        if (lexer.getLexemeSize() > 22) {
-            AS_TRUNCATE.doSemanticActions(c, lexer);
-        }
-
         if (!idValid(lexer.getLexeme())) {
             lexer.registerError("Identificador inválido. Los identificadores solo admiten letras minúsculas, dígitos y '_'.", lexer.getLexeme());
             return null;
         }
+
+        if (lexer.getLexemeSize() > 22) {
+            AS_TRUNCATE.doSemanticActions(c, lexer);
+        }
+        
         // Si es minúscula válida -> AS_TS_ID
         return AS_TS_ID.doSemanticActions(c, lexer);
     }
