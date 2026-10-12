@@ -1,7 +1,6 @@
 package lexer.actions;
 
 import lexer.Lexer;
-import model.LexError;
 import model.Token;
 
 public class ASErr2 implements SemanticAction {
