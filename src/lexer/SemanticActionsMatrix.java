@@ -25,7 +25,6 @@ public class SemanticActionsMatrix {
     private static final SemanticAction ASErr2_4 = new ASErr2("'+', '-' o dígito (0-9)");
     private static final SemanticAction ASErr2_5 = new ASErr2("'}'", "}");
     private static final SemanticAction ASErr3 = new ASErr3(AS4);
-    private static final SemanticAction ASErr4 = new ASErr4(AS5);
     private static final SemanticAction ASErr5 = new ASErr5();
     private static final SemanticAction ASCM = new ASCM();
 
@@ -36,7 +35,7 @@ public class SemanticActionsMatrix {
     /* Estado  2 */  { ASErr2_1,      AS1, ASErr2_1,      AS1, ASErr2_1, ASErr2_1,      AS1, ASErr2_1, ASErr2_1, ASErr2_1, ASErr2_1, ASErr2_1, ASErr2_1, ASErr2_1, ASErr2_1, ASErr2_1, ASErr2_1, ASErr2_1, ASErr2_1, ASErr2_1, ASErr2_1, ASErr2_1, ASErr2_1, ASErr2_1, ASErr2_1, ASErr2_1, ASErr2_1, ASErr2_1, ASErr2_1 },
     /* Estado  3 */  {   ASErr3,   ASErr3,   ASErr3,   ASErr3,      AS1,   ASErr3,   ASErr3,   ASErr3,   ASErr3,   ASErr3,   ASErr3,   ASErr3,   ASErr3,   ASErr3,   ASErr3,   ASErr3,   ASErr3,   ASErr3,   ASErr3,   ASErr3,   ASErr3,   ASErr3,   ASErr3,   ASErr3,   ASErr3,   ASErr3,   ASErr3,   ASErr3,   ASErr3 },
     /* Estado  4 */  {   ASErr3,   ASErr3,   ASErr3,   ASErr3,   ASErr3,      AS4,   ASErr3,   ASErr3,   ASErr3,   ASErr3,   ASErr3,   ASErr3,   ASErr3,   ASErr3,   ASErr3,   ASErr3,   ASErr3,   ASErr3,   ASErr3,   ASErr3,   ASErr3,   ASErr3,   ASErr3,   ASErr3,   ASErr3,   ASErr3,   ASErr3,   ASErr3,   ASErr3 },
-    /* Estado  5 */  {   ASErr4,      AS1,   ASErr4,   ASErr4,   ASErr4,   ASErr4,   ASErr4,   ASErr4,   ASErr4,   ASErr4,   ASErr4,   ASErr4,   ASErr4,   ASErr4,   ASErr4,   ASErr4,   ASErr4,   ASErr4,   ASErr4,   ASErr4,   ASErr4,   ASErr4,   ASErr4,   ASErr4,   ASErr4,   ASErr4,   ASErr4,   ASErr4,   ASErr4 },
+    /* Estado  5 */  { ASErr2_3,      AS1, ASErr2_3, ASErr2_3, ASErr2_3, ASErr2_3, ASErr2_3, ASErr2_3, ASErr2_3, ASErr2_3, ASErr2_3, ASErr2_3, ASErr2_3, ASErr2_3, ASErr2_3, ASErr2_3, ASErr2_3, ASErr2_3, ASErr2_3, ASErr2_3, ASErr2_3, ASErr2_3, ASErr2_3, ASErr2_3, ASErr2_3, ASErr2_3, ASErr2_3, ASErr2_3, ASErr2_3 },
     /* Estado  6 */  {      AS5,      AS1,      AS5,      AS5,      AS5,      AS5,      AS5,      AS1,      AS5,      AS5,      AS5,      AS5,      AS5,      AS5,      AS5,      AS5,      AS5,      AS5,      AS5,      AS5,      AS5,      AS5,      AS5,      AS5,      AS5,      AS5,      AS5,      AS5,      AS5 },
     /* Estado  7 */  { ASErr2_4,      AS1, ASErr2_4, ASErr2_4, ASErr2_4, ASErr2_4, ASErr2_4, ASErr2_4,      AS1,      AS1, ASErr2_4, ASErr2_4, ASErr2_4, ASErr2_4, ASErr2_4, ASErr2_4, ASErr2_4, ASErr2_4, ASErr2_4, ASErr2_4, ASErr2_4, ASErr2_4, ASErr2_4, ASErr2_4, ASErr2_4, ASErr2_4, ASErr2_4, ASErr2_4, ASErr2_4 },
     /* Estado  8 */  { ASErr2_3,      AS1, ASErr2_3, ASErr2_3, ASErr2_3, ASErr2_3, ASErr2_3, ASErr2_3, ASErr2_3, ASErr2_3, ASErr2_3, ASErr2_3, ASErr2_3, ASErr2_3, ASErr2_3, ASErr2_3, ASErr2_3, ASErr2_3, ASErr2_3, ASErr2_3, ASErr2_3, ASErr2_3, ASErr2_3, ASErr2_3, ASErr2_3, ASErr2_3, ASErr2_3, ASErr2_3, ASErr2_3 },
