@@ -63,6 +63,10 @@ public class Lexer{
                         }
                         return null;    // Termino el archivo y no hay nada en el buffer de lexema
                     }
+                    if (this.currentState == 10) {
+                            this.registerError("No se cerro la cadena de una linea", getLexeme());
+                            return null;    // Termino el archivo y no hay nada en el buffer de lexema
+                        }
                     nextSymbol = 32;    // Remplaza el simbolo por " " para ir al estado final y procesar el lexema acumulado. 
                 }
 
