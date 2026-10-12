@@ -58,6 +58,9 @@ public class Lexer{
                 // Control de fin del archivo (EOF): (pushbackreader devuelve -1 al final)
                 if (nextSymbol == -1) {
                     if (this.lexemeBuffer.length() == 0) {
+                        if (this.currentState == 12 || this.currentState == 13) {
+                            this.registerError("No se cerro el comentario multilinea", getLexeme());
+                        }
                         return null;    // Termino el archivo y no hay nada en el buffer de lexema
                     }
                     nextSymbol = 32;    // Remplaza el simbolo por " " para ir al estado final y procesar el lexema acumulado. 
