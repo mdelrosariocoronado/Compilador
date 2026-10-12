@@ -40,10 +40,28 @@ err_u3 := -255$us;
 
 {{____________PUNTO FLOTANTE DE 64 BITS (DOUBLEF)____________}}
 {{  [VALIDO]: doublef dentro de rango. Esperado: Token DOUBLEF }}
+valido := 1.8; {{Caso: Valor valido (Comportamiento esperado: aceptado)}}
+valido2:= 0.0; {{Caso: Valor valido (Comportamiento esperado: aceptado)}}
 num_val := 1.7976931348623157d+308;
 
+val_positivo_ext_min := 2.2250738585072019d-308; {{Caso: Valor positivo extremo inferior extremo dentro del intervalo (Comportamiento esperado: aceptado)}}
+val_positivo_ext_max := 1.7976931348623155d+308; {{Caso: Valor positivo extremo superior extremo dentro del intervalo (Comportamiento esperado: aceptado)}}
+
+val_negativo_ext_min := -1.7976931348623155d+308; {{Caso: Valor negativo extremo inferior extremo dentro del intervalo (Comportamiento esperado: aceptado)}}
+val_negativo_ext_max := -2.2250738585072019d-308; {{Caso: Valor negativo extremo superior extremo dentro del intervalo (Comportamiento esperado: aceptado)}}
+
 {{ [ERROR LEXICO]: doublef fuera de rango. Esperado: Error lexico }}
+
+inv_positivo_ext_min := 2.2250738585072014d-308; {{Caso: Valor positivo extremo inferior fuera del intervalo (Comportamiento esperado: error fuera de rango)}}
+inv_positivo_ext_max := 1.7976931348623157d+308; {{Caso: Valor positivo extremo superior fuera del intervalo (Comportamiento esperado: error fuera de rango)}}
+
+inv_negativo_ext_min := -1.7976931348623157d+308; {{Caso: Valor negativo extremo inferior fuera del intervalo (Comportamiento esperado: error fuera de rango)}}
+inv_negativo_ext_max := -2.2250738585072014d-308; {{Caso: Valor negativo extremo superior fuera del intervalo (Comportamiento esperado: error fuera de rango)}}
+
 num_inval := 1.8000000000000000d+308;
+
+inv_pos_out_overflow := 1.8000000000000000d+308; {{Caso: Overflow positivo (Comportamiento esperado: error fuera de rango)}}
+inv_neg_out_overflow := -1.8000000000000000d+308; {{Caso: Overflow negativo (Comportamiento esperado: error fuera de rango)}}
 
 
 {{Caso 4: Control de rango negativo para DOUBLEF}}
@@ -87,6 +105,8 @@ val_double := 15.;
 
 val_double := 15.2;
 
+val_double := 1.0;
+
 val_double := .6;
 
 val_double := 15d2;
@@ -100,6 +120,11 @@ val_double := 3d-5;
 val_double := 3.0d-5;
 
 val_double := .5d-8;
+
+{{ [ERROR LEXICO]: doublef incompletos. Esperado: Error lexico }}
+
+err_df1 := 1.d10;
+err_df2 := 10d10;
 
 
 vaRIAble1234invalida := 0$us;
