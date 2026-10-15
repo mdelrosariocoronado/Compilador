@@ -177,7 +177,7 @@ class_declaration
 
 
 assignation
-    : ID ASSIG expression ';'
+    : ID ASSIG expression ';' %prec ASSIG 
     | ID '[' expression ']' '=' expression ';' %prec '=' /* --TEMA 29 (Consideramos que se pueda hacer x+1, etc)-- */
     /*Errores*/
     | ID ASSIG expression                                                           { reportErrorInLine( $1.obj," Falta de ';' al final de la asignacion.");}
@@ -189,20 +189,13 @@ assignation
     ; 
 
 expression
-    : inline_assig /* --TEMA 18-- */                                                {   int line = getLineToken($1.obj);
-                                                                                        System.out.println("Asignacion en una linea, en linea " + line +". \n");}
-    | arith_expr
-    ;
-
-inline_assig
-    : ID '=' arith_expr
-    | ID '=' inline_assig
+    : arith_expr %prec '='
     ;
 
 arith_expr
     : arith_expr '+' term
     | arith_expr '-' term
-    | term
+    | term %prec '='
     /*Errores*/
     | '+' term              { reportErrorInLine( $1.obj," Falta operando izquierdo para el operador '+'"); }
     | arith_expr '+' error  { reportErrorInLine( $1.obj," Falta operando derecho para el operador '+'"); }
@@ -228,6 +221,8 @@ factor
     | ID '.' ID
     | ID '('real_parameters')' parameters_order
     | ID '.' ID '('real_parameters')' parameters_order
+    | ID '=' expression /* --TEMA 18-- */                                                {   int line = getLineToken($1.obj);
+                                                                                        System.out.println("Asignacion en una linea, en linea " + line +". \n");}
     | TOUS '(' expression ')' /* --TEMA 34 -- */
     | '(' error             { reportErrorInLine( $1.obj, " Expresion invalida."); }
     ;
