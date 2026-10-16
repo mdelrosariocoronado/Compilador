@@ -20,6 +20,11 @@ public class ASErr2 implements SemanticAction {
     @Override
     public Token doSemanticActions (char c, Lexer lexer) {
         String lexeme = lexer.getLexeme();
+        if (".".equals(lexeme) && Character.isLetter(c) && lexer.getLastTokenId() == 277) {
+            lexer.unread(c);
+            lexer.clearLexeme();
+            return new Token((int) '.', ".", lexer.getCurrentLine(), null);
+        }
         if ((lexeme == null || lexeme.isEmpty()) && fallbackLexeme != null) {
             lexeme = fallbackLexeme;
         }

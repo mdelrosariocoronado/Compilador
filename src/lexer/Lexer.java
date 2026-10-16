@@ -25,6 +25,7 @@ public class Lexer{
 
     private int currentState;
     private int currentLine;     
+    private int lastTokenId = -1;
 
     private Token recognizedToken;
 
@@ -44,6 +45,10 @@ public class Lexer{
 
     }
 
+    public int getLastTokenId() {
+        return this.lastTokenId;
+    }
+
     public Token getNextToken() throws IOException {
         this.recognizedToken = null;
 
@@ -57,17 +62,18 @@ public class Lexer{
 
                 // Control de fin del archivo (EOF): (pushbackreader devuelve -1 al final)
                 if (nextSymbol == -1) {
-                    if (this.lexemeBuffer.length() == 0) {
-                        if (this.currentState == 12 || this.currentState == 13) {
-                            this.registerError("No se cerro el comentario multilinea", getLexeme());
-                        }
-                        return null;    // Termino el archivo y no hay nada en el buffer de lexema
-                    }
                     if (this.currentState == 10) {
-                            this.registerError("No se cerro la cadena de una linea", getLexeme());
-                            return null;    // Termino el archivo y no hay nada en el buffer de lexema
-                        }
-                    nextSymbol = 32;    // Remplaza el simbolo por " " para ir al estado final y procesar el lexema acumulado. 
+                        this.registerError("No se cerro la cadena de una linea", getLexeme());
+                        return null;
+                    }
+                    if (this.currentState == 12 || this.currentState == 13) {
+                        this.registerError("No se cerro el comentario multilinea", getLexeme());
+                        return null;
+                    }
+                    if (this.lexemeBuffer.length() == 0 && this.currentState == 0) {
+                        return null;    // Termino el archivo en estado inicial y no hay lexema pendiente
+                    }
+                    nextSymbol = 32;    // Reemplaza por " " para transicionar y procesar el lexema o estado pendiente
                 }
 
                 char nextChar = (char) nextSymbol; //casteo el numero ascii de nextSymbol a un char                
@@ -89,6 +95,7 @@ public class Lexer{
                     Token token = action.doSemanticActions(nextChar, this);
                     if (token != null) {
                         this.recognizedToken = token; // Se reconoció un token válido
+                        this.lastTokenId = token.getIdToken();
                     }
                 }
 

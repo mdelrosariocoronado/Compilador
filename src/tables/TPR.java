@@ -24,8 +24,9 @@ public class TPR {
         Map.entry("!=", 273), //DIST
         Map.entry("==", 274), //EQUAL
         Map.entry("<=", 275), //LTE
-        Map.entry(">=", 276)  //GTE 
+        Map.entry(">=", 276), //GTE 
         // EN RESTO DEL PROGRAMA SE USA 277 es ID , 278 es CTE  , 279 es CHAIN
+        Map.entry("EXTENDS", 280)
     );
 
     public static int getTokenID(String lexema){
