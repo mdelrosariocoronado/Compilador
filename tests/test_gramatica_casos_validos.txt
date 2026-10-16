@@ -1,56 +1,69 @@
 programa_1
 
+{{ Declaraciones de variables simples y COMPTIME (Temas 2, 8, 22) }}
 USHORTINT x, y, z;
-DOUBLEF f1, f2;
+DOUBLEF f1, f2, positiva, negativa;
+COMPTIME USHORTINT max_iter, paso;
 
+{{ Declaracion de clases y herencia multiple con EXTENDS (Temas 25 y 30) }}
+CLASS clase_base
+BEGIN
+    USHORTINT base_attr;
+END;
 
 CLASS mi_clase
 BEGIN
     USHORTINT atributo1;
     DOUBLEF atributo2;
+    EXTENDS clase_base;
 
     DOUBLEF FUNCTION calc_promedio(DOUBLEF p1, DOUBLEF p2)
         USHORTINT temp;
         DOUBLEF acumulador;
-
         BEGIN
             temp := 10$us;
-            acumulador := p1;
+            acumulador := p1 + p2;
             RET (acumulador);
-        END
-
-    BEGIN
-        atributo1 := 0$us;
-    END
-END
+        END;
+END;
 
 mi_clase a1, a2;  
 
 BEGIN
 
-POUT(' Hola mundo desde el compilador ');
-negativa := -0.1d-10; 
+    {{ Salida por pantalla con cadena de 1 linea (Tema 9) y comentario con } aislada (Tema 16: } adentro) }}
+    POUT(' Hola mundo desde el compilador ');
 
-positiva := 0.1d-10; 
+    {{ Constantes positivas y negativas compartidas en TS (Tema 8) }}
+    negativa := -0.1d-10; 
+    positiva := 0.1d-10; 
 
-positiva2 := 0.1d-10; 
-x := 10$us + 20$us * 3$us;
-f1 := 3.14d+0;
+    x := 10$us + 20$us * 3$us;
+    f1 := 3.14d+0;
 
+    {{ Acceso posicional a atributos: escritura y lectura dentro de expresiones (Tema 29) }}
+    a1[0$us] = 25$us;
+    a1[x] = 50$us;
+    z := a1[0$us] + a1[x];
 
-a1[0$us] = 25$us;
-a1[x] = 50$us;
+    {{ Asignaciones de ID o CTE en expresiones (Tema 18) y orden de parametros opcional (Tema 20) }}
+    x := y = 2$us;                         
+    f2 := a1.calc_promedio(f1 = 3.0d+0, positiva)[2$us, 1$us];  
+    z := x + y = 4$us;                    
 
-x := y = 2$us;                         
-f2 := calc_promedio(f1 = 3.0d+0);  
-z := x + y = 4$us;                    
-
+    {{ Conversion explicita TOUS (Tema 34) }}
     x := tous(f1);                        
     z := tous(f1 * 2.5d+0) + 5$us;         
-    a1[tous(f2)] = 100$us;   
 
+    {{ Estructuras de seleccion IF y bucle REPEAT-WHILE (Tema 13) }}
     IF ( x > 20$us )
         POUT(' x es mayor a 20 ');
     END_IF;          
+
+    REPEAT
+        BEGIN
+            x := x - 1$us;
+        END;
+    WHILE ( x > 0$us );
 
 END;
