@@ -1,6 +1,8 @@
 package parser;
 // actua como consumidor de tokens de prueba (todavia sin implementar Yacc)
 
+import java.io.BufferedReader;
+import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.PrintWriter;
 
@@ -21,8 +23,26 @@ public class Main {
         String pathFile = args[0];
 
         System.out.println("________________________________________________");
-        System.out.println(" COMPILACION (TP1 - LEXICO / TP2 - SINTACTICO");
+        System.out.println(" COMPILACION (TP1 - LEXICO / TP2 - SINTACTICO)");
         System.out.println("________________________________________________");
+
+        // Impresion y guardado del archivo fuente con lineas numeradas (comenzando en 1)
+        System.out.println("\n> CODIGO FUENTE NUMERADO (" + pathFile + ")");
+        System.out.println("________________________________________________");
+        try (BufferedReader br = new BufferedReader(new FileReader(pathFile));
+             PrintWriter numberedWriter = new PrintWriter(new FileWriter("salidas/fuenteNumerado.txt"))) {
+            String line;
+            int lineNumber = 1;
+            while ((line = br.readLine()) != null) {
+                String numberedLine = String.format("%4d | %s", lineNumber, line);
+                System.out.println(numberedLine);
+                numberedWriter.println(numberedLine);
+                lineNumber++;
+            }
+        } catch (Exception e) {
+            System.err.println("Error al generar archivo fuente numerado: " + e.getMessage());
+        }
+        System.out.println("________________________________________________\n");
 
         //lectura de tokens del parser e impresion de errores lexicos
         try {

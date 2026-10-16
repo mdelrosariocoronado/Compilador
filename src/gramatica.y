@@ -41,6 +41,7 @@ import java.util.*;
 %token ID
 %token CTE
 %token CHAIN 
+%token EXTENDS
 
 /* ===== Precedencia ===== */
 
@@ -53,7 +54,9 @@ import java.util.*;
 programa 
     : ID declarative_sentences BEGIN exe_sentences END ';'
     /*Errores*/
+    | error declarative_sentences BEGIN exe_sentences END ';'       { reportErrorInLine( $1.obj," Falta el nombre del programa.");}
     | error declarative_sentences BEGIN exe_sentences END           { reportErrorInLine( $1.obj," Falta el nombre del programa.");}
+    | ID declarative_sentences exe_sentences END ';'                { reportErrorInLine( $1.obj," Falta del delimitador 'BEGIN'.");}
     | ID declarative_sentences exe_sentences END                    { reportErrorInLine( $1.obj," Falta del delimitador 'BEGIN'.");}
     | ID declarative_sentences BEGIN exe_sentences                  { reportErrorInLine( $1.obj," Falta del delimitador 'END'.");}
     | ID declarative_sentences BEGIN exe_sentences END              { reportErrorInLine( $1.obj," Falta de ';' luego de la palabra 'END'.");}
@@ -66,25 +69,29 @@ declarative_sentences
     ;
 
 declarative_sentence
-    : type variables_list ';'                           {   int line = getLineToken($1.obj);
-                                                            System.out.println("Declaracion de variable/s, en linea " + line +". \n");}
-    | COMPTIME type variables_list ';'                  {   int line = getLineToken($1.obj);
-                                                            System.out.println("Declaracion de variable en tiempo de compilacion, en linea " + line +". \n");}
-    | func_declaration ';'                              {   int line = getLineToken($1.obj);
-                                                            System.out.println("Declaracion de funcion, en linea " + line +". \n");}
-    | class_declaration ';'                             {   int line = getLineToken($1.obj);
-                                                            System.out.println("Declaracion de clase, en linea " + line +". \n");}
+    : type variables_list ';'                           {   printValidStructure($1.obj, "Declaracion de variable/s"); }
+    | COMPTIME primitive_type variables_list ';'        {   printValidStructure($1.obj, "Declaracion de variable en tiempo de compilacion"); }
+    | EXTENDS variables_list ';'                        {   printValidStructure($1.obj, "Declaracion de herencia (EXTENDS)"); }
+    | func_declaration ';'                              {   printValidStructure($1.obj, "Declaracion de funcion"); }
+    | class_declaration ';'                             {   printValidStructure($1.obj, "Declaracion de clase"); }
     /*Errores*/
     | type variables_list error                         { reportErrorInLine( $1.obj," Falta de ';' al final de la sentencia.");  yyerrflag = 0; }
-    | COMPTIME type variables_list error                { reportErrorInLine( $1.obj," Falta de ';' al final de la sentencia."); yyerrflag = 0; }
-    | COMPTIME error variables_list ';'                 { reportErrorInLine( $1.obj," Falta de tipo en sentencia COMPTIME.");}
+    | COMPTIME primitive_type variables_list error      { reportErrorInLine( $1.obj," Falta de ';' al final de la sentencia."); yyerrflag = 0; }
+    | COMPTIME variables_list ';'                       { reportErrorInLine( $1.obj," Falta de tipo en la declaracion de variables en tiempo de compilacion (COMPTIME).");}
+    | COMPTIME ';'                                      { reportErrorInLine( $1.obj," Falta de tipo y variables en sentencia COMPTIME.");}
+    | EXTENDS ';'                                       { reportErrorInLine( $1.obj," Ausencia de nombre o lista de clases despues de 'EXTENDS'.");}
+    | EXTENDS variables_list error                      { reportErrorInLine( $1.obj," Falta de ';' al final de la sentencia EXTENDS."); yyerrflag = 0; }
     | func_declaration                                  { reportErrorInLine( $1.obj," Falta de ';' luego de la palabra 'END' de la funcion.");}
     | class_declaration                                 { reportErrorInLine( $1.obj," Falta de ';' luego de la palabra 'END' de la clase.");}
     ;
 
-type
+primitive_type
     : USHORTINT
     | DOUBLEF
+    ;
+
+type
+    : primitive_type
     | ID
     ;
 
@@ -92,7 +99,7 @@ variables_list
     : variables_list ',' ID
     | ID
     /*Errores*/
-    | variables_list ID                                 { reportErrorInLine( $1.obj," Falta de ',' en la declaracion de sentencias.");}
+    | variables_list ID                                 { reportErrorInLine( $1.obj," Falta de ',' en la declaracion de variables.");}
     ;
 
 func_declaration
@@ -100,6 +107,7 @@ func_declaration
     /*Errores*/
     | FUNCTION ID '(' formal_parameters ')' declarative_sentences BEGIN exe_sentences END               { reportErrorInLine( $1.obj," Falta el tipo de la funcion.");}
     | type FUNCTION '(' formal_parameters ')' declarative_sentences BEGIN exe_sentences END             { reportErrorInLine( $1.obj," Falta el nombre de la funcion.");}
+    | type FUNCTION ID '(' ')' declarative_sentences BEGIN exe_sentences END                            { reportErrorInLine( $1.obj," Falta de parametros formales en la declaracion de la funcion.");}
     | type FUNCTION ID formal_parameters ')' declarative_sentences BEGIN exe_sentences END              { reportErrorInLine( $1.obj," Falta el '(' en los parametros de la funcion.");}
     | type FUNCTION ID '(' formal_parameters ';' declarative_sentences BEGIN exe_sentences END          { reportErrorInLine( $1.obj," Falta el ')' en los parametros de la funcion.");}
     | type FUNCTION ID '(' formal_parameters ')' declarative_sentences exe_sentences END                { reportErrorInLine( $1.obj," Falta del delimitador 'BEGIN' de la funcion.");}
@@ -110,13 +118,16 @@ formal_parameters
     : formal_parameters ',' formal_parameter
     | formal_parameter
     /*Errores*/
-    | formal_parameters formal_parameter                                                                { reportErrorInLine( $1.obj," Falta de ',' en los parametros formales de la funcion");}
+    | formal_parameters primitive_type ID                                                               { reportErrorInLine( $1.obj," Falta de ',' en los parametros formales de la funcion");}
     | error                                                                                             { reportErrorInLine( $1.obj," Parametros formales mal declarados.");  yyerrflag = 0; }
     ;
 
 formal_parameter
-    : type ID
-    | type error                                                                                        { reportErrorInLine( $1.obj," Falta de tipo o nombre de parametro formal en declaracion de funcion."); yyerrflag = 0; }
+    : primitive_type ID
+    | ID ID
+    /*Errores*/
+    | primitive_type                                                                                    { reportErrorInLine( $1.obj," Falta de nombre de parametro formal en declaracion de funcion."); }
+    | ID                                                                                                { reportErrorInLine( $1.obj," Falta de tipo de parametro formal en declaracion de funcion."); }
     ;
 
 real_parameters
@@ -137,19 +148,14 @@ exe_sentences
     ;
 
 exe_sentence
-    : assignation                                       {   int line = getLineToken($1.obj);
-                                                            System.out.println("Asignacion, en linea " + line +". \n");}
-    | control_structure ';'                             {   int line = getLineToken($1.obj);
-                                                            System.out.println("Estructura de control, en linea " + line +". \n");}
-    | POUT '(' message_sentence ')' ';'                 {   int line = getLineToken($1.obj);
-                                                            System.out.println("Print Out, en linea " + line +". \n");}
-    | return                                            {   int line = getLineToken($1.obj);
-                                                            System.out.println("Sentencia de retorno, en linea " + line +". \n");}
+    : assignation                                       {   printValidStructure($1.obj, "Asignacion"); }
+    | control_structure ';'                             {   printValidStructure($1.obj, "Estructura de control"); }
+    | POUT '(' message_sentence ')' ';'                 {   printValidStructure($1.obj, "Print Out"); }
+    | return                                            {   printValidStructure($1.obj, "Sentencia de retorno"); }
     /*Errores*/
     | control_structure                                 { reportErrorInLine( $1.obj," Falta de ';' al final de la estructura de control.");}
     | POUT '(' message_sentence ')'                     { reportErrorInLine( $1.obj," Falta de ';' al final de la sentencia.");}
     | POUT '(' ')' ';'                                  { reportErrorInLine( $1.obj," Falta argumento en sentencia pout.");}
-    
     ;
 
 message_sentence
@@ -161,30 +167,38 @@ return
     : RET '(' expression ')' ';'
     /*Errores*/
     | RET '(' expression ')'                            { reportErrorInLine( $1.obj," Falta de ';' al final de la sentencia.");}
+    | RET '(' ')' ';'                                   { reportErrorInLine( $1.obj," Falta de expresion de retorno en sentencia RET.");}
     ;
 
 class_declaration
-    : CLASS ID BEGIN declarative_sentences BEGIN exe_sentences END ';' END
+    : CLASS ID BEGIN declarative_sentences END
+    | CLASS ID EXTENDS variables_list BEGIN declarative_sentences END
     /*Errores*/
-    | CLASS BEGIN declarative_sentences BEGIN exe_sentences END ';' END             { reportErrorInLine( $1.obj," Falta el nombre de la clase.");}
-    | CLASS ID BEGIN declarative_sentences BEGIN exe_sentences END END              { reportErrorInLine( $1.obj," Falta de ';' luego de la palabra 'END' de la sentencia ejecutable.");}
-    | CLASS ID error ';' declarative_sentences BEGIN exe_sentences END ';' END      { reportErrorInLine( $1.obj," Falta del delimitador 'BEGIN' de la clase.");}
-    | CLASS ID BEGIN error END ';' END                                              { reportErrorInLine( $1.obj," Falta del delimitador 'BEGIN' de la sentencia ejecutable");}
-    | CLASS ID BEGIN declarative_sentences BEGIN exe_sentences END ';' error        { reportErrorInLine( $1.obj," Falta del delimitador 'END'.");  yyerrflag = 0; }
-    | CLASS ID BEGIN declarative_sentences BEGIN END ';' END                        { reportErrorInLine( $1.obj," Falta de sentencias ejecutables.");}
+    | CLASS BEGIN declarative_sentences END                                         { reportErrorInLine( $1.obj," Falta el nombre de la clase.");}
+    | CLASS ID EXTENDS BEGIN declarative_sentences END                              { reportErrorInLine( $1.obj," Ausencia de nombre o lista de clases despues de 'EXTENDS'.");}
+    | CLASS ID error ';' declarative_sentences END                                  { reportErrorInLine( $1.obj," Falta del delimitador 'BEGIN' de la clase.");}
+    | CLASS ID BEGIN declarative_sentences error                                    { reportErrorInLine( $1.obj," Falta del delimitador 'END' de la clase.");  yyerrflag = 0; }
     ;
 
+index
+    : ID
+    | CTE
+    ;
 
 assignation
     : ID ASSIG expression ';' %prec ASSIG 
-    | ID '[' expression ']' '=' expression ';' %prec '=' /* --TEMA 29 (Consideramos que se pueda hacer x+1, etc)-- */
+    | ID '[' index ']' '=' expression ';' %prec '=' /* --TEMA 29: indice constante o variable-- */
     /*Errores*/
     | ID ASSIG expression                                                           { reportErrorInLine( $1.obj," Falta de ';' al final de la asignacion.");}
     | ID ASSIG ';'                                                                  { reportErrorInLine( $1.obj," Falta de expresion en la sentencia de asignacion.");}
-    | ID '[' expression ']' ASSIG expression                                        { reportErrorInLine( $1.obj," Se encontro un ':=' donde deberia haber un '='.");}
+    | ID ASSIG '-' ';'                                                              { reportErrorInLine( $1.obj," Falta de expresion en la sentencia de asignacion.");}
+    | ID '[' index ']' '=' expression                                               { reportErrorInLine( $1.obj," Falta de ';' al final de la asignacion.");}
+    | ID '[' index ']' '=' ';'                                                      { reportErrorInLine( $1.obj," Falta de expresion en la sentencia de asignacion.");}
+    | ID '[' index ']' ASSIG expression ';'                                         { reportErrorInLine( $1.obj," Se encontro un ':=' donde deberia haber un '='.");}
+    | ID '[' ']' '=' expression ';'                                                 { reportErrorInLine( $1.obj," Falta el indice en el acceso posicional a atributo.");}
+    | ID '[' error ']' '=' expression ';'                                           { reportErrorInLine( $1.obj," Indice invalido en acceso posicional: solo se permiten constantes o variables."); yyerrflag = 0; }
     | ID '=' expression ';'                                                         { reportErrorInLine( $1.obj," Se encontro un '=' donde deberia haber un ':='.");}
-    | ID ';'                                                                        { reportErrorInLine( $1.obj," Se encontro un error estructural en la asignacion.");
-                                                                                    System.out.println(" -- Lexico no envio la variable si no correspondia o estaba mal escrita.");}
+    | ID ';'                                                                        { reportMissingOpOrStructError($1.obj); }
     ; 
 
 expression
@@ -197,6 +211,8 @@ arith_expr
     | term %prec '='
     /*Errores*/
     | '+' term              { reportErrorInLine( $1.obj," Falta operando izquierdo para el operador '+'"); }
+    | arith_expr '+' '+' term { reportErrorInLine( $2.obj," Operador '+' duplicado o falta de operando entre operadores."); }
+    | arith_expr '-' '+' term { reportErrorInLine( $2.obj," Falta de operando entre los operadores '-' y '+'."); }
     | arith_expr '+' error  { reportErrorInLine( $1.obj," Falta operando derecho para el operador '+'");  yyerrflag = 0; }
     | arith_expr '-' error  { reportErrorInLine( $1.obj," Falta operando derecho para el operador '-'");  yyerrflag = 0; }
     ;
@@ -210,6 +226,7 @@ term
     | '/' factor            { reportErrorInLine( $1.obj," Falta operando izquierdo para el operador '/'"); }
     | term '*' error        { reportErrorInLine( $1.obj," Falta operando derecho para el operador '*'");  yyerrflag = 0; }
     | term '/' error        { reportErrorInLine( $1.obj," Falta operando derecho para el operador '/'");  yyerrflag = 0; }
+    | factor CTE            { reportErrorInLine( $1.obj," Falta de operador en la expresion."); }
     ;
 
 
@@ -218,52 +235,65 @@ factor
     | CTE { $$ =$1; }
     | '-' factor { $$ = negativeRangeCheck((Token) $2.obj); }
     | ID '.' ID
+    | ID '[' index ']' /* --TEMA 29: lectura de atributo por acceso posicional-- */
+    | ID '[' ']'       { reportErrorInLine( $1.obj, " Falta el indice en el acceso posicional a atributo."); }
+    | ID '[' error ']' { reportErrorInLine( $1.obj, " Indice invalido en acceso posicional: solo se permiten constantes o variables."); yyerrflag = 0; }
     | ID '('real_parameters')' parameters_order
     | ID '.' ID '('real_parameters')' parameters_order
-    | ID '=' expression /* --TEMA 18-- */                                                {   int line = getLineToken($1.obj);
-                                                                                                System.out.println("Asignacion en una linea, en linea " + line +". \n");}
+    | '(' expression ')'         { reportErrorInLine( $1.obj, " No se permite el anidamiento de expresiones con parentesis."); }
+    | inline_assig /* --TEMA 18: asignacion de ID o CTE en expresion-- */           {   int line = getLineToken($1.obj);
+                                                                                        System.out.println("Asignacion en una linea, en linea " + line +". \n");}
+    | ID ASSIG ID /* --Error TEMA 18-- */                                           { reportErrorInLine( $1.obj, " Uso del simbolo ':=' donde debe usarse '=' en asignacion en expresion."); }
+    | ID ASSIG CTE /* --Error TEMA 18-- */                                          { reportErrorInLine( $1.obj, " Uso del simbolo ':=' donde debe usarse '=' en asignacion en expresion."); }
+    | ID ASSIG '-' CTE /* --Error TEMA 18-- */                                      { reportErrorInLine( $1.obj, " Uso del simbolo ':=' donde debe usarse '=' en asignacion en expresion."); }
     | TOUS '(' expression ')' /* --TEMA 34 -- */
-    | TOUS '(' expression error  { reportErrorInLine( $1.obj, " No se cerro el partentesis de TOUS.");  yyerrflag = 0; }
+    | TOUS '(' ')'               { reportErrorInLine( $1.obj, " Falta de expresion dentro de TOUS()."); }
+    | TOUS '(' expression error  { reportErrorInLine( $1.obj, " No se cerro el parentesis de TOUS.");  yyerrflag = 0; }
+    ;
+
+inline_assig
+    : ID '=' ID
+    | ID '=' CTE
+    | ID '=' '-' CTE             { $$ = negativeRangeCheck((Token) $4.obj); }
+    | ID '=' inline_assig
     ;
 
 parameters_order /* --TEMA 20-- */
     : '[' constants_list ']'
+    | '[' ']'                    { reportErrorInLine( $1.obj, " Falta la lista de constantes en el orden de evaluacion de parametros."); }
     | 
     ;
 
 constants_list
     : CTE
     | constants_list ',' CTE
+    | constants_list CTE         { reportErrorInLine( $1.obj, " Falta de ',' en la lista de orden de evaluacion de parametros."); }
     ;
 
 control_structure
-    : IF '(' conditions ')' exe_sentences_block END_IF                                              {   int line = getLineToken($1.obj);
-                                                                                                        System.out.println("Sentencia IF, en linea " + line +". \n");}
-    | IF '(' conditions ')' exe_sentences_block ELSE exe_sentences_block END_IF                     {   int line = getLineToken($1.obj);
-                                                                                                        System.out.println("Sentencia IF-ELSE, en linea " + line +". \n");}
-    | REPEAT exe_sentences_block WHILE '(' conditions ')'                                           {   int line = getLineToken($1.obj);
-                                                                                                        System.out.println("Sentencia WHILE, en linea " + line +". \n");}
+    : IF '(' conditions ')' exe_sentences_block END_IF                                              {   printValidStructure($1.obj, "Sentencia IF"); }
+    | IF '(' conditions ')' exe_sentences_block ELSE exe_sentences_block END_IF                     {   printValidStructure($1.obj, "Sentencia IF-ELSE"); }
+    | REPEAT exe_sentences_block WHILE '(' conditions ')'                                           {   printValidStructure($1.obj, "Sentencia REPEAT-WHILE"); }
     /*Errores IF*/
     | IF conditions ')' exe_sentences_block END_IF                                                  { reportErrorInLine( $1.obj," Falta el '(' en la condicion.");}
     | IF '(' conditions exe_sentences_block END_IF                                                  { reportErrorInLine( $1.obj," Falta el ')' en la condicion.");}
     | IF conditions exe_sentences_block END_IF                                                      { reportErrorInLine( $1.obj," Faltan los delimitadores '(' y ')' de la condicion.");}
     | IF '(' conditions ')' exe_sentences_block error ';'                                           { reportErrorInLine( $1.obj," Falta de 'END_IF'.");}    
     /*Errores IF-ELSE*/
-    | IF '(' conditions  exe_sentences_block ELSE exe_sentences_block END_IF                        { reportErrorInLine( $1.obj," Falta el '(' en la condicion.");}
-    | IF  conditions ')' exe_sentences_block ELSE exe_sentences_block END_IF                        { reportErrorInLine( $1.obj," Falta el ')' en la condicion.");}
-    | IF  conditions  exe_sentences_block ELSE exe_sentences_block END_IF                           { reportErrorInLine( $1.obj," Faltan los delimitadores '(' y ')' de la condicion.");}
+    | IF conditions ')' exe_sentences_block ELSE exe_sentences_block END_IF                         { reportErrorInLine( $1.obj," Falta el '(' en la condicion.");}
+    | IF '(' conditions exe_sentences_block ELSE exe_sentences_block END_IF                         { reportErrorInLine( $1.obj," Falta el ')' en la condicion.");}
+    | IF conditions exe_sentences_block ELSE exe_sentences_block END_IF                             { reportErrorInLine( $1.obj," Faltan los delimitadores '(' y ')' de la condicion.");}
     | IF '(' conditions ')' exe_sentences_block ELSE exe_sentences_block error ';'                  { reportErrorInLine( $1.obj," Falta de 'END_IF'.");}  
     /*Errores WHILE */
-    |  REPEAT exe_sentences_block WHILE  conditions ')'                                             { reportErrorInLine( $1.obj," Falta el '(' en la condicion.");}
-    |  REPEAT exe_sentences_block WHILE '(' conditions                                              { reportErrorInLine( $1.obj," Falta el ')' en la condicion.");}
-    |  REPEAT exe_sentences_block WHILE  conditions                                                 { reportErrorInLine( $1.obj," Faltan los delimitadores '(' y ')' de la condicion.");}
-    |  REPEAT exe_sentences_block error '(' conditions ')'                                          { reportErrorInLine( $1.obj," Falta la palabra 'WHILE' en la estructura de control.");}
-    |  REPEAT error WHILE '(' conditions ')'                                          { reportErrorInLine( $1.obj," Falta de sentencias ejecutables luego del 'REPEAT'.");}
+    | REPEAT exe_sentences_block WHILE conditions ')'                                               { reportErrorInLine( $1.obj," Falta el '(' en la condicion.");}
+    | REPEAT exe_sentences_block WHILE '(' conditions                                               { reportErrorInLine( $1.obj," Falta el ')' en la condicion.");}
+    | REPEAT exe_sentences_block WHILE conditions                                                   { reportErrorInLine( $1.obj," Faltan los delimitadores '(' y ')' de la condicion.");}
+    | REPEAT exe_sentences_block error '(' conditions ')'                                           { reportErrorInLine( $1.obj," Falta la palabra 'WHILE' en la estructura de control.");}
+    | REPEAT error WHILE '(' conditions ')'                                                         { reportErrorInLine( $1.obj," Falta de sentencias ejecutables luego del 'REPEAT'.");}
     ;
 
 conditions
-    : expression comparator expression                                                              {   int line = getLineToken($1.obj);
-                                                                                                        System.out.println("Condicion, en linea " + line +". \n");}
+    : expression comparator expression                                                              {   printValidStructure($1.obj, "Condicion"); }
     ;
 
 comparator
@@ -294,9 +324,12 @@ private java.util.List<String> syntaxErrors = new java.util.ArrayList<>();
 //manejo de errores de 'error' y los propios mensajes que creamos
 public boolean customErrorMade;
 
-//Usado en chequeo de limites 
-private static final double MIN_DOUBLEF_NEG = -1.7976931348623157e+308;
-private static final double MAX_DOUBLEF_NEG = -2.2250738585072014e-308;
+//bandera local a la sentencia actual para no usar hasErrors() global al informar estructuras validas
+private boolean currentSentenceHasError = false;
+
+//Usado en chequeo de limites estrictos con BigDecimal
+private static final java.math.BigDecimal MIN_DOUBLEF_NEG = new java.math.BigDecimal("-1.7976931348623157E+308");
+private static final java.math.BigDecimal MAX_DOUBLEF_NEG = new java.math.BigDecimal("-2.2250738585072014E-308");
 
 
 //funciones para parser
@@ -309,6 +342,14 @@ private int yylex() {
     int token = lexer.yylex();
     this.yylval = lexer.getYYLVal();
     return token;
+}
+
+private void printValidStructure(Object symbolObj, String structureName) {
+    if (!currentSentenceHasError) {
+        int line = getLineToken(symbolObj);
+        System.out.println(structureName + ", en linea " + line + ". \n");
+    }
+    currentSentenceHasError = false;
 }
 
 public void yyerror(String msg) {
@@ -335,6 +376,20 @@ public void yyerror(String msg) {
 
 
 
+private void reportMissingOpOrStructError(Object symbolObj) {
+    int line = getLineToken(symbolObj);
+    if (!syntaxErrors.isEmpty()) {
+        int lastIndex = syntaxErrors.size() - 1;
+        String lastError = syntaxErrors.get(lastIndex);
+        if (lastError.contains("Línea " + line + ":") && lastError.contains("Falta de ';' al final de la asignacion.")) {
+            syntaxErrors.remove(lastIndex);
+            registerSyntaxError(line, " Falta de operador en la expresion.");
+            return;
+        }
+    }
+    reportErrorInLine(symbolObj, " Se encontro un error estructural en la asignacion.");
+}
+
 private void reportErrorInLine(Object symbolObj, String msg){
     int startLine = (lexer != null)? lexer.getCurrentLine(): -1;
 
@@ -345,7 +400,7 @@ private void reportErrorInLine(Object symbolObj, String msg){
      if (!syntaxErrors.isEmpty()) {
         int lastIndex = syntaxErrors.size() - 1;
         String lastError = syntaxErrors.get(lastIndex);
-        if (lastError.contains("Línea " + startLine) && lastError.contains("Se produjo un error con ")) {
+        if (lastError.contains("Se produjo un error con ")) {
             syntaxErrors.remove(lastIndex);
         }
     }
@@ -356,6 +411,13 @@ private void reportErrorInLine(Object symbolObj, String msg){
 //para pasar el numero de linea directo
 private void reportErrorInLine(int line, String msg) {
     customErrorMade = true;
+    if (!syntaxErrors.isEmpty()) {
+        int lastIndex = syntaxErrors.size() - 1;
+        String lastError = syntaxErrors.get(lastIndex);
+        if (lastError.contains("Se produjo un error con ")) {
+            syntaxErrors.remove(lastIndex);
+        }
+    }
     registerSyntaxError(line, msg);
     yyerrflag = 0;
 }
@@ -366,6 +428,7 @@ public void registerSyntaxError(int line, String desc) {
         line = lexer.getCurrentLine();
     } 
     customErrorMade = true;
+    currentSentenceHasError = true;
     String errorMsg = String.format("[ERROR SINTÁCTICO] Línea %d: %s", line, desc);
     System.err.println(errorMsg); //HABILITAR PARA LA IMPRESION DE LOS ERRORES SINTACTICOS
     syntaxErrors.add(errorMsg); //guarda en lista
@@ -402,8 +465,11 @@ private ParserVal negativeRangeCheck(Token tokenCte){
     if (tokenCte == null) {
         return new ParserVal();
     }
+    if (tokenCte.getIdToken() != CTE) {
+        return new ParserVal(tokenCte);
+    }
     String lexeme = tokenCte.getLexeme();
-    int currentLine = lexer.getCurrentLine();
+    int currentLine = tokenCte.getLine();
 
     /* si es USHORTINT NO puede tener negativos */
 
@@ -413,21 +479,22 @@ private ParserVal negativeRangeCheck(Token tokenCte){
     } 
 
 
-    /* si es DOUBLEF puede tener negativos (con limite) */
+    /* si es DOUBLEF puede tener negativos (con limite estricto usando BigDecimal) */
     
     try {
-        // reemplazamos 'd' a 'E' para notación la científica
-        String doubleStr = "-" + lexeme.replace('d', 'E');
-        double value = Double.parseDouble(doubleStr);
+        // reemplazamos 'd' a 'E' para notación científica
+        String doubleStr = "-" + lexeme.replace('d', 'E').replace('D', 'E');
+        java.math.BigDecimal value = new java.math.BigDecimal(doubleStr);
 
-        boolean isOutOfRange = (value != 0.0) && (value < MIN_DOUBLEF_NEG || value > MAX_DOUBLEF_NEG); // func lamda para saber si esta fuera de rango
+        boolean isOutOfRange = (value.compareTo(java.math.BigDecimal.ZERO) != 0) &&
+                               (value.compareTo(MIN_DOUBLEF_NEG) <= 0 || value.compareTo(MAX_DOUBLEF_NEG) >= 0);
 
         if (isOutOfRange) { 
             reportErrorInLine( tokenCte.getLine(), ": DOUBLEF constante negativa fuera de rango: -" + lexeme);
             return new ParserVal(tokenCte);
         }
 
-        // AJuste en tabla de simbolos para el valor negativo
+        // Ajuste en tabla de simbolos para el valor negativo
 
         String negativeLexeme = "-" + lexeme;
         SymbolTableEntry positiveEntry = SymbolTable.getEntry(lexeme); //antigua direccion sin signo
