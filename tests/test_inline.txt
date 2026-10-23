@@ -58,7 +58,7 @@ else
 end_if;
 
 
-if(a=b!=3$us)
+if(a:=b!=3$us)
 
 
     a:=b:=2$us;
