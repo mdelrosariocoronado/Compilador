@@ -1,5 +1,4 @@
-package parser;
-// actua como consumidor de tokens de prueba (todavia sin implementar Yacc)
+    package parser;
 
 import java.io.BufferedReader;
 import java.io.FileReader;
@@ -9,6 +8,8 @@ import java.io.PrintWriter;
 import lexer.Lexer;
 import model.*;
 import tables.SymbolTable;
+
+import ast.Node;
 
 public class Main {
     public static void main(String[] args){
@@ -29,20 +30,9 @@ public class Main {
         // Impresion y guardado del archivo fuente con lineas numeradas (comenzando en 1)
         System.out.println("\n> CODIGO FUENTE NUMERADO (" + pathFile + ")");
         System.out.println("________________________________________________");
-        try (BufferedReader br = new BufferedReader(new FileReader(pathFile));
-             PrintWriter numberedWriter = new PrintWriter(new FileWriter("salidas/fuenteNumerado.txt"))) {
-            String line;
-            int lineNumber = 1;
-            while ((line = br.readLine()) != null) {
-                String numberedLine = String.format("%4d | %s", lineNumber, line);
-                System.out.println(numberedLine);
-                numberedWriter.println(numberedLine);
-                lineNumber++;
-            }
-        } catch (Exception e) {
-            System.err.println("Error al generar archivo fuente numerado: " + e.getMessage());
-        }
+        numberedFileGenerator(pathFile, "salidas/fuente_numerado.txt");
         System.out.println("________________________________________________\n");
+
 
         //lectura de tokens del parser e impresion de errores lexicos
         try {
@@ -51,40 +41,44 @@ public class Main {
 
             int resultSintacticAnalyse= parser.yyparse();
             
-            myLexer.closeTokensFile();
-            parser.saveSyntaxErrors("salidas/syntaxErrors.txt");
             
 
             System.out.println("\n/////////////////////////////////////////////////////////////////////////////////////////////////////// ");
             System.out.println("\n> RESULTADOS ");
             System.out.println("________________________________________________");
         
-            //manejo de errores lexicos
-            if(myLexer.haveErrors()){
-                System.out.println("\n> ERRORES LEXICOS DETECTADOS ("+myLexer.getErrors().size() +") \n");
-                try (PrintWriter writerErrors = new PrintWriter(new FileWriter("salidas/lexErrors.txt")))  {
-                    for(LexError error: myLexer.getErrors())  {
-                        System.err.println(error); //muestra por consola (el err hace que se muestre en rojo)
-                        writerErrors.println(error);
-                    }
-                } catch (Exception e) {
-                    System.err.println("Error al escribir errores_lexicos.txt: " + e.getMessage());
-                }
-            } else {
-                System.out.println("\n[EXITO] No se detectaron errores lexicos.");
-            }  
+            //manejo de archivos de errores 
 
-            // muestra de errores sintacticos
+            myLexer.closeTokensFile();
+
+            // manejo de errores sintacticos
+
+            parser.saveSyntaxErrors("salidas/errores_sintacticos.txt");
+            if (myLexer.haveErrors()){
+                System.out.println("\n> ERRORES LEXICOS DETECTADOS ("+ myLexer.getErrors().size() + ") \n");
+                myLexer.saveLexErrors("salidas/errores_lexicos.txt");
+            }else {
+                System.out.println("\n[EXITO] No se detectaron errores lexicos.");
+
+            }
+            
+                
+
+
     
             if (resultSintacticAnalyse==0 && !parser.hasErrors()){
                 System.out.println("\n[EXITO] La compilacion finalizo sin errores sintacticos.");
             } else {
-                System.out.println("\n> ERRORES SINTACTICOS DETECTADOS ("+parser.getSyntaxErrors().size()  +") \n");
+                System.out.println("\n> ERRORES SINTACTICOS DETECTADOS ("+ parser.getSyntaxErrors().size()  + ") \n");
                 for (String err : parser.getSyntaxErrors()) {
                     System.err.println(err);
-        }
+                }
             }    
             
+            
+
+
+
             
 
         } catch (Exception e) 
@@ -100,5 +94,28 @@ public class Main {
 
 
     }
+
+
+
+    public static void numberedFileGenerator(String pathFile, String path) {
+
+        
+        try (BufferedReader br = new BufferedReader(new FileReader(pathFile));
+             PrintWriter numberedWriter = new PrintWriter(new FileWriter(path))) {
+            String line;
+            int lineNumber = 1;
+
+            while ((line = br.readLine()) != null) {
+                String numberedLine = String.format("%4d | %s", lineNumber, line);
+                System.out.println(numberedLine);
+                numberedWriter.println(numberedLine);
+                lineNumber++;
+            }
+
+        } catch (Exception e) {
+            System.err.println("Error al generar archivo fuente numerado: " + e.getMessage());
+        }
+    }
+
 
 }
