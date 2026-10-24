@@ -1,13 +1,13 @@
-   0  $accept : programa $end
+   0  $accept : program $end
 
-   1  programa : ID declarative_sentences BEGIN exe_sentences END ';'
-   2           | error declarative_sentences BEGIN exe_sentences END ';'
-   3           | error declarative_sentences BEGIN exe_sentences END
-   4           | ID declarative_sentences exe_sentences END ';'
-   5           | ID declarative_sentences exe_sentences END
-   6           | ID declarative_sentences BEGIN exe_sentences
-   7           | ID declarative_sentences BEGIN exe_sentences END
-   8           | ID declarative_sentences BEGIN exe_sentences END error
+   1  program : ID declarative_sentences BEGIN exe_sentences END ';'
+   2          | error declarative_sentences BEGIN exe_sentences END ';'
+   3          | error declarative_sentences BEGIN exe_sentences END
+   4          | ID declarative_sentences exe_sentences END ';'
+   5          | ID declarative_sentences exe_sentences END
+   6          | ID declarative_sentences BEGIN exe_sentences
+   7          | ID declarative_sentences BEGIN exe_sentences END
+   8          | ID declarative_sentences BEGIN exe_sentences END error
 
    9  declarative_sentences : declarative_sentences declarative_sentence
   10                        |
@@ -125,7 +125,7 @@
 
  103  factor : ID
  104         | CTE
- 105         | '-' factor
+ 105         | '-' CTE
  106         | ID '.' ID
  107         | ID '[' index ']'
  108         | ID '[' ']'
@@ -185,18 +185,18 @@
  155                      | BEGIN exe_sentences END
 
 state 0
-	$accept : . programa $end  (0)
+	$accept : . program $end  (0)
 
 	error  shift 1
 	ID  shift 2
 	.  error
 
-	programa  goto 3
+	program  goto 3
 
 
 state 1
-	programa : error . declarative_sentences BEGIN exe_sentences END ';'  (2)
-	programa : error . declarative_sentences BEGIN exe_sentences END  (3)
+	program : error . declarative_sentences BEGIN exe_sentences END ';'  (2)
+	program : error . declarative_sentences BEGIN exe_sentences END  (3)
 	declarative_sentences : .  (10)
 
 	.  reduce 10
@@ -205,12 +205,12 @@ state 1
 
 
 state 2
-	programa : ID . declarative_sentences BEGIN exe_sentences END ';'  (1)
-	programa : ID . declarative_sentences exe_sentences END ';'  (4)
-	programa : ID . declarative_sentences exe_sentences END  (5)
-	programa : ID . declarative_sentences BEGIN exe_sentences  (6)
-	programa : ID . declarative_sentences BEGIN exe_sentences END  (7)
-	programa : ID . declarative_sentences BEGIN exe_sentences END error  (8)
+	program : ID . declarative_sentences BEGIN exe_sentences END ';'  (1)
+	program : ID . declarative_sentences exe_sentences END ';'  (4)
+	program : ID . declarative_sentences exe_sentences END  (5)
+	program : ID . declarative_sentences BEGIN exe_sentences  (6)
+	program : ID . declarative_sentences BEGIN exe_sentences END  (7)
+	program : ID . declarative_sentences BEGIN exe_sentences END error  (8)
 	declarative_sentences : .  (10)
 
 	.  reduce 10
@@ -219,14 +219,14 @@ state 2
 
 
 state 3
-	$accept : programa . $end  (0)
+	$accept : program . $end  (0)
 
 	$end  accept
 
 
 state 4
-	programa : error declarative_sentences . BEGIN exe_sentences END ';'  (2)
-	programa : error declarative_sentences . BEGIN exe_sentences END  (3)
+	program : error declarative_sentences . BEGIN exe_sentences END ';'  (2)
+	program : error declarative_sentences . BEGIN exe_sentences END  (3)
 	declarative_sentences : declarative_sentences . declarative_sentence  (9)
 
 	BEGIN  shift 6
@@ -247,12 +247,12 @@ state 4
 
 
 state 5
-	programa : ID declarative_sentences . BEGIN exe_sentences END ';'  (1)
-	programa : ID declarative_sentences . exe_sentences END ';'  (4)
-	programa : ID declarative_sentences . exe_sentences END  (5)
-	programa : ID declarative_sentences . BEGIN exe_sentences  (6)
-	programa : ID declarative_sentences . BEGIN exe_sentences END  (7)
-	programa : ID declarative_sentences . BEGIN exe_sentences END error  (8)
+	program : ID declarative_sentences . BEGIN exe_sentences END ';'  (1)
+	program : ID declarative_sentences . exe_sentences END ';'  (4)
+	program : ID declarative_sentences . exe_sentences END  (5)
+	program : ID declarative_sentences . BEGIN exe_sentences  (6)
+	program : ID declarative_sentences . BEGIN exe_sentences END  (7)
+	program : ID declarative_sentences . BEGIN exe_sentences END error  (8)
 	declarative_sentences : declarative_sentences . declarative_sentence  (9)
 
 	IF  shift 19
@@ -282,8 +282,8 @@ state 5
 
 
 state 6
-	programa : error declarative_sentences BEGIN . exe_sentences END ';'  (2)
-	programa : error declarative_sentences BEGIN . exe_sentences END  (3)
+	program : error declarative_sentences BEGIN . exe_sentences END ';'  (2)
+	program : error declarative_sentences BEGIN . exe_sentences END  (3)
 
 	IF  shift 19
 	RET  shift 21
@@ -468,10 +468,10 @@ state 19
 
 
 state 20
-	programa : ID declarative_sentences BEGIN . exe_sentences END ';'  (1)
-	programa : ID declarative_sentences BEGIN . exe_sentences  (6)
-	programa : ID declarative_sentences BEGIN . exe_sentences END  (7)
-	programa : ID declarative_sentences BEGIN . exe_sentences END error  (8)
+	program : ID declarative_sentences BEGIN . exe_sentences END ';'  (1)
+	program : ID declarative_sentences BEGIN . exe_sentences  (6)
+	program : ID declarative_sentences BEGIN . exe_sentences END  (7)
+	program : ID declarative_sentences BEGIN . exe_sentences END error  (8)
 
 	IF  shift 19
 	RET  shift 21
@@ -553,8 +553,8 @@ state 24
 
 
 state 25
-	programa : ID declarative_sentences exe_sentences . END ';'  (4)
-	programa : ID declarative_sentences exe_sentences . END  (5)
+	program : ID declarative_sentences exe_sentences . END ';'  (4)
+	program : ID declarative_sentences exe_sentences . END  (5)
 	exe_sentences : exe_sentences . exe_sentence  (52)
 
 	IF  shift 19
@@ -629,8 +629,8 @@ state 30
 
 
 state 31
-	programa : error declarative_sentences BEGIN exe_sentences . END ';'  (2)
-	programa : error declarative_sentences BEGIN exe_sentences . END  (3)
+	program : error declarative_sentences BEGIN exe_sentences . END ';'  (2)
+	program : error declarative_sentences BEGIN exe_sentences . END  (3)
 	exe_sentences : exe_sentences . exe_sentence  (52)
 
 	IF  shift 19
@@ -849,17 +849,10 @@ state 48
 
 
 state 49
-	factor : '-' . factor  (105)
+	factor : '-' . CTE  (105)
 
-	TOUS  shift 45
-	ID  shift 46
-	CTE  shift 47
-	'-'  shift 49
-	'('  shift 95
+	CTE  shift 97
 	.  error
-
-	factor  goto 97
-	inline_assig  goto 57
 
 
 state 50
@@ -1060,10 +1053,10 @@ state 58
 
 
 state 59
-	programa : ID declarative_sentences BEGIN exe_sentences . END ';'  (1)
-	programa : ID declarative_sentences BEGIN exe_sentences .  (6)
-	programa : ID declarative_sentences BEGIN exe_sentences . END  (7)
-	programa : ID declarative_sentences BEGIN exe_sentences . END error  (8)
+	program : ID declarative_sentences BEGIN exe_sentences . END ';'  (1)
+	program : ID declarative_sentences BEGIN exe_sentences .  (6)
+	program : ID declarative_sentences BEGIN exe_sentences . END  (7)
+	program : ID declarative_sentences BEGIN exe_sentences . END error  (8)
 	exe_sentences : exe_sentences . exe_sentence  (52)
 
 	IF  shift 19
@@ -1239,8 +1232,8 @@ state 69
 
 
 state 70
-	programa : ID declarative_sentences exe_sentences END . ';'  (4)
-	programa : ID declarative_sentences exe_sentences END .  (5)
+	program : ID declarative_sentences exe_sentences END . ';'  (4)
+	program : ID declarative_sentences exe_sentences END .  (5)
 
 	';'  shift 136
 	$end  reduce 5
@@ -1259,8 +1252,8 @@ state 72
 
 
 state 73
-	programa : error declarative_sentences BEGIN exe_sentences END . ';'  (2)
-	programa : error declarative_sentences BEGIN exe_sentences END .  (3)
+	program : error declarative_sentences BEGIN exe_sentences END . ';'  (2)
+	program : error declarative_sentences BEGIN exe_sentences END .  (3)
 
 	';'  shift 137
 	$end  reduce 3
@@ -1567,7 +1560,7 @@ state 96
 
 
 state 97
-	factor : '-' factor .  (105)
+	factor : '-' CTE .  (105)
 
 	.  reduce 105
 
@@ -1789,9 +1782,9 @@ state 115
 
 
 state 116
-	programa : ID declarative_sentences BEGIN exe_sentences END . ';'  (1)
-	programa : ID declarative_sentences BEGIN exe_sentences END .  (7)
-	programa : ID declarative_sentences BEGIN exe_sentences END . error  (8)
+	program : ID declarative_sentences BEGIN exe_sentences END . ';'  (1)
+	program : ID declarative_sentences BEGIN exe_sentences END .  (7)
+	program : ID declarative_sentences BEGIN exe_sentences END . error  (8)
 
 	error  shift 188
 	';'  shift 189
@@ -1899,18 +1892,11 @@ state 126
 
 state 127
 	assignation : ID ASSIG '-' . ';'  (78)
-	factor : '-' . factor  (105)
+	factor : '-' . CTE  (105)
 
-	TOUS  shift 45
-	ID  shift 46
-	CTE  shift 47
-	'-'  shift 49
+	CTE  shift 97
 	';'  shift 199
-	'('  shift 95
 	.  error
-
-	factor  goto 97
-	inline_assig  goto 57
 
 
 state 128
@@ -1981,13 +1967,13 @@ state 135
 
 
 state 136
-	programa : ID declarative_sentences exe_sentences END ';' .  (4)
+	program : ID declarative_sentences exe_sentences END ';' .  (4)
 
 	.  reduce 4
 
 
 state 137
-	programa : error declarative_sentences BEGIN exe_sentences END ';' .  (2)
+	program : error declarative_sentences BEGIN exe_sentences END ';' .  (2)
 
 	.  reduce 2
 
@@ -2551,13 +2537,13 @@ state 187
 
 
 state 188
-	programa : ID declarative_sentences BEGIN exe_sentences END error .  (8)
+	program : ID declarative_sentences BEGIN exe_sentences END error .  (8)
 
 	.  reduce 8
 
 
 state 189
-	programa : ID declarative_sentences BEGIN exe_sentences END ';' .  (1)
+	program : ID declarative_sentences BEGIN exe_sentences END ';' .  (1)
 
 	.  reduce 1
 
@@ -4095,5 +4081,5 @@ state 320
 	.  reduce 31
 
 
-40 terminals, 30 nonterminals
+41 terminals, 30 nonterminals
 156 grammar rules, 321 states
