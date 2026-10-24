@@ -10,6 +10,11 @@ public class Leaf extends Node {
     public Leaf(SymbolTableEntry entry) {
         super(entry != null ? entry.getLexeme() : "null");
         this.entry = entry;
+
+        if (entry != null && entry.getAttribute("tipo") != null) {
+            setType(entry.getAttribute("tipo").toString());
+        }
+
     }
 
     public SymbolTableEntry getEntry() {

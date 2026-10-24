@@ -16,6 +16,6 @@ public class UnaryOp extends Node {
     @Override
     public void print(PrintStream salida, String indent) {
         salida.println(indent + "Operacion Unaria (" + getLexeme() + ")" + (getType() != null ? " [" + getType() + "]" : ""));
-        if (child != null) child.print(salida, indent + "  └─ Hijo: ");
+        if (child != null) child.print(salida, indent + "  └─ ");
     }
 }
