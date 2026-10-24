@@ -51,9 +51,7 @@ public class Main {
 
             myLexer.closeTokensFile();
 
-            // manejo de errores sintacticos
 
-            parser.saveSyntaxErrors("salidas/errores_sintacticos.txt");
             if (myLexer.haveErrors()){
                 System.out.println("\n> ERRORES LEXICOS DETECTADOS ("+ myLexer.getErrors().size() + ") \n");
                 myLexer.saveLexErrors("salidas/errores_lexicos.txt");
@@ -62,7 +60,6 @@ public class Main {
 
             }
             
-                
 
 
     
@@ -73,22 +70,26 @@ public class Main {
                 for (String err : parser.getSyntaxErrors()) {
                     System.err.println(err);
                 }
-            }    
+            }  
+            // manejo de errores sintacticos
+            parser.saveSyntaxErrors("salidas/errores_sintacticos.txt");
+                
+            System.out.println("________________________________________________");
+            System.out.println("  CÓDIGO INTERMEDIO: ARBOL SINTACTICO (AST)");
+            System.out.println("________________________________________________");
+
             
             // TP 3 - NODOS
 
             Node rootAST = parser.getAST();
 
             if(rootAST != null && resultSintacticAnalyse == 0 && !parser.hasErrors()){
-                System.out.println("________________________________________________");
-                System.out.println("  CÓDIGO INTERMEDIO: ARBOL SINTACTICO (AST)");
-                System.out.println("________________________________________________");
-
+                
                 rootAST.print(""); //imprimir en consola
                 parser.saveAST("salidas/arbol_sintactico.txt"); //cargar al txt
 
             } else {
-                System.out.println("[WARNING] No se pudo generar el AST");
+                System.out.println("\n[WARNING] No se pudo generar el AST");
                 //impime cada caso por el que fallo
                 if(rootAST != null){
                     System.out.println(" > Arbol vacio");

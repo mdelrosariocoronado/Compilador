@@ -229,9 +229,10 @@ public class Lexer{
 
         try (PrintWriter writerErrors = new PrintWriter(new FileWriter(path)))  {
                     for(LexError error: this.getErrors())  {
+                        System.err.println(error); 
                         writerErrors.println(error);
                     }
-                    System.out.println("[INFO] Errores lexicos guardados en: " + path);
+                    System.out.println("\n[INFO] Errores lexicos guardados en: " + path);
         } catch (Exception e) {
             System.err.println("Error al escribir errores_lexicos.txt: " + e.getMessage());
         }     
