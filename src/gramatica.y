@@ -5,6 +5,7 @@ import model.Token;
 import tables.SymbolTable;
 import model.SymbolTableEntry;
 import java.util.*;
+import ast.*;
 %}
 
 /* ===== Declaración de Tokens ===== */
@@ -48,11 +49,16 @@ import java.util.*;
 %right '=' ASSIG
 %left '+' '-'
 %left '*' '/'
+%left UMINUS
 
 
 %%
-programa 
-    : ID declarative_sentences BEGIN exe_sentences END ';'
+program
+    : ID declarative_sentences BEGIN exe_sentences END ';'          {   //tomamos el exe_sentences que es el cuerpo inicial del programa
+                                                                        this.rootAST = NodeCast($4.obj);
+
+                                                                    }
+                                                                    
     /*Errores*/
     | error declarative_sentences BEGIN exe_sentences END ';'       { reportErrorInLine( $1.obj," Falta el nombre del programa.");}
     | error declarative_sentences BEGIN exe_sentences END           { reportErrorInLine( $1.obj," Falta el nombre del programa.");}
@@ -143,8 +149,22 @@ expression_list
     ;
 
 exe_sentences
-    : exe_sentences exe_sentence
-    | exe_sentence
+    : exe_sentences exe_sentence                        {
+                                                            Block block_exe = (Block) $1.obj;
+                                                            Node sentence = NodeCast($2.obj);
+                                                            if (sentence != null) {
+                                                                block_exe.addSentence(sentence);
+                                                            }
+                                                            $$ = $1;
+                                                        }
+    | exe_sentence                                      {
+                                                            Block block_exe = new Block();
+                                                            Node sentence = NodeCast($1.obj);
+                                                            if (sentence != null) {
+                                                                block_exe.addSentence(sentence);
+                                                            }
+                                                            $$ = new ParserVal(block_exe);
+                                                        }
     ;
 
 exe_sentence
@@ -186,7 +206,16 @@ index
     ;
 
 assignation
-    : ID ASSIG expression ';' %prec ASSIG 
+    : ID ASSIG expression ';' %prec ASSIG                                           {
+                                                                                        Token idToken = (Token) $1.obj;
+                                                                                        model.SymbolTableEntry entry = SymbolTable.getEntry(idToken.getLexeme());
+
+                                                                                        Node left = new Leaf(entry);
+                                                                                        Node right = NodeCast($3.obj);
+
+                                                                                        $$ = new ParserVal(new Operation(":=", left, right));
+                                                                                    }
+
     | ID '[' index ']' '=' expression ';' %prec '=' /* --TEMA 29: indice constante o variable-- */
     /*Errores*/
     | ID ASSIG expression                                                           { reportErrorInLine( $1.obj," Falta de ';' al final de la asignacion.");}
@@ -207,33 +236,71 @@ expression
 
 arith_expr
     : arith_expr '+' term
-    | arith_expr '-' term
-    | term %prec '='
+                                                                                    {
+                                                                                        Node left = NodeCast($1.obj);
+                                                                                        Node right = NodeCast($3.obj);
+                                                                                        $$ = new ParserVal(new Operation("+", left, right));
+                                                                                    }
+    | arith_expr '-' term                                                           {
+                                                                                        Node left = NodeCast($1.obj);
+                                                                                        Node right = NodeCast($3.obj);
+                                                                                        $$ = new ParserVal(new Operation("-", left, right));
+                                                                                    }
+    | term %prec '='                                                                { 
+                                                                                    $$ = $1; /* propagacion del ast, es como pasar el puntero */
+                                                                                    }
     /*Errores*/
-    | '+' term              { reportErrorInLine( $1.obj," Falta operando izquierdo para el operador '+'"); }
-    | arith_expr '+' '+' term { reportErrorInLine( $2.obj," Operador '+' duplicado o falta de operando entre operadores."); }
-    | arith_expr '-' '+' term { reportErrorInLine( $2.obj," Falta de operando entre los operadores '-' y '+'."); }
-    | arith_expr '+' error  { reportErrorInLine( $1.obj," Falta operando derecho para el operador '+'");  yyerrflag = 0; }
-    | arith_expr '-' error  { reportErrorInLine( $1.obj," Falta operando derecho para el operador '-'");  yyerrflag = 0; }
+    | '+' term                                                                      { reportErrorInLine( $1.obj," Falta operando izquierdo para el operador '+'"); }
+    | arith_expr '+' '+' term                                                       { reportErrorInLine( $2.obj," Operador '+' duplicado o falta de operando entre operadores."); }
+    | arith_expr '-' '+' term                                                       { reportErrorInLine( $2.obj," Falta de operando entre los operadores '-' y '+'."); }
+    | arith_expr '+' error                                                          { reportErrorInLine( $1.obj," Falta operando derecho para el operador '+'");  yyerrflag = 0; }
+    | arith_expr '-' error                                                          { reportErrorInLine( $1.obj," Falta operando derecho para el operador '-'");  yyerrflag = 0; }
     ;
 
 term
-    : term '*' factor
-    | term '/' factor
-    | factor
+    : term '*' factor                                                               {
+                                                                                        Node left = NodeCast($1.obj);
+                                                                                        Node right = NodeCast($3.obj);
+                                                                                        $$ = new ParserVal(new Operation("*", left, right));
+                                                                                    }
+    | term '/' factor                                                               {
+                                                                                        Node left = NodeCast($1.obj);
+                                                                                        Node right = NodeCast($3.obj);
+                                                                                        $$ = new ParserVal(new Operation("/", left, right));
+                                                                                    }
+    | factor                                                                        { 
+                                                                                    $$ = $1; 
+                                                                                    }
     /*Errores*/
-    | '*' factor            { reportErrorInLine( $1.obj," Falta operando izquierdo para el operador '*'"); }
-    | '/' factor            { reportErrorInLine( $1.obj," Falta operando izquierdo para el operador '/'"); }
-    | term '*' error        { reportErrorInLine( $1.obj," Falta operando derecho para el operador '*'");  yyerrflag = 0; }
-    | term '/' error        { reportErrorInLine( $1.obj," Falta operando derecho para el operador '/'");  yyerrflag = 0; }
-    | factor CTE            { reportErrorInLine( $1.obj," Falta de operador en la expresion."); }
+    | '*' factor                                                                    { reportErrorInLine( $1.obj," Falta operando izquierdo para el operador '*'"); }
+    | '/' factor                                                                    { reportErrorInLine( $1.obj," Falta operando izquierdo para el operador '/'"); }
+    | term '*' error                                                                { reportErrorInLine( $1.obj," Falta operando derecho para el operador '*'");  yyerrflag = 0; }
+    | term '/' error                                                                { reportErrorInLine( $1.obj," Falta operando derecho para el operador '/'");  yyerrflag = 0; }
+    | factor CTE                                                                    { reportErrorInLine( $1.obj," Falta de operador en la expresion."); }
     ;
 
 
 factor
-    : ID 
-    | CTE { $$ =$1; }
-    | '-' factor { $$ = negativeRangeCheck((Token) $2.obj); }
+    : ID                                                                            {
+                                                                                        Token t = (Token) $1.obj;
+                                                                                        model.SymbolTableEntry entry = SymbolTable.getEntry(t.getLexeme());
+                                                                                        $$ = new ParserVal(new Leaf(entry));
+                                                                                    }
+    | CTE                                                                           {
+                                                                                        Token t = (Token) $1.obj;
+                                                                                        model.SymbolTableEntry entry = SymbolTable.getEntry(t.getLexeme());
+                                                                                        $$ = new ParserVal(new Leaf(entry));
+                                                                                    }
+    | '-' CTE %prec UMINUS                                                          { 
+                                                                                        ParserVal token = negativeRangeCheck((Token) $2.obj); //hacer el chequeo
+                                                                                        Token negativeToken = (Token) token.obj;
+
+                                                                                        SymbolTableEntry entry = SymbolTable.getEntry(negativeToken.getLexeme());
+
+                                                                                       
+
+                                                                                        $$ = new ParserVal(new Leaf(entry));
+                                                                                    }
     | ID '.' ID
     | ID '[' index ']' /* --TEMA 29: lectura de atributo por acceso posicional-- */
     | ID '[' ']'       { reportErrorInLine( $1.obj, " Falta el indice en el acceso posicional a atributo."); }
@@ -271,8 +338,22 @@ constants_list
     ;
 
 control_structure
-    : IF '(' conditions ')' exe_sentences_block END_IF                                              {   printValidStructure($1.obj, "Sentencia IF"); }
-    | IF '(' conditions ')' exe_sentences_block ELSE exe_sentences_block END_IF                     {   printValidStructure($1.obj, "Sentencia IF-ELSE"); }
+    : IF '(' conditions ')' exe_sentences_block END_IF                                              {    
+                                                                                                        Node condition = new UnaryOp("condition", NodeCast ($3.obj));
+                                                                                                        Node blockThen = new UnaryOp("then", NodeCast($5.obj));
+                                                                                                        Node body = new Operation("body", blockThen, null);
+                                                                                                        $$ = new ParserVal(new Operation("IF", condition, body));
+
+                                                                                                        printValidStructure($1.obj, "Sentencia IF");
+                                                                                                    }
+    | IF '(' conditions ')' exe_sentences_block ELSE exe_sentences_block END_IF                     {   Node condition = new UnaryOp("condition", NodeCast ($3.obj));
+                                                                                                        Node blockThen = new UnaryOp("then", NodeCast($5.obj));
+                                                                                                        Node blockElse = new UnaryOp("else", NodeCast($7.obj));
+                                                                                                        Node body = new Operation("body", blockThen, blockElse);
+                                                                                                        $$ = new ParserVal(new Operation("IF", condition, body));
+                                                                                                        
+                                                                                                        printValidStructure($1.obj, "Sentencia IF-ELSE"); 
+                                                                                                    }
     | REPEAT exe_sentences_block WHILE '(' conditions ')'                                           {   printValidStructure($1.obj, "Sentencia REPEAT-WHILE"); }
     /*Errores IF*/
     | IF conditions ')' exe_sentences_block END_IF                                                  { reportErrorInLine( $1.obj," Falta el '(' en la condicion.");}
@@ -293,7 +374,14 @@ control_structure
     ;
 
 conditions
-    : expression comparator expression                                                              {   printValidStructure($1.obj, "Condicion"); }
+    : expression comparator expression                                                              {   
+                                                                                                        Node left = NodeCast($1.obj);
+                                                                                                        Node right = NodeCast($3.obj);
+
+                                                                                                        Token comparatorToken = (Token) $2.obj;
+                                                                                                        $$ = new ParserVal(new Operation(comparatorToken.getLexeme(), left, right));
+
+                                                                                                        printValidStructure($1.obj, "Condicion"); }
     ;
 
 comparator
@@ -365,7 +453,7 @@ public void yyerror(String msg) {
 
     String details;
     if (lexeme != null && !lexeme.isEmpty()) {
-        details = "Se produjo un error con '" + lexeme + "'";
+        details = " Se produjo un error con '" + lexeme + "'";
     } else {
         details = msg; // "syntax error" u otro mensaje de Byacc/J
     }
@@ -530,6 +618,37 @@ private ParserVal negativeRangeCheck(Token tokenCte){
 }
 
 
+private Node rootAST;
+
+public Node getAST(){
+    return this.rootAST;
+}
+
+private Node NodeCast(Object obj){
+    if(obj instanceof Node){
+        return (Node) obj;
+    }
+    return null;
+}
+
+public void saveAST (String path){
+    try {
+        java.io.File file = new java.io.File(path);
+
+        try (java.io.PrintStream fileAST = new java.io.PrintStream(new java.io.FileOutputStream(file))) {
+            fileAST.println("ARBOL SINTACTICO INTERMEDIO (AST)");
+            this.rootAST.print(fileAST, ""); // Llama a la impresión recursiva polimórfica en los nodos
+        }
+        System.out.println("[INFO] Arbol Sintactico guardado en: " + path);
+
+    } catch (java.io.IOException e) {
+        System.err.println("Error al escribir el archivo del AST: " + e.getMessage());
+    }
+}
+
+
+
+
 
 // guardar en archivo
 public void saveSyntaxErrors(String path) {
@@ -540,7 +659,7 @@ public void saveSyntaxErrors(String path) {
             for (String err : syntaxErrors) {
                 writer.println(err);
             }
-            System.out.println("[INFO] Errores sintácticos guardados en: " + path);
+            System.out.println("\n[INFO] Errores sintácticos guardados en: " + path);
         }
     } catch (java.io.IOException e) {
         System.err.println("Error al escribir errores sintácticos: " + e.getMessage());
