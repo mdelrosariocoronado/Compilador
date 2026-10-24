@@ -75,15 +75,33 @@ public class Main {
                 }
             }    
             
-            
+            // TP 3 - NODOS
 
+            Node rootAST = parser.getAST();
 
+            if(rootAST != null && resultSintacticAnalyse == 0 && !parser.hasErrors()){
+                System.out.println("________________________________________________");
+                System.out.println("  CÓDIGO INTERMEDIO: ARBOL SINTACTICO (AST)");
+                System.out.println("________________________________________________");
 
-            
+                rootAST.print(""); //imprimir en consola
+                parser.saveAST("salidas/arbol_sintactico.txt"); //cargar al txt
+
+            } else {
+                System.out.println("[WARNING] No se pudo generar el AST");
+                //impime cada caso por el que fallo
+                if(rootAST != null){
+                    System.out.println(" > Arbol vacio");
+                }else {
+                    System.out.println(" > Errores en la compilacion");
+                }
+            }
+
 
         } catch (Exception e) 
         {
-                System.err.println("Error al escribir tokensRead: " + e.getMessage());
+            System.err.println("\n[ERROR CRÍTICO] Ocurrió una excepción no controlada en el compilador:");
+            e.printStackTrace(); // Esto es vital para ver la línea exacta si vuelve a fallar
         }
 
         // REPORTE DE TABLA DE SÍMBOLOS
@@ -117,5 +135,5 @@ public class Main {
         }
     }
 
-
 }
+

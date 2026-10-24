@@ -41,7 +41,7 @@ public class Lexer{
         this.currentState = 0;
         this.recognizedToken = null;
 
-        this.tokenWriter = new PrintWriter(new FileWriter("salidas/tokensRead.txt"));
+        this.tokenWriter = new PrintWriter(new FileWriter("salidas/tokens_leidos.txt"));
 
     }
 
@@ -225,7 +225,7 @@ public class Lexer{
     }
 
     public void saveLexErrors(String path) {
-        if (this.lexErrors == null || this.haveErrors()) return;
+        if (this.lexErrors == null || !this.haveErrors()) return;
 
         try (PrintWriter writerErrors = new PrintWriter(new FileWriter(path)))  {
                     for(LexError error: this.getErrors())  {
