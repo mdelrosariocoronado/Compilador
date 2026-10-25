@@ -77,7 +77,27 @@ declarative_sentences
 declarative_sentence
     : type variables_list ';'                           {   printValidStructure($1.obj, "Declaracion de variable/s"); }
     | COMPTIME primitive_type variables_list ';'        {   printValidStructure($1.obj, "Declaracion de variable en tiempo de compilacion"); }
-    | EXTENDS variables_list ';'                        {   printValidStructure($1.obj, "Declaracion de herencia (EXTENDS)"); }
+    | EXTENDS variables_list ';'                        {
+                                                            if (currentClass != null) {
+                                                                List<String> inherits = (List<String>) currentClass.getInheritsFrom();
+                                                                if ($2.obj instanceof List) {
+                                                                    for (Object item : (List<?>) $2.obj) {
+                                                                        if (item instanceof Token) {
+                                                                            inherits.add(((Token) item).getLexeme());
+                                                                        } else if (item instanceof SymbolTableEntry) {
+                                                                            inherits.add(((SymbolTableEntry) item).getLexeme());
+                                                                        } else if (item instanceof String) {
+                                                                            inherits.add((String) item);
+                                                                        }
+                                                                    }
+                                                                } else if ($2.obj instanceof Token) {
+                                                                    inherits.add(((Token) $2.obj).getLexeme());
+                                                                }
+                                                            } else {
+                                                                reportErrorInLine($1.obj, " La sentencia 'EXTENDS' solo puede usarse dentro de una clase.");
+                                                            }
+                                                            printValidStructure($1.obj, "Declaracion de herencia (EXTENDS)");
+                                                        }
     | func_declaration ';'                              {   printValidStructure($1.obj, "Declaracion de funcion"); }
     | class_declaration ';'                             {   printValidStructure($1.obj, "Declaracion de clase"); }
     /*Errores*/
@@ -110,6 +130,24 @@ variables_list
 
 func_declaration
     : type FUNCTION ID '(' formal_parameters ')' declarative_sentences BEGIN exe_sentences END
+                                                        {
+                                                            Token typeToken = (Token) $1.obj;
+                                                            Token idToken = (Token) $3.obj;
+                                                            SymbolTableEntry methodEntry = SymbolTable.getEntry(idToken.getLexeme());
+
+                                                            methodEntry.setReturnType(typeToken.getLexeme());
+                                                            methodEntry.setParameters($5.obj);
+                                                            methodEntry.setAstRootReference(NodeCast($9.obj));
+
+                                                            if (currentClass != null) {
+                                                                methodEntry.setUse("metodo");
+                                                                ((Map<String, SymbolTableEntry>) currentClass.getClassMethods())
+                                                                    .put(idToken.getLexeme(), methodEntry); // registra el método declarado dentro de la lista de métodos de la clase actual
+                                                            } else {
+                                                                methodEntry.setUse("funcion");
+                                                            }
+                                                            $$ = new ParserVal(idToken);
+                                                        }
     /*Errores*/
     | FUNCTION ID '(' formal_parameters ')' declarative_sentences BEGIN exe_sentences END               { reportErrorInLine( $1.obj," Falta el tipo de la funcion.");}
     | type FUNCTION '(' formal_parameters ')' declarative_sentences BEGIN exe_sentences END             { reportErrorInLine( $1.obj," Falta el nombre de la funcion.");}
@@ -121,16 +159,42 @@ func_declaration
     ;
 
 formal_parameters
-    : formal_parameters ',' formal_parameter
-    | formal_parameter
+    : formal_parameters ',' formal_parameter            {
+                                                            List<SymbolTableEntry> list = (List<SymbolTableEntry>) $1.obj;
+                                                            if (list != null && $3.obj instanceof SymbolTableEntry) {
+                                                                list.add((SymbolTableEntry) $3.obj);
+                                                            }
+                                                            $$ = new ParserVal(list);
+                                                        }
+    | formal_parameter                                  {
+                                                            List<SymbolTableEntry> list = new ArrayList<>();
+                                                            if ($1.obj instanceof SymbolTableEntry) {
+                                                                list.add((SymbolTableEntry) $1.obj);
+                                                            }
+                                                            $$ = new ParserVal(list);
+                                                        }
     /*Errores*/
     | formal_parameters primitive_type ID                                                               { reportErrorInLine( $1.obj," Falta de ',' en los parametros formales de la funcion");}
     | error                                                                                             { reportErrorInLine( $1.obj," Parametros formales mal declarados.");  yyerrflag = 0; }
     ;
 
 formal_parameter
-    : primitive_type ID
-    | ID ID
+    : primitive_type ID                                 {
+                                                            Token typeToken = (Token) $1.obj;
+                                                            Token idToken = (Token) $2.obj;
+                                                            SymbolTableEntry paramEntry = SymbolTable.getEntry(idToken.getLexeme());
+                                                            paramEntry.setUse("parametro");
+                                                            paramEntry.setType(typeToken.getLexeme());
+                                                            $$ = new ParserVal(paramEntry);
+                                                        }
+    | ID ID                                             {
+                                                            Token typeToken = (Token) $1.obj;
+                                                            Token idToken = (Token) $2.obj;
+                                                            SymbolTableEntry paramEntry = SymbolTable.getEntry(idToken.getLexeme());
+                                                            paramEntry.setUse("parametro");
+                                                            paramEntry.setType(typeToken.getLexeme());
+                                                            $$ = new ParserVal(paramEntry);
+                                                        }
     /*Errores*/
     | primitive_type                                                                                    { reportErrorInLine( $1.obj," Falta de nombre de parametro formal en declaracion de funcion."); }
     | ID                                                                                                { reportErrorInLine( $1.obj," Falta de tipo de parametro formal en declaracion de funcion."); }
@@ -191,13 +255,27 @@ return
     ;
 
 class_declaration
-    : CLASS ID BEGIN declarative_sentences END
-    | CLASS ID EXTENDS variables_list BEGIN declarative_sentences END
+    : class_header declarative_sentences END            { currentClass = null; $$ = $1; }
     /*Errores*/
-    | CLASS BEGIN declarative_sentences END                                         { reportErrorInLine( $1.obj," Falta el nombre de la clase.");}
-    | CLASS ID EXTENDS BEGIN declarative_sentences END                              { reportErrorInLine( $1.obj," Ausencia de nombre o lista de clases despues de 'EXTENDS'.");}
-    | CLASS ID error ';' declarative_sentences END                                  { reportErrorInLine( $1.obj," Falta del delimitador 'BEGIN' de la clase.");}
-    | CLASS ID BEGIN declarative_sentences error                                    { reportErrorInLine( $1.obj," Falta del delimitador 'END' de la clase.");  yyerrflag = 0; }
+    | CLASS BEGIN declarative_sentences END             { reportErrorInLine( $1.obj," Falta el nombre de la clase.");}
+    | CLASS ID error ';' declarative_sentences END      { reportErrorInLine( $1.obj," Falta del delimitador 'BEGIN' de la clase.");}
+    | class_header declarative_sentences error          { reportErrorInLine( $1.obj," Falta del delimitador 'END' de la clase.");  yyerrflag = 0; currentClass = null; }
+    ;
+
+class_header
+    : CLASS ID BEGIN                                                                {
+                                                                                        Token idToken = (Token) $2.obj;
+                                                                                        SymbolTableEntry classEntry = SymbolTable.getEntry(idToken.getLexeme());
+
+                                                                                        classEntry.setUse("clase");
+                                                                                        classEntry.setType("CLASE");
+                                                                                        classEntry.setClassAttributes(new ArrayList<SymbolTableEntry>());
+                                                                                        classEntry.setClassMethods(new HashMap<String, SymbolTableEntry>());
+                                                                                        classEntry.setInheritsFrom(new ArrayList<String>());
+
+                                                                                        currentClass = classEntry; // Marca cuál es la clase actual
+                                                                                        $$ = new ParserVal(idToken);
+                                                                                    }
     ;
 
 index
@@ -405,6 +483,7 @@ exe_sentences_block
 
 
 private Lexer lexer;
+private SymbolTableEntry currentClass = null;
 
 //guardar errores sintacticos
 private java.util.List<String> syntaxErrors = new java.util.ArrayList<>();
