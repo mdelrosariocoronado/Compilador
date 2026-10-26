@@ -91,7 +91,7 @@ public class Main {
             } else {
                 System.out.println("\n[WARNING] No se pudo generar el AST");
                 //impime cada caso por el que fallo
-                if(rootAST != null){
+                if(rootAST == null){
                     System.out.println(" > Arbol vacio");
                 }else {
                     System.out.println(" > Errores en la compilacion");
