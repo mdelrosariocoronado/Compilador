@@ -4,17 +4,27 @@ ushortint x, a, b;
 
 begin
 
-if (x == 1$us)
-    a := -1.0;
+if (a-b> c+1$us)
+    a := b + c;
+    
+else
+     a := b - c;
+     
 end_if;
 
 
 if (x != -300.0d-10)
     a := 10$us;
+    
 else
      a := 20$us;
+     
 end_if;
 
 
+
+if (x == 1$us)
+    a := -1.0;
+end_if;
 
 end;
