@@ -2,6 +2,7 @@ package tables;
 
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import lexer.Lexer;
@@ -56,6 +57,54 @@ public class SymbolTable {
         table.remove(lexeme);
     }
 
+    // Tema 30: Busca un atributo primero en la clase del objeto
+    // y, si no está, recorre recursivamente las clases padres en el orden de la lista de herencia
+    public static SymbolTableEntry findAttribute(SymbolTableEntry classEntry, String attrName) {
+        if (classEntry == null) return null;
+
+        // Busca en la lista de atributos propios de la clase
+        List<SymbolTableEntry> attrs = (List<SymbolTableEntry>) classEntry.getClassAttributes();
+        if (attrs != null) {
+            for (SymbolTableEntry attr : attrs) {
+                if (attr.getLexeme().equals(attrName)) {
+                    return attr;
+                }
+            }
+        }
+
+        // Si no está en la clase propia, busca en las clases de las que hereda en orden
+        List<String> parents = (List<String>) classEntry.getInheritsFrom();
+        if (parents != null) {
+            for (String parentName : parents) {
+                SymbolTableEntry found = findAttribute(getEntry(parentName), attrName);
+                if (found != null) return found;
+            }
+        }
+        return null;
+    }
+
+    // Tema 30: Busca un método primero en la clase del objeto
+    // y, si no está, recorre recursivamente las clases padres en el orden de la lista de herencia
+    public static SymbolTableEntry findMethod(SymbolTableEntry classEntry, String methodName) {
+        if (classEntry == null) return null;
+
+        // Busca en el mapa de métodos propios de la clase
+        Map<String, SymbolTableEntry> methods = (Map<String, SymbolTableEntry>) classEntry.getClassMethods();
+        if (methods != null && methods.containsKey(methodName)) {
+            return methods.get(methodName);
+        }
+
+        // Si no está en la clase propia, busca en las clases de las que hereda en orden
+        List<String> parents = (List<String>) classEntry.getInheritsFrom();
+        if (parents != null) {
+            for (String parentName : parents) {
+                SymbolTableEntry found = findMethod(getEntry(parentName), methodName);
+                if (found != null) return found;
+            }
+        }
+        return null;
+    }
+
     public static void printTableContents() {
         if (table.isEmpty()) {
             System.out.println("La Tabla de Símbolos está vacía.");
@@ -67,10 +116,11 @@ public class SymbolTable {
         System.out.println("--------------------------------------------------------------------------------------------------");
         
         for (SymbolTableEntry entry : table.values()) {
+            // Se usa límite 2 en split para cortar solo en el primer "Atributos: " y no truncar entradas anidadas (como métodos o parámetros)
             System.out.printf("%-25s | %-6d | %s%n", 
                     entry.getLexeme(), 
                     entry.getRefCount(), 
-                    (entry.toString().contains("Atributos: ") ? entry.toString().split("Atributos: ")[1] : "{}"));
+                    (entry.toString().contains("Atributos: ") ? entry.toString().split("Atributos: ", 2)[1] : "{}"));
         }
         System.out.println("--------------------------------------------------------------------------------------------------");
     }

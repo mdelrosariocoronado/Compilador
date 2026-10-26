@@ -78,20 +78,33 @@ declarative_sentence
     : type variables_list ';'                           {   printValidStructure($1.obj, "Declaracion de variable/s"); }
     | COMPTIME primitive_type variables_list ';'        {   printValidStructure($1.obj, "Declaracion de variable en tiempo de compilacion"); }
     | EXTENDS variables_list ';'                        {
+                                                            // Verificamos que la sentencia EXTENDS esté dentro de una declaración de clase
                                                             if (currentClass != null) {
                                                                 List<String> inherits = (List<String>) currentClass.getInheritsFrom();
+                                                                // Si variables_list devuelve una lista de identificadores (varias clases padres)
                                                                 if ($2.obj instanceof List) {
-                                                                    for (Object item : (List<?>) $2.obj) {
-                                                                        if (item instanceof Token) {
-                                                                            inherits.add(((Token) item).getLexeme());
-                                                                        } else if (item instanceof SymbolTableEntry) {
-                                                                            inherits.add(((SymbolTableEntry) item).getLexeme());
-                                                                        } else if (item instanceof String) {
-                                                                            inherits.add((String) item);
+                                                                    for (Token itemToken : (List<Token>) $2.obj) {
+                                                                        String parentName = itemToken.getLexeme();
+                                                                        SymbolTableEntry parentEntry = SymbolTable.getEntry(parentName);
+                                                                        // Chequeamos que la clase padre exista en la TS y tenga uso "clase"
+                                                                        if (parentEntry == null || !"clase".equals(parentEntry.getUse())) {
+                                                                            reportErrorInLine($1.obj, " La clase '" + parentName + "' no fue declarada.");
+                                                                        // Evitamos agregar clases repetidas a la lista de herencia
+                                                                        } else if (!inherits.contains(parentName)) {
+                                                                            inherits.add(parentName);
                                                                         }
                                                                     }
+                                                                // Si variables_list devuelve un único Token (una sola clase padre)
                                                                 } else if ($2.obj instanceof Token) {
-                                                                    inherits.add(((Token) $2.obj).getLexeme());
+                                                                    String parentName = ((Token) $2.obj).getLexeme();
+                                                                    SymbolTableEntry parentEntry = SymbolTable.getEntry(parentName);
+                                                                    // Chequeamos que la clase padre exista en la TS y tenga uso "clase"
+                                                                    if (parentEntry == null || !"clase".equals(parentEntry.getUse())) {
+                                                                        reportErrorInLine($1.obj, " La clase '" + parentName + "' no fue declarada.");
+                                                                    // Evitamos agregar clases repetidas a la lista de herencia
+                                                                    } else if (!inherits.contains(parentName)) {
+                                                                        inherits.add(parentName);
+                                                                    }
                                                                 }
                                                             } else {
                                                                 reportErrorInLine($1.obj, " La sentencia 'EXTENDS' solo puede usarse dentro de una clase.");
@@ -379,7 +392,30 @@ factor
 
                                                                                         $$ = new ParserVal(new Leaf(entry));
                                                                                     }
-    | ID '.' ID
+    | ID '.' ID                                                                     {
+                                                                                        Token objToken = (Token) $1.obj;
+                                                                                        Token attrToken = (Token) $3.obj;
+                                                                                        SymbolTableEntry objEntry = SymbolTable.getEntry(objToken.getLexeme());
+                                                                                        // Obtenemos la entrada de la clase a partir del tipo del objeto
+                                                                                        SymbolTableEntry classEntry = SymbolTable.getEntry(objEntry.getType());
+
+                                                                                        // Verificamos que el identificador izquierdo sea una instancia de una clase declarada
+                                                                                        if (classEntry == null || !"clase".equals(classEntry.getUse())) {
+                                                                                            reportErrorInLine(objToken, " '" + objToken.getLexeme() + "' no es una instancia de una clase declarada.");
+                                                                                            $$ = new ParserVal(new Leaf(objEntry));
+                                                                                        } else {
+                                                                                            // Buscamos el atributo en la clase propia o en las clases heredadas según el orden de EXTENDS
+                                                                                            SymbolTableEntry attrEntry = SymbolTable.findAttribute(classEntry, attrToken.getLexeme());
+                                                                                            if (attrEntry == null) {
+                                                                                                reportErrorInLine(attrToken, " El atributo '" + attrToken.getLexeme() + "' no existe en la clase '" + classEntry.getLexeme() + "' ni en su jerarquia.");
+                                                                                                $$ = new ParserVal(new Leaf(objEntry));
+                                                                                            } else {
+                                                                                                Node left = new Leaf(objEntry);
+                                                                                                Node right = new Leaf(attrEntry);
+                                                                                                $$ = new ParserVal(new Operation(".", left, right));
+                                                                                            }
+                                                                                        }
+                                                                                    }
     | ID '[' index ']' /* --TEMA 29: lectura de atributo por acceso posicional-- */
     | ID '[' ']'       { reportErrorInLine( $1.obj, " Falta el indice en el acceso posicional a atributo."); }
     | ID '[' error ']' { reportErrorInLine( $1.obj, " Indice invalido en acceso posicional: solo se permiten constantes o variables."); yyerrflag = 0; }
