@@ -788,7 +788,7 @@ final static String yyrule[] = {
 "exe_sentences_block : BEGIN exe_sentences END",
 };
 
-//#line 526 "src/gramatica.y"
+//#line 536 "src/gramatica.y"
 
 /* Código Java auxiliar  */
 
@@ -1874,11 +1874,28 @@ case 145:
 
                                                                                                         printValidStructure(val_peek(2).obj, "Condicion"); }
 break;
+case 152:
+//#line 520 "src/gramatica.y"
+{
+                                                            Block block_exe = new Block();
+                                                            Node sentence = NodeCast(val_peek(0).obj);
+                                                            if (sentence != null) {
+                                                                block_exe.addSentence(sentence);
+                                                            }
+                                                            yyval = new ParserVal(block_exe);
+                                                        }
+break;
+case 153:
+//#line 528 "src/gramatica.y"
+{
+                                                            yyval = val_peek(2); /*pasar al de exe_sentences (puntero)*/
+                                                        }
+break;
 case 154:
-//#line 522 "src/gramatica.y"
+//#line 532 "src/gramatica.y"
 { reportErrorInLine( val_peek(2).obj," Falta de ';' luego de la palabra 'END' en el bloque de sentencias.");}
 break;
-//#line 1804 "Parser.java"
+//#line 1821 "Parser.java"
 //########## END OF USER-SUPPLIED ACTIONS ##########
     }//switch
     //#### Now let's reduce... ####

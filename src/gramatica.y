@@ -517,9 +517,19 @@ comparator
     ;
 
 exe_sentences_block
-    : exe_sentence
-    | BEGIN exe_sentences END ';'
-    | BEGIN exe_sentences END     { reportErrorInLine( $1.obj," Falta de ';' luego de la palabra 'END' en el bloque de sentencias.");}
+    : exe_sentence                                       {
+                                                            Block block_exe = new Block();
+                                                            Node sentence = NodeCast($1.obj);
+                                                            if (sentence != null) {
+                                                                block_exe.addSentence(sentence);
+                                                            }
+                                                            $$ = new ParserVal(block_exe);
+                                                        }
+    | BEGIN exe_sentences END ';'                       {
+                                                            $$ = $2; //pasar al de exe_sentences (puntero)
+                                                        }
+    /* error */
+    | BEGIN exe_sentences END                           { reportErrorInLine( $1.obj," Falta de ';' luego de la palabra 'END' en el bloque de sentencias.");}
     ;
 
 %%

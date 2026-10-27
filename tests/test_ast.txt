@@ -13,15 +13,9 @@ else
 end_if;
 
 
-if (x != -300.0d-10)
-    a := 10$us;
-    
-else
-     a := 20$us;
-     
-end_if;
-
-
+x := 10$us;
+y := 20$us;
+pout('Hola');
 
 if (x == 1$us)
     a := -1.0;
@@ -42,5 +36,14 @@ REPEAT
     END;
 WHILE ( a < b )   ;
 
+
+
+if (x != -300.0d-10)
+    a := 10$us;
+    
+else
+     a := 20$us;
+     
+end_if;
 
 end;
