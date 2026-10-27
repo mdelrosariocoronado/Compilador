@@ -9,6 +9,8 @@ import lexer.Lexer;
 import model.SymbolTableEntry;
 import model.Token;
 
+import semantic.Scope;;
+
 public class SymbolTable {
 
     private static final Map<String, SymbolTableEntry> table = new HashMap<>();
@@ -131,4 +133,45 @@ public class SymbolTable {
     public static void clear() {
         table.clear();
     }
+
+// funciona: ejemplo  f2 dentro de f1 con una x.
+// current scope tiene :main:fi:f2
+// busca la key =  x:main:f1:f2
+// si no esta recorta y busca en :main:f1
+// si no esta recorta y queda :main
+// si no existe ninguna clave retorna null para que el parser retorne error semantico.
+// x no declarada o fuera de alcance
+
+    public static SymbolTableEntry checkScope(String id, Scope scope){
+        if (id == null || scope == null){
+            return  null;
+        }
+
+        String current_scope = scope.getCurrentScope();
+
+        if (current_scope == null || current_scope.isEmpty()){
+            current_scope = ":main";  //si esta la pila vacia
+        }
+
+        while (! current_scope.isEmpty()){
+            String key = id + current_scope;
+            
+            if (SymbolTable.contains(key)){
+                return SymbolTable.getEntry(key); //encontrado en el nivel
+            }
+
+            int last_scope = current_scope.lastIndexOf(":");
+            if (last_scope > 0) {
+                current_scope = current_scope.substring(0, last_scope);
+            } else {
+                break; //indice 0 y no se encontro
+            }
+
+        }
+
+            return null; //no declarado en ambitos visibles
+    }
+
+
+
 }
