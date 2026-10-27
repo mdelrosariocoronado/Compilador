@@ -788,7 +788,7 @@ final static String yyrule[] = {
 "exe_sentences_block : BEGIN exe_sentences END",
 };
 
-//#line 519 "src/gramatica.y"
+//#line 526 "src/gramatica.y"
 
 /* Código Java auxiliar  */
 
@@ -1455,7 +1455,7 @@ case 52:
                                                             if (sentence != null) {
                                                                 block_exe.addSentence(sentence);
                                                             }
-                                                            yyval = val_peek(1);
+                                                            yyval = new ParserVal(block_exe);
                                                         }
 break;
 case 53:
@@ -1781,9 +1781,9 @@ break;
 case 129:
 //#line 457 "src/gramatica.y"
 {    
-                                                                                                        Node condition = new UnaryOp("condition", NodeCast (val_peek(3).obj));
+                                                                                                        Node condition = new UnaryOp("condicion", NodeCast (val_peek(3).obj));
                                                                                                         Node blockThen = new UnaryOp("then", NodeCast(val_peek(1).obj));
-                                                                                                        Node body = new Operation("body", blockThen, null);
+                                                                                                        Node body = new Operation("cuerpo", blockThen, null);
                                                                                                         yyval = new ParserVal(new Operation("IF", condition, body));
 
                                                                                                         printValidStructure(val_peek(5).obj, "Sentencia IF");
@@ -1791,10 +1791,10 @@ case 129:
 break;
 case 130:
 //#line 465 "src/gramatica.y"
-{   Node condition = new UnaryOp("condition", NodeCast (val_peek(5).obj));
+{   Node condition = new UnaryOp("condicion", NodeCast (val_peek(5).obj));
                                                                                                         Node blockThen = new UnaryOp("then", NodeCast(val_peek(3).obj));
                                                                                                         Node blockElse = new UnaryOp("else", NodeCast(val_peek(1).obj));
-                                                                                                        Node body = new Operation("body", blockThen, blockElse);
+                                                                                                        Node body = new Operation("cuerpo", blockThen, blockElse);
                                                                                                         yyval = new ParserVal(new Operation("IF", condition, body));
                                                                                                         
                                                                                                         printValidStructure(val_peek(7).obj, "Sentencia IF-ELSE"); 
@@ -1802,62 +1802,69 @@ case 130:
 break;
 case 131:
 //#line 473 "src/gramatica.y"
-{   printValidStructure(val_peek(5).obj, "Sentencia REPEAT-WHILE"); }
+{   
+                                                                                                        Node body = new UnaryOp("cuerpo", NodeCast(val_peek(4).obj));
+                                                                                                        Node condition = new UnaryOp("condicion", NodeCast(val_peek(1).obj));
+                                                                                                        yyval = new ParserVal(new Operation("REPEAT_WHILE", body, condition));
+
+                                                                                                        printValidStructure(val_peek(5).obj, "Sentencia REPEAT-WHILE"); 
+                           
+                                                                                                    }
 break;
 case 132:
-//#line 475 "src/gramatica.y"
+//#line 482 "src/gramatica.y"
 { reportErrorInLine( val_peek(4).obj," Falta el '(' en la condicion.");}
 break;
 case 133:
-//#line 476 "src/gramatica.y"
+//#line 483 "src/gramatica.y"
 { reportErrorInLine( val_peek(4).obj," Falta el ')' en la condicion.");}
 break;
 case 134:
-//#line 477 "src/gramatica.y"
+//#line 484 "src/gramatica.y"
 { reportErrorInLine( val_peek(3).obj," Faltan los delimitadores '(' y ')' de la condicion.");}
 break;
 case 135:
-//#line 478 "src/gramatica.y"
+//#line 485 "src/gramatica.y"
 { reportErrorInLine( val_peek(6).obj," Falta de 'END_IF'.");}
 break;
 case 136:
-//#line 480 "src/gramatica.y"
+//#line 487 "src/gramatica.y"
 { reportErrorInLine( val_peek(6).obj," Falta el '(' en la condicion.");}
 break;
 case 137:
-//#line 481 "src/gramatica.y"
+//#line 488 "src/gramatica.y"
 { reportErrorInLine( val_peek(6).obj," Falta el ')' en la condicion.");}
 break;
 case 138:
-//#line 482 "src/gramatica.y"
+//#line 489 "src/gramatica.y"
 { reportErrorInLine( val_peek(5).obj," Faltan los delimitadores '(' y ')' de la condicion.");}
 break;
 case 139:
-//#line 483 "src/gramatica.y"
+//#line 490 "src/gramatica.y"
 { reportErrorInLine( val_peek(8).obj," Falta de 'END_IF'.");}
 break;
 case 140:
-//#line 485 "src/gramatica.y"
+//#line 492 "src/gramatica.y"
 { reportErrorInLine( val_peek(4).obj," Falta el '(' en la condicion.");}
 break;
 case 141:
-//#line 486 "src/gramatica.y"
+//#line 493 "src/gramatica.y"
 { reportErrorInLine( val_peek(4).obj," Falta el ')' en la condicion.");}
 break;
 case 142:
-//#line 487 "src/gramatica.y"
+//#line 494 "src/gramatica.y"
 { reportErrorInLine( val_peek(3).obj," Faltan los delimitadores '(' y ')' de la condicion.");}
 break;
 case 143:
-//#line 488 "src/gramatica.y"
+//#line 495 "src/gramatica.y"
 { reportErrorInLine( val_peek(5).obj," Falta la palabra 'WHILE' en la estructura de control.");}
 break;
 case 144:
-//#line 489 "src/gramatica.y"
+//#line 496 "src/gramatica.y"
 { reportErrorInLine( val_peek(5).obj," Falta de sentencias ejecutables luego del 'REPEAT'.");}
 break;
 case 145:
-//#line 493 "src/gramatica.y"
+//#line 500 "src/gramatica.y"
 {   
                                                                                                         Node left = NodeCast(val_peek(2).obj);
                                                                                                         Node right = NodeCast(val_peek(0).obj);
@@ -1868,10 +1875,10 @@ case 145:
                                                                                                         printValidStructure(val_peek(2).obj, "Condicion"); }
 break;
 case 154:
-//#line 515 "src/gramatica.y"
+//#line 522 "src/gramatica.y"
 { reportErrorInLine( val_peek(2).obj," Falta de ';' luego de la palabra 'END' en el bloque de sentencias.");}
 break;
-//#line 1797 "Parser.java"
+//#line 1804 "Parser.java"
 //########## END OF USER-SUPPLIED ACTIONS ##########
     }//switch
     //#### Now let's reduce... ####

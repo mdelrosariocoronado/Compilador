@@ -234,7 +234,7 @@ exe_sentences
                                                             if (sentence != null) {
                                                                 block_exe.addSentence(sentence);
                                                             }
-                                                            $$ = $1;
+                                                            $$ = new ParserVal(block_exe);
                                                         }
     | exe_sentence                                      {
                                                             Block block_exe = new Block();
@@ -455,22 +455,29 @@ constants_list
 
 control_structure
     : IF '(' conditions ')' exe_sentences_block END_IF                                              {    
-                                                                                                        Node condition = new UnaryOp("condition", NodeCast ($3.obj));
+                                                                                                        Node condition = new UnaryOp("condicion", NodeCast ($3.obj));
                                                                                                         Node blockThen = new UnaryOp("then", NodeCast($5.obj));
-                                                                                                        Node body = new Operation("body", blockThen, null);
+                                                                                                        Node body = new Operation("cuerpo", blockThen, null);
                                                                                                         $$ = new ParserVal(new Operation("IF", condition, body));
 
                                                                                                         printValidStructure($1.obj, "Sentencia IF");
                                                                                                     }
-    | IF '(' conditions ')' exe_sentences_block ELSE exe_sentences_block END_IF                     {   Node condition = new UnaryOp("condition", NodeCast ($3.obj));
+    | IF '(' conditions ')' exe_sentences_block ELSE exe_sentences_block END_IF                     {   Node condition = new UnaryOp("condicion", NodeCast ($3.obj));
                                                                                                         Node blockThen = new UnaryOp("then", NodeCast($5.obj));
                                                                                                         Node blockElse = new UnaryOp("else", NodeCast($7.obj));
-                                                                                                        Node body = new Operation("body", blockThen, blockElse);
+                                                                                                        Node body = new Operation("cuerpo", blockThen, blockElse);
                                                                                                         $$ = new ParserVal(new Operation("IF", condition, body));
                                                                                                         
                                                                                                         printValidStructure($1.obj, "Sentencia IF-ELSE"); 
                                                                                                     }
-    | REPEAT exe_sentences_block WHILE '(' conditions ')'                                           {   printValidStructure($1.obj, "Sentencia REPEAT-WHILE"); }
+    | REPEAT exe_sentences_block WHILE '(' conditions ')'                                           {   
+                                                                                                        Node body = new UnaryOp("cuerpo", NodeCast($2.obj));
+                                                                                                        Node condition = new UnaryOp("condicion", NodeCast($5.obj));
+                                                                                                        $$ = new ParserVal(new Operation("REPEAT_WHILE", body, condition));
+
+                                                                                                        printValidStructure($1.obj, "Sentencia REPEAT-WHILE"); 
+                           
+                                                                                                    }
     /*Errores IF*/
     | IF conditions ')' exe_sentences_block END_IF                                                  { reportErrorInLine( $1.obj," Falta el '(' en la condicion.");}
     | IF '(' conditions exe_sentences_block END_IF                                                  { reportErrorInLine( $1.obj," Falta el ')' en la condicion.");}

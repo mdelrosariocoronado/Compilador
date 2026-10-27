@@ -27,4 +27,20 @@ if (x == 1$us)
     a := -1.0;
 end_if;
 
+
+
+
+REPEAT 
+    x:= 2$us;
+WHILE ( a == b )   ;
+
+
+REPEAT 
+    BEGIN
+        POUT('eSTO ES Un mensaje');
+        suma := a = b = 204$us;
+    END;
+WHILE ( a < b )   ;
+
+
 end;
