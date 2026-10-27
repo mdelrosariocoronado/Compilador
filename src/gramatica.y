@@ -6,12 +6,14 @@ import tables.SymbolTable;
 import model.SymbolTableEntry;
 import java.util.*;
 import ast.*;
+import semantic.*;
 %}
 
-/* ===== Declaración de Tokens ===== */
+
+/*  Tokens  */
 
 
-/* ===== Palabras reservadas ===== */
+/*  Palabras reservadas  */
 
 %token IF
 %token ELSE
@@ -29,7 +31,7 @@ import ast.*;
 %token TOUS
 %token POUT
 
-/* ===== Simbolos compuestos ===== */
+/*  Simbolos compuestos  */
 
 %token ASSIG    /* ':=' */
 %token DIST     /* '!=' */
@@ -37,14 +39,14 @@ import ast.*;
 %token LTE      /* '<=' */
 %token GTE      /* '>=' */
 
-/* ===== Tipos ===== */
+/*  Tipos  */
 
 %token ID
 %token CTE
 %token CHAIN 
 %token EXTENDS
 
-/* ===== Precedencia ===== */
+/*  Precedencia  */
 
 %right '=' ASSIG
 %left '+' '-'
@@ -151,7 +153,7 @@ func_declaration
                                                             methodEntry.setReturnType(typeToken.getLexeme());
                                                             methodEntry.setParameters($5.obj);
                                                             methodEntry.setAstRootReference(NodeCast($9.obj));
-
+                                                        
                                                             if (currentClass != null) {
                                                                 methodEntry.setUse("metodo");
                                                                 ((Map<String, SymbolTableEntry>) currentClass.getClassMethods())
@@ -519,7 +521,6 @@ exe_sentences_block
 
 
 private Lexer lexer;
-private SymbolTableEntry currentClass = null;
 
 //guardar errores sintacticos
 private java.util.List<String> syntaxErrors = new java.util.ArrayList<>();
@@ -535,7 +536,13 @@ private static final java.math.BigDecimal MIN_DOUBLEF_NEG = new java.math.BigDec
 private static final java.math.BigDecimal MAX_DOUBLEF_NEG = new java.math.BigDecimal("-2.2250738585072014E-308");
 
 
-//funciones para parser
+private Scope scope = new Scope();
+private Node rootAST;
+private SymbolTableEntry currentClass = null;
+
+
+
+// Funciones para parser
 
 public Parser(Lexer lexer) {
     this.lexer = lexer;
@@ -732,8 +739,6 @@ private ParserVal negativeRangeCheck(Token tokenCte){
     return new ParserVal(tokenCte);
 }
 
-
-private Node rootAST;
 
 public Node getAST(){
     return this.rootAST;
