@@ -13,18 +13,37 @@ else
 end_if;
 
 
+x := 10$us;
+y := 20$us;
+pout('Hola');
+
+if (x == 1$us)
+    a := -1.0;
+end_if;
+
+
+
+
+REPEAT 
+    x:= 2$us;
+WHILE ( a == b )   ;
+
+
+REPEAT 
+    BEGIN
+        POUT('eSTO ES Un mensaje');
+        suma := a = b = 204$us;
+    END;
+WHILE ( a < b )   ;
+
+
+
 if (x != -300.0d-10)
     a := 10$us;
     
 else
      a := 20$us;
      
-end_if;
-
-
-
-if (x == 1$us)
-    a := -1.0;
 end_if;
 
 end;

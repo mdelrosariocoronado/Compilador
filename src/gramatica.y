@@ -6,12 +6,14 @@ import tables.SymbolTable;
 import model.SymbolTableEntry;
 import java.util.*;
 import ast.*;
+import semantic.*;
 %}
 
-/* ===== Declaración de Tokens ===== */
+
+/*  Tokens  */
 
 
-/* ===== Palabras reservadas ===== */
+/*  Palabras reservadas  */
 
 %token IF
 %token ELSE
@@ -29,7 +31,7 @@ import ast.*;
 %token TOUS
 %token POUT
 
-/* ===== Simbolos compuestos ===== */
+/*  Simbolos compuestos  */
 
 %token ASSIG    /* ':=' */
 %token DIST     /* '!=' */
@@ -37,14 +39,14 @@ import ast.*;
 %token LTE      /* '<=' */
 %token GTE      /* '>=' */
 
-/* ===== Tipos ===== */
+/*  Tipos  */
 
 %token ID
 %token CTE
 %token CHAIN 
 %token EXTENDS
 
-/* ===== Precedencia ===== */
+/*  Precedencia  */
 
 %right '=' ASSIG
 %left '+' '-'
@@ -201,7 +203,7 @@ func_declaration
                                                             methodEntry.setReturnType(typeToken.getLexeme());
                                                             methodEntry.setParameters($5.obj);
                                                             methodEntry.setAstRootReference(NodeCast($9.obj));
-
+                                                        
                                                             if (currentClass != null) {
                                                                 methodEntry.setUse("metodo");
                                                                 ((Map<String, SymbolTableEntry>) currentClass.getClassMethods())
@@ -282,7 +284,7 @@ exe_sentences
                                                             if (sentence != null) {
                                                                 block_exe.addSentence(sentence);
                                                             }
-                                                            $$ = $1;
+                                                            $$ = new ParserVal(block_exe);
                                                         }
     | exe_sentence                                      {
                                                             Block block_exe = new Block();
@@ -503,22 +505,29 @@ constants_list
 
 control_structure
     : IF '(' conditions ')' exe_sentences_block END_IF                                              {    
-                                                                                                        Node condition = new UnaryOp("condition", NodeCast ($3.obj));
+                                                                                                        Node condition = new UnaryOp("condicion", NodeCast ($3.obj));
                                                                                                         Node blockThen = new UnaryOp("then", NodeCast($5.obj));
-                                                                                                        Node body = new Operation("body", blockThen, null);
+                                                                                                        Node body = new Operation("cuerpo", blockThen, null);
                                                                                                         $$ = new ParserVal(new Operation("IF", condition, body));
 
                                                                                                         printValidStructure($1.obj, "Sentencia IF");
                                                                                                     }
-    | IF '(' conditions ')' exe_sentences_block ELSE exe_sentences_block END_IF                     {   Node condition = new UnaryOp("condition", NodeCast ($3.obj));
+    | IF '(' conditions ')' exe_sentences_block ELSE exe_sentences_block END_IF                     {   Node condition = new UnaryOp("condicion", NodeCast ($3.obj));
                                                                                                         Node blockThen = new UnaryOp("then", NodeCast($5.obj));
                                                                                                         Node blockElse = new UnaryOp("else", NodeCast($7.obj));
-                                                                                                        Node body = new Operation("body", blockThen, blockElse);
+                                                                                                        Node body = new Operation("cuerpo", blockThen, blockElse);
                                                                                                         $$ = new ParserVal(new Operation("IF", condition, body));
                                                                                                         
                                                                                                         printValidStructure($1.obj, "Sentencia IF-ELSE"); 
                                                                                                     }
-    | REPEAT exe_sentences_block WHILE '(' conditions ')'                                           {   printValidStructure($1.obj, "Sentencia REPEAT-WHILE"); }
+    | REPEAT exe_sentences_block WHILE '(' conditions ')'                                           {   
+                                                                                                        Node body = new UnaryOp("cuerpo", NodeCast($2.obj));
+                                                                                                        Node condition = new UnaryOp("condicion", NodeCast($5.obj));
+                                                                                                        $$ = new ParserVal(new Operation("REPEAT_WHILE", body, condition));
+
+                                                                                                        printValidStructure($1.obj, "Sentencia REPEAT-WHILE"); 
+                           
+                                                                                                    }
     /*Errores IF*/
     | IF conditions ')' exe_sentences_block END_IF                                                  { reportErrorInLine( $1.obj," Falta el '(' en la condicion.");}
     | IF '(' conditions exe_sentences_block END_IF                                                  { reportErrorInLine( $1.obj," Falta el ')' en la condicion.");}
@@ -558,9 +567,19 @@ comparator
     ;
 
 exe_sentences_block
-    : exe_sentence
-    | BEGIN exe_sentences END ';'
-    | BEGIN exe_sentences END     { reportErrorInLine( $1.obj," Falta de ';' luego de la palabra 'END' en el bloque de sentencias.");}
+    : exe_sentence                                       {
+                                                            Block block_exe = new Block();
+                                                            Node sentence = NodeCast($1.obj);
+                                                            if (sentence != null) {
+                                                                block_exe.addSentence(sentence);
+                                                            }
+                                                            $$ = new ParserVal(block_exe);
+                                                        }
+    | BEGIN exe_sentences END ';'                       {
+                                                            $$ = $2; //pasar al de exe_sentences (puntero)
+                                                        }
+    /* error */
+    | BEGIN exe_sentences END                           { reportErrorInLine( $1.obj," Falta de ';' luego de la palabra 'END' en el bloque de sentencias.");}
     ;
 
 %%
@@ -569,7 +588,6 @@ exe_sentences_block
 
 
 private Lexer lexer;
-private SymbolTableEntry currentClass = null;
 
 //guardar errores sintacticos
 private java.util.List<String> syntaxErrors = new java.util.ArrayList<>();
@@ -585,7 +603,13 @@ private static final java.math.BigDecimal MIN_DOUBLEF_NEG = new java.math.BigDec
 private static final java.math.BigDecimal MAX_DOUBLEF_NEG = new java.math.BigDecimal("-2.2250738585072014E-308");
 
 
-//funciones para parser
+private Scope scope = new Scope();
+private Node rootAST;
+private SymbolTableEntry currentClass = null;
+
+
+
+// Funciones para parser
 
 public Parser(Lexer lexer) {
     this.lexer = lexer;
@@ -782,8 +806,6 @@ private ParserVal negativeRangeCheck(Token tokenCte){
     return new ParserVal(tokenCte);
 }
 
-
-private Node rootAST;
 
 public Node getAST(){
     return this.rootAST;

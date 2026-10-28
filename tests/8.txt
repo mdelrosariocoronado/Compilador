@@ -2,12 +2,6 @@ funciones_retorno
 
 ushortint a;
 
-{{ [ERROR SINTACTICO]: Falta nombre en funcion }}
-
-ushortint function (ushortint x)
-begin
-    ret (sin_func_nombre);
-end;
 
 {{ [VALIDO]: Un parametro formal }}
 
@@ -20,6 +14,13 @@ end;
 ushortint function f2(ushortint)
 begin
     ret (1$us);
+end;
+
+{{ [ERROR SINTACTICO]: Falta nombre en funcion }}
+
+ushortint function (ushortint x)
+begin
+    ret (sin_func_nombre);
 end;
 
 {{  [ERROR SINTACTICO]: Falta tipo de parametro }}
