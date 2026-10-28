@@ -54,7 +54,14 @@ import ast.*;
 
 %%
 program
-    : ID declarative_sentences BEGIN exe_sentences END ';'          {   //tomamos el exe_sentences que es el cuerpo inicial del programa
+    : ID declarative_sentences BEGIN exe_sentences END ';'          {   
+                                                                        Token programToken = (Token) $1.obj;
+                                                                        String programName = programToken.getLexeme();
+                                                                        SymbolTableEntry entry = SymbolTable.getEntry(programName);
+                                                                        entry.setType("ID");
+                                                                        entry.setUse("nombre de programa");
+                                                                        
+                                                                        //tomamos el exe_sentences que es el cuerpo inicial del programa
                                                                         this.rootAST = NodeCast($4.obj);
 
                                                                     }
@@ -75,7 +82,32 @@ declarative_sentences
     ;
 
 declarative_sentence
-    : type variables_list ';'                           {   printValidStructure($1.obj, "Declaracion de variable/s"); }
+    : type variables_list ';'                           {   
+                                                            Token typeToken = (Token) $1.obj;
+                                                            String typeName = typeToken.getLexeme();
+                                                            
+                                                            // Validar tipo de usuario (clase): si no es primitivo, debe estar declarado como clase
+                                                            boolean isPrimitive = typeName.equals("USHORTINT") || typeName.equals("DOUBLEF");
+                                                            if (!isPrimitive) {
+                                                                SymbolTableEntry classEntry = SymbolTable.getEntry(typeName);
+                                                                if (!"clase".equals(classEntry.getUse())) {
+                                                                    reportErrorInLine($1.obj, "El tipo '" + typeName + "' no es un tipo válido o no está declarado.");
+                                                                    break;
+                                                                }
+                                                            }
+
+                                                            @SuppressWarnings("unchecked")
+                                                            List<SymbolTableEntry> varList = (List<SymbolTableEntry>) $2.obj;
+                                                            for (SymbolTableEntry entry : varList) {
+                                                                if (entry.getType() != null) { 
+                                                                    registerSyntaxError("Error Semántico: La variable '" + entry.getLexeme() + "' ya ha sido declarada anteriormente."); 
+                                                                } else { 
+                                                                    entry.setType(typeName);
+                                                                    entry.setUse("variable");
+                                                                }
+                                                            }
+                                                            printValidStructure($1.obj, "Declaracion de variable/s"); 
+                                                        }
     | COMPTIME primitive_type variables_list ';'        {   printValidStructure($1.obj, "Declaracion de variable en tiempo de compilacion"); }
     | EXTENDS variables_list ';'                        {
                                                             // Verificamos que la sentencia EXTENDS esté dentro de una declaración de clase
@@ -135,8 +167,26 @@ type
     ;
 
 variables_list
-    : variables_list ',' ID
-    | ID
+    : variables_list ',' ID                             {
+                                                            @SuppressWarnings("unchecked")
+                                                            List<SymbolTableEntry> list = (List<SymbolTableEntry>) $1.obj;
+                                                            
+                                                            Token idTok = (Token) $3.obj;
+                                                            SymbolTableEntry entry = SymbolTable.getEntry(idTok.getLexeme());
+                                                            list.add(entry);
+                                                            
+                                                            $$ = new ParserVal(list);
+                                                        }
+    | ID                                                {
+                                                            List<SymbolTableEntry> list = new ArrayList<>();
+                                                            
+                                                            Token idTok = (Token) $1.obj;
+                                                            SymbolTableEntry entry = SymbolTable.getEntry(idTok.getLexeme());
+                                                            list.add(entry);
+                                                            
+                                                            $$ = new ParserVal(list);
+                                                        
+                                                        }
     /*Errores*/
     | variables_list ID                                 { reportErrorInLine( $1.obj," Falta de ',' en la declaracion de variables.");}
     ;
