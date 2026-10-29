@@ -1,0 +1,56 @@
+programa_1
+
+{{_______CADA OPCION DEBERIA DE ESTAR SEPARADA EN DISTINTOS PROGRAMAS_______}}
+
+{{______________________________________________________Opcion0: Caso valido_______}}
+
+CLASS mi_clase
+BEGIN
+    USHORTINT atributo1;
+END;
+
+mi_clase a1,a2;
+
+
+{{______________________________________________________Opcion1: El identificador nombre de clase ya se esta en uso_______}}
+
+USHORTINT mi_clase;
+
+CLASS mi_clase
+BEGIN
+    USHORTINT atributo1;
+END;
+
+mi_clase a1,a2;
+
+
+{{______________________________________________________Opcion2: No esta definida la clase antes de la asignacion_______}}
+
+mi_clase a1,a2;
+
+
+{{______________________________________________________Opcion3: Asignacion y luego definicion de la clase_______}}
+
+mi_clase a1,a2;
+
+CLASS mi_clase
+BEGIN
+    USHORTINT atributo1;
+END;
+
+
+{{______________________________________________________Opcion4: Redefinicion de variable que ya es de tipo clase_______}}
+
+CLASS mi_clase
+BEGIN
+    USHORTINT atributo1;
+END;
+
+mi_clase a1,a2;
+mi_clase a1;
+
+
+BEGIN
+    POUT(' Hola mundo desde el compilador ');
+
+END;
