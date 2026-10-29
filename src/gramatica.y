@@ -92,7 +92,7 @@ declarative_sentence
                                                             boolean isPrimitive = typeName.equals("USHORTINT") || typeName.equals("DOUBLEF");
                                                             if (!isPrimitive) {
                                                                 SymbolTableEntry classEntry = SymbolTable.getEntry(typeName);
-                                                                if (!"clase".equals(classEntry.getUse())) {
+                                                                if (!"nombre de clase".equals(classEntry.getUse())) {
                                                                     reportErrorInLine($1.obj, "El tipo '" + typeName + "' no es un tipo válido o no está declarado.");
                                                                     break;
                                                                 }
@@ -332,14 +332,18 @@ class_header
                                                                                         Token idToken = (Token) $2.obj;
                                                                                         SymbolTableEntry classEntry = SymbolTable.getEntry(idToken.getLexeme());
 
-                                                                                        classEntry.setUse("clase");
-                                                                                        classEntry.setType("CLASE");
+                                                                                        if (classEntry.getUse()!= null){
+                                                                                            registerSyntaxError("Error Semántico: La variable '" + classEntry.getLexeme() + "' ya ha sido declarada anteriormente."); 
+                                                                                            break;
+                                                                                        } else {
+                                                                                        classEntry.setUse("nombre de clase");
                                                                                         classEntry.setClassAttributes(new ArrayList<SymbolTableEntry>());
                                                                                         classEntry.setClassMethods(new HashMap<String, SymbolTableEntry>());
                                                                                         classEntry.setInheritsFrom(new ArrayList<String>());
 
                                                                                         currentClass = classEntry; // Marca cuál es la clase actual
                                                                                         $$ = new ParserVal(idToken);
+                                                                                        }
                                                                                     }
     ;
 
@@ -349,7 +353,7 @@ index
     ;
 
 assignation
-    : ID ASSIG expression ';' %prec ASSIG                                           {
+    : ID ASSIG expression ';' %prec ASSIG                                           { //Que pasa si ID ya se uso para otra cosa?Nombre de clase? Nombre de variable de otro tipo?
                                                                                         Token idToken = (Token) $1.obj;
                                                                                         model.SymbolTableEntry entry = SymbolTable.getEntry(idToken.getLexeme());
 
