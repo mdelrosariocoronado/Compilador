@@ -20,6 +20,7 @@ public class AS_ID_OR_TPR implements SemanticAction{
         
         // Si es palabra reservada -> devuelve token en AS_TPR_TOKEN
         if (TPR.isPR(lexer.getLexeme())) {
+            lexer.setLexeme(lexer.getLexeme().toUpperCase());
             return AS_TPR_TOKEN.doSemanticActions(c, lexer);
         }
         
