@@ -106,6 +106,11 @@ declarative_sentence
                                                                 } else { 
                                                                     entry.setType(typeName);
                                                                     entry.setUse("variable");
+                                                                    // Si la declaracion esta directamente dentro de una clase (no dentro de un metodo), es un atributo de esa clase
+                                                                    if (currentClass != null && functionStack.isEmpty()) {
+                                                                        ((List<SymbolTableEntry>) currentClass.getClassAttributes()).add(entry);
+                                                                    }
+
                                                                 }
                                                             }
                                                             printValidStructure($1.obj, "Declaracion de variable/s"); 
@@ -115,25 +120,11 @@ declarative_sentence
                                                             // Verificamos que la sentencia EXTENDS esté dentro de una declaración de clase
                                                             if (currentClass != null) {
                                                                 List<String> inherits = (List<String>) currentClass.getInheritsFrom();
-                                                                // Si variables_list devuelve una lista de identificadores (varias clases padres)
-                                                                if ($2.obj instanceof List) {
-                                                                    for (Token itemToken : (List<Token>) $2.obj) {
-                                                                        String parentName = itemToken.getLexeme();
-                                                                        SymbolTableEntry parentEntry = SymbolTable.getEntry(parentName);
-                                                                        // Chequeamos que la clase padre exista en la TS y tenga uso "clase"
-                                                                        if (parentEntry == null || !"clase".equals(parentEntry.getUse())) {
-                                                                            reportErrorInLine($1.obj, " La clase '" + parentName + "' no fue declarada.");
-                                                                        // Evitamos agregar clases repetidas a la lista de herencia
-                                                                        } else if (!inherits.contains(parentName)) {
-                                                                            inherits.add(parentName);
-                                                                        }
-                                                                    }
-                                                                // Si variables_list devuelve un único Token (una sola clase padre)
-                                                                } else if ($2.obj instanceof Token) {
-                                                                    String parentName = ((Token) $2.obj).getLexeme();
-                                                                    SymbolTableEntry parentEntry = SymbolTable.getEntry(parentName);
-                                                                    // Chequeamos que la clase padre exista en la TS y tenga uso "clase"
-                                                                    if (parentEntry == null || !"clase".equals(parentEntry.getUse())) {
+                                                                // variables_list devuelve la lista de entradas de la TS de las clases padres, en orden de declaracion
+                                                                for (SymbolTableEntry parentEntry : (List<SymbolTableEntry>) $2.obj) {
+                                                                    String parentName = parentEntry.getLexeme();
+                                                                    // Chequeamos que la clase padre exista en la TS y tenga uso "nombre de clase"
+                                                                    if (!"nombre de clase".equals(parentEntry.getUse())) {
                                                                         reportErrorInLine($1.obj, " La clase '" + parentName + "' no fue declarada.");
                                                                     // Evitamos agregar clases repetidas a la lista de herencia
                                                                     } else if (!inherits.contains(parentName)) {
@@ -194,33 +185,95 @@ variables_list
     ;
 
 func_declaration
-    : type FUNCTION ID '(' formal_parameters ')' declarative_sentences BEGIN exe_sentences END
+    : func_header declarative_sentences BEGIN exe_sentences END
                                                         {
-                                                            Token typeToken = (Token) $1.obj;
-                                                            Token idToken = (Token) $3.obj;
-                                                            SymbolTableEntry methodEntry = SymbolTable.getEntry(idToken.getLexeme());
+                                                            SymbolTableEntry funcEntry = functionStack.peek();
 
-                                                            methodEntry.setReturnType(typeToken.getLexeme());
-                                                            methodEntry.setParameters($5.obj);
-                                                            methodEntry.setAstRootReference(NodeCast($9.obj));
-                                                        
-                                                            if (currentClass != null) {
-                                                                methodEntry.setUse("metodo");
-                                                                ((Map<String, SymbolTableEntry>) currentClass.getClassMethods())
-                                                                    .put(idToken.getLexeme(), methodEntry); // registra el método declarado dentro de la lista de métodos de la clase actual
-                                                            } else {
-                                                                methodEntry.setUse("funcion");
+                                                            // El cuerpo ejecutable de la funcion es un subarbol independiente del arbol del programa principal:
+                                                            // queda referenciado desde su entrada en la TS y NO se agrega al AST de main.
+                                                            Node functionBody = NodeCast($4.obj);
+                                                            funcEntry.setAstRootReference(functionBody);
+                                                            // Una funcion redeclarada (error) no esta en la TS: no se registra su subarbol para no pisar el de la primera declaracion
+                                                            if (SymbolTable.getEntry(funcEntry.getLexeme()) == funcEntry) {
+                                                                functionASTs.put(funcEntry.getLexeme(), functionBody);
                                                             }
-                                                            $$ = new ParserVal(idToken);
+
+                                                            closeFunction(); // sale del ambito de la funcion
+                                                            $$ = $1;
                                                         }
     /*Errores*/
     | FUNCTION ID '(' formal_parameters ')' declarative_sentences BEGIN exe_sentences END               { reportErrorInLine( $1.obj," Falta el tipo de la funcion.");}
     | type FUNCTION '(' formal_parameters ')' declarative_sentences BEGIN exe_sentences END             { reportErrorInLine( $1.obj," Falta el nombre de la funcion.");}
-    | type FUNCTION ID '(' ')' declarative_sentences BEGIN exe_sentences END                            { reportErrorInLine( $1.obj," Falta de parametros formales en la declaracion de la funcion.");}
-    | type FUNCTION ID formal_parameters ')' declarative_sentences BEGIN exe_sentences END              { reportErrorInLine( $1.obj," Falta el '(' en los parametros de la funcion.");}
-    | type FUNCTION ID '(' formal_parameters ';' declarative_sentences BEGIN exe_sentences END          { reportErrorInLine( $1.obj," Falta el ')' en los parametros de la funcion.");}
-    | type FUNCTION ID '(' formal_parameters ')' declarative_sentences exe_sentences END                { reportErrorInLine( $1.obj," Falta del delimitador 'BEGIN' de la funcion.");}
-    | type FUNCTION ID '(' formal_parameters ')' declarative_sentences BEGIN exe_sentences error        { reportErrorInLine( $1.obj," Falta del delimitador 'END' de la funcion.");  yyerrflag = 0; }
+    | func_name '(' ')' declarative_sentences BEGIN exe_sentences END                                   { reportErrorInLine( $1.obj," Falta de parametros formales en la declaracion de la funcion."); closeFunction(); }
+    | func_name formal_parameters ')' declarative_sentences BEGIN exe_sentences END                     { reportErrorInLine( $1.obj," Falta el '(' en los parametros de la funcion."); closeFunction(); }
+    | func_name '(' formal_parameters ';' declarative_sentences BEGIN exe_sentences END                 { reportErrorInLine( $1.obj," Falta el ')' en los parametros de la funcion."); closeFunction(); }
+    | func_header declarative_sentences exe_sentences END                                               { reportErrorInLine( $1.obj," Falta del delimitador 'BEGIN' de la funcion."); closeFunction(); }
+    | func_header declarative_sentences BEGIN exe_sentences error                                       { reportErrorInLine( $1.obj," Falta del delimitador 'END' de la funcion.");  yyerrflag = 0; closeFunction(); }
+    ;
+
+/* Encabezado completo de la funcion: nombre + parametros formales */
+func_header
+    : func_name '(' formal_parameters ')'               {
+                                                            // Registra en la TS la lista ORDENADA de parametros formales (cada entrada tiene su nombre y su tipo).
+                                                            // Se guarda aca (y no al final del END) para que una llamada recursiva dentro del cuerpo ya conozca los parametros.
+                                                            SymbolTableEntry funcEntry = functionStack.peek();
+                                                            if ($3.obj instanceof List) {
+                                                                funcEntry.setParameters($3.obj);
+                                                            }
+                                                            $$ = $1;
+                                                        }
+    ;
+
+/* Nombre de la funcion: se registra con name mangling en el ambito actual y recien despues se abre el ambito propio de la funcion */
+func_name
+    : type FUNCTION ID                                  {
+                                                            Token typeToken = (Token) $1.obj;
+                                                            Token idToken = (Token) $3.obj;
+                                                            String typeName = typeToken.getLexeme();
+                                                            String funcName = idToken.getLexeme();
+
+                                                            // El tipo de retorno debe ser primitivo o una clase declarada
+                                                            boolean isPrimitive = typeName.equals("USHORTINT") || typeName.equals("DOUBLEF");
+                                                            if (!isPrimitive) {
+                                                                SymbolTableEntry classEntry = SymbolTable.getEntry(typeName);
+                                                                if (classEntry == null || !"nombre de clase".equals(classEntry.getUse())) {
+                                                                    reportErrorInLine(typeToken, " El tipo de retorno '" + typeName + "' no es un tipo valido o no esta declarado.");
+                                                                }
+                                                            }
+
+                                                            // Name mangling: la funcion pertenece al ambito donde se declara (ej: aa:main). Los parametros y
+                                                            // las variables locales llevaran el ambito de la propia funcion (ej: x:main:aa).
+                                                            String mangledName = scope.mangling(funcName);
+                                                            SymbolTableEntry funcEntry = new SymbolTableEntry(mangledName, null);
+                                                            boolean isMethod = (currentClass != null && functionStack.isEmpty());
+
+                                                            funcEntry.setReturnType(typeName);
+                                                            funcEntry.setParameters(new ArrayList<SymbolTableEntry>());
+                                                            if (isMethod) {
+                                                                funcEntry.setUse("metodo");
+                                                            } else {
+                                                                funcEntry.setUse("funcion");
+                                                            }
+
+                                                            // Se permite el mismo nombre en distintos ambitos, pero no dos veces en el mismo
+                                                            String scopeName = funcName;
+                                                            if (scope.isLocal(funcName)) {
+                                                                reportErrorInLine(idToken, " Error Semantico: La funcion '" + funcName + "' ya fue declarada en este ambito.");
+                                                                // El cuerpo se analiza igual, pero en un ambito aparte para que sus parametros no choquen con los de la primera declaracion
+                                                                scopeName = funcName + "#redeclarada";
+                                                            } else {
+                                                                SymbolTable.putEntry(mangledName, funcEntry);
+                                                                if (isMethod) {
+                                                                    // registra el metodo en la lista de metodos de la clase actual
+                                                                    ((Map<String, SymbolTableEntry>) currentClass.getClassMethods()).put(funcName, funcEntry);
+                                                                }
+                                                            }
+                                                            SymbolTable.releaseRawEntry(funcName); // el lexema sin ambito que cargo el lexico ya no se usa
+
+                                                            functionStack.push(funcEntry);
+                                                            scope.newScope(scopeName); // abre el ambito de la funcion: desde aca hasta su END
+                                                            $$ = new ParserVal(idToken);
+                                                        }
     ;
 
 formal_parameters
@@ -247,18 +300,12 @@ formal_parameter
     : primitive_type ID                                 {
                                                             Token typeToken = (Token) $1.obj;
                                                             Token idToken = (Token) $2.obj;
-                                                            SymbolTableEntry paramEntry = SymbolTable.getEntry(idToken.getLexeme());
-                                                            paramEntry.setUse("parametro");
-                                                            paramEntry.setType(typeToken.getLexeme());
-                                                            $$ = new ParserVal(paramEntry);
+                                                            $$ = new ParserVal(registerParameter(typeToken.getLexeme(), idToken));
                                                         }
     | ID ID                                             {
                                                             Token typeToken = (Token) $1.obj;
                                                             Token idToken = (Token) $2.obj;
-                                                            SymbolTableEntry paramEntry = SymbolTable.getEntry(idToken.getLexeme());
-                                                            paramEntry.setUse("parametro");
-                                                            paramEntry.setType(typeToken.getLexeme());
-                                                            $$ = new ParserVal(paramEntry);
+                                                            $$ = new ParserVal(registerParameter(typeToken.getLexeme(), idToken));
                                                         }
     /*Errores*/
     | primitive_type                                                                                    { reportErrorInLine( $1.obj," Falta de nombre de parametro formal en declaracion de funcion."); }
@@ -320,17 +367,18 @@ return
     ;
 
 class_declaration
-    : class_header declarative_sentences END            { currentClass = null; $$ = $1; }
+    : class_header declarative_sentences END            { currentClass = null; scope.exitScope(); $$ = $1; }
     /*Errores*/
     | CLASS BEGIN declarative_sentences END             { reportErrorInLine( $1.obj," Falta el nombre de la clase.");}
     | CLASS ID error ';' declarative_sentences END      { reportErrorInLine( $1.obj," Falta del delimitador 'BEGIN' de la clase.");}
-    | class_header declarative_sentences error          { reportErrorInLine( $1.obj," Falta del delimitador 'END' de la clase.");  yyerrflag = 0; currentClass = null; }
+    | class_header declarative_sentences error          { reportErrorInLine( $1.obj," Falta del delimitador 'END' de la clase.");  yyerrflag = 0; currentClass = null; scope.exitScope(); }
     ;
 
 class_header
     : CLASS ID BEGIN                                                                {
                                                                                         Token idToken = (Token) $2.obj;
                                                                                         SymbolTableEntry classEntry = SymbolTable.getEntry(idToken.getLexeme());
+                                                                                        scope.newScope(idToken.getLexeme()); // ambito de la clase: sus metodos se registran como metodo:main:clase
 
                                                                                         if (classEntry.getUse()!= null){
                                                                                             registerSyntaxError("Error Semántico: La variable '" + classEntry.getLexeme() + "' ya ha sido declarada anteriormente."); 
@@ -456,7 +504,7 @@ factor
                                                                                         SymbolTableEntry classEntry = SymbolTable.getEntry(objEntry.getType());
 
                                                                                         // Verificamos que el identificador izquierdo sea una instancia de una clase declarada
-                                                                                        if (classEntry == null || !"clase".equals(classEntry.getUse())) {
+                                                                                        if (classEntry == null || !"nombre de clase".equals(classEntry.getUse())) {
                                                                                             reportErrorInLine(objToken, " '" + objToken.getLexeme() + "' no es una instancia de una clase declarada.");
                                                                                             $$ = new ParserVal(new Leaf(objEntry));
                                                                                         } else {
@@ -610,6 +658,46 @@ private static final java.math.BigDecimal MAX_DOUBLEF_NEG = new java.math.BigDec
 private Scope scope = new Scope();
 private Node rootAST;
 private SymbolTableEntry currentClass = null;
+
+// Funciones abiertas (la de arriba es la que se esta declarando). Es una pila porque las funciones pueden anidarse (aa contiene aaa)
+private Deque<SymbolTableEntry> functionStack = new ArrayDeque<>();
+
+// Subarbol independiente con el cuerpo ejecutable de cada funcion/metodo (nombre con ambito -> raiz del subarbol), en orden de declaracion
+private Map<String, Node> functionASTs = new LinkedHashMap<>();
+
+// Registra un parametro formal en la TS con name mangling del ambito de la funcion actual (ej: x:main:aa).
+// Informa error si ya hay un parametro con ese nombre en la misma funcion.
+private SymbolTableEntry registerParameter(String typeName, Token idToken) {
+    String paramName = idToken.getLexeme();
+    String mangledName = scope.mangling(paramName);
+    SymbolTableEntry paramEntry = new SymbolTableEntry(mangledName, null);
+    paramEntry.setUse("parametro");
+    paramEntry.setType(typeName);
+
+    if (scope.isLocal(paramName)) {
+        reportErrorInLine(idToken, " Error Semantico: El parametro '" + paramName + "' ya fue declarado en este ambito.");
+    } else {
+        SymbolTable.putEntry(mangledName, paramEntry);
+    }
+    SymbolTable.releaseRawEntry(paramName); // el lexema sin ambito que cargo el lexico ya no se usa
+    return paramEntry;
+}
+
+// Cierra la funcion que se estaba declarando: la saca de la pila y vuelve al ambito que la contiene
+private void closeFunction() {
+    if (!functionStack.isEmpty()) {
+        functionStack.pop();
+    }
+    scope.exitScope();
+}
+
+// Imprime los subarboles independientes del cuerpo de cada funcion/metodo
+public void printFunctionASTs(java.io.PrintStream out) {
+    for (Map.Entry<String, Node> function : functionASTs.entrySet()) {
+        out.println("\nFUNCION " + function.getKey());
+        function.getValue().print(out, "");
+    }
+}
 
 
 
@@ -829,6 +917,7 @@ public void saveAST (String path){
         try (java.io.PrintStream fileAST = new java.io.PrintStream(new java.io.FileOutputStream(file))) {
             fileAST.println("ARBOL SINTACTICO INTERMEDIO (AST)");
             this.rootAST.print(fileAST, ""); // Llama a la impresión recursiva polimórfica en los nodos
+            printFunctionASTs(fileAST); // subarboles independientes de las funciones
         }
         System.out.println("[INFO] Arbol Sintactico guardado en: " + path);
 

@@ -86,6 +86,7 @@ public class Main {
             if(rootAST != null && resultSintacticAnalyse == 0 && !parser.hasErrors()){
                 
                 rootAST.print(""); //imprimir en consola
+                parser.printFunctionASTs(System.out); //subarboles independientes de cada funcion
                 parser.saveAST("salidas/arbol_sintactico.txt"); //cargar al txt
 
             } else {
