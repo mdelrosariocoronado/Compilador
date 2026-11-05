@@ -435,13 +435,13 @@ arith_expr
                                                                                         Node left = NodeCast($1.obj);
                                                                                         Node right = NodeCast($3.obj);
                                                                                         
-                                                                                        $$ = buildArithOp($2.obj, "+", left, right);
+                                                                                        $$ = buildArithOp($2.obj, left, right);
                                                                                     }
     | arith_expr '-' term                                                           {
                                                                                         Node left = NodeCast($1.obj);
                                                                                         Node right = NodeCast($3.obj);
 
-                                                                                        $$ = buildArithOp($2.obj, "-", left, right);
+                                                                                        $$ = buildArithOp($2.obj, left, right);
                                                                                     }
     | term %prec '='                                                                { 
                                                                                     $$ = $1; /* propagacion del ast, es como pasar el puntero */
@@ -459,13 +459,13 @@ term
                                                                                         Node left = NodeCast($1.obj);
                                                                                         Node right = NodeCast($3.obj);
 
-                                                                                        $$ = buildArithOp($2.obj, "*", left, right);
+                                                                                        $$ = buildArithOp($2.obj, left, right);
                                                                                     }
     | term '/' factor                                                               {
                                                                                         Node left = NodeCast($1.obj);
                                                                                         Node right = NodeCast($3.obj);
 
-                                                                                        $$ = buildArithOp($2.obj, "/", left, right);
+                                                                                        $$ = buildArithOp($2.obj, left, right);
                                                                                     }
     | factor                                                                        { 
                                                                                     $$ = $1; 
@@ -950,16 +950,24 @@ private Node NodeCast(Object obj){
     return null;
 }
 
-private ParserVal buildArithOp(Object opToken, String op, Node left, Node right) {
+private ParserVal buildArithOp(Object op, Node left, Node right) {
+    // Protección contra errores sintácticos previos en los operandos
+    if (left == null || right == null) {
+        return new ParserVal(null);
+    }
+
+    Token opToken = (Token) op;
+    String symbOp = (opToken != null) ? opToken.getLexeme() : "+";    
+
     DataType typeResult = CompatibilityMatrix.getArithmeticType(
         DataType.of(left.getType()),
         DataType.of(right.getType())
     );
     if (typeResult == DataType.ERROR) {
-        reportErrorInLine(opToken, "Tipos incompatibles en '" + op + "'.");
+        reportSemanticError(opToken, "Tipos incompatibles en '" + symbOp + "'.");
         return new ParserVal(null);
     }
-    return new ParserVal(new Operation(op, typeResult.name(), left, right));
+    return new ParserVal(new Operation(symbOp, typeResult.name(), left, right));
 }
 
 public void saveAST (String path){
