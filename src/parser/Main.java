@@ -63,7 +63,7 @@ public class Main {
 
 
     
-            if (resultSintacticAnalyse==0 && !parser.hasErrors()){
+            if (resultSintacticAnalyse==0 && !parser.hasSyntaxErrors()){
                 System.out.println("\n[EXITO] La compilacion finalizo sin errores sintacticos.");
             } else {
                 System.out.println("\n> ERRORES SINTACTICOS DETECTADOS ("+ parser.getSyntaxErrors().size()  + ") \n");
@@ -73,6 +73,17 @@ public class Main {
             }  
             // manejo de errores sintacticos
             parser.saveSyntaxErrors("salidas/errores_sintacticos.txt");
+
+            if (!parser.hasSemanticErrors()) {
+                System.out.println("\n[EXITO] La compilacion finalizo sin errores semanticos.");
+            } else {
+                System.out.println("\n> ERRORES SEMANTICOS DETECTADOS (" + parser.getSemanticErrors().size() + ") \n");
+                for (String err : parser.getSemanticErrors()) {
+                    System.err.println(err);
+                }
+            }
+            // manejo de errores semanticos
+            parser.saveSemanticErrors("salidas/errores_semanticos.txt");
                 
             System.out.println("________________________________________________");
             System.out.println("  CÓDIGO INTERMEDIO: ARBOL SINTACTICO (AST)");

@@ -798,6 +798,9 @@ private Lexer lexer;
 //guardar errores sintacticos
 private java.util.List<String> syntaxErrors = new java.util.ArrayList<>();
 
+//guardar errores semanticos
+private java.util.List<String> semanticErrors = new java.util.ArrayList<>();
+
 //manejo de errores de 'error' y los propios mensajes que creamos
 public boolean customErrorMade;
 
@@ -829,7 +832,7 @@ private SymbolTableEntry registerParameter(String typeName, Token idToken) {
     paramEntry.setType(typeName);
 
     if (scope.isLocal(paramName)) {
-        reportErrorInLine(idToken, " Error Semantico: El parametro '" + paramName + "' ya fue declarado en este ambito.");
+        reportSemanticError(idToken, "El parametro '" + paramName + "' ya fue declarado en este ambito.");
     } else {
         SymbolTable.putEntry(mangledName, paramEntry);
     }
@@ -958,6 +961,27 @@ public void registerSyntaxError(int line, String desc) {
 
 }
 
+// Reporta un error semantico tomando el numero de linea del token (o la linea actual del lexer)
+private void reportSemanticError(Object symbolObj, String msg) {
+    int startLine = getLineToken(symbolObj);
+    registerSemanticError(startLine, msg);
+}
+
+// Registra e imprime un error semantico en su propia lista
+public void registerSemanticError(int line, String desc) {
+    if (line <= 0 && lexer != null) {
+        line = lexer.getCurrentLine();
+    }
+    currentSentenceHasError = true;
+    String errorMsg = String.format("[ERROR SEMÁNTICO] Línea %d: %s", line, desc);
+    System.err.println(errorMsg);
+    semanticErrors.add(errorMsg);
+}
+
+public void registerSemanticError(String desc) {
+    registerSemanticError((lexer != null) ? lexer.getCurrentLine() : -1, desc);
+}
+
 
 // Codigo para situaciones especificas  
 
@@ -978,8 +1002,20 @@ public java.util.List<String> getSyntaxErrors() {
     return syntaxErrors;
 }
 
-public boolean hasErrors() {
+public java.util.List<String> getSemanticErrors() {
+    return semanticErrors;
+}
+
+public boolean hasSyntaxErrors() {
     return !syntaxErrors.isEmpty();
+}
+
+public boolean hasSemanticErrors() {
+    return !semanticErrors.isEmpty();
+}
+
+public boolean hasErrors() {
+    return !syntaxErrors.isEmpty() || !semanticErrors.isEmpty();
 }
 
 
@@ -1099,7 +1135,22 @@ public void saveSyntaxErrors(String path) {
         System.err.println("Error al escribir errores sintácticos: " + e.getMessage());
     }
 }
-//#line 1030 "Parser.java"
+
+public void saveSemanticErrors(String path) {
+    try (java.io.PrintWriter writer = new java.io.PrintWriter(path)) {
+        if (semanticErrors.isEmpty()) {
+            writer.println("No se detectaron errores semánticos.");
+        } else {
+            for (String err : semanticErrors) {
+                writer.println(err);
+            }
+            System.out.println("\n[INFO] Errores semánticos guardados en: " + path);
+        }
+    } catch (java.io.IOException e) {
+        System.err.println("Error al escribir errores semánticos: " + e.getMessage());
+    }
+}
+//#line 1081 "Parser.java"
 //###############################################################
 // method: yylexdebug : check lexer state
 //###############################################################
@@ -1306,7 +1357,7 @@ case 11:
                                                             if (!isPrimitive) {
                                                                 SymbolTableEntry classEntry = SymbolTable.getEntry(typeName);
                                                                 if (!"nombre de clase".equals(classEntry.getUse())) {
-                                                                    reportErrorInLine(val_peek(2).obj, "El tipo '" + typeName + "' no es un tipo válido o no está declarado.");
+                                                                    reportSemanticError(val_peek(2).obj, "El tipo '" + typeName + "' no es un tipo válido o no está declarado.");
                                                                     break;
                                                                 }
                                                             }
@@ -1315,7 +1366,7 @@ case 11:
                                                             List<SymbolTableEntry> varList = (List<SymbolTableEntry>) val_peek(1).obj;
                                                             for (SymbolTableEntry entry : varList) {
                                                                 if (entry.getType() != null) { 
-                                                                    registerSyntaxError("Error Semántico: La variable '" + entry.getLexeme() + "' ya ha sido declarada anteriormente."); 
+                                                                    registerSemanticError("La variable '" + entry.getLexeme() + "' ya ha sido declarada anteriormente."); 
                                                                 } else { 
                                                                     entry.setType(typeName);
                                                                     entry.setUse("variable");
@@ -1344,14 +1395,14 @@ case 13:
                                                                     String parentName = parentEntry.getLexeme();
                                                                     /* Chequeamos que la clase padre exista en la TS y tenga uso "nombre de clase"*/
                                                                     if (!"nombre de clase".equals(parentEntry.getUse())) {
-                                                                        reportErrorInLine(val_peek(2).obj, " La clase '" + parentName + "' no fue declarada.");
+                                                                        reportSemanticError(val_peek(2).obj, "La clase '" + parentName + "' no fue declarada.");
                                                                     /* Evitamos agregar clases repetidas a la lista de herencia*/
                                                                     } else if (!inherits.contains(parentName)) {
                                                                         inherits.add(parentName);
                                                                     }
                                                                 }
                                                             } else {
-                                                                reportErrorInLine(val_peek(2).obj, " La sentencia 'EXTENDS' solo puede usarse dentro de una clase.");
+                                                                reportSemanticError(val_peek(2).obj, "La sentencia 'EXTENDS' solo puede usarse dentro de una clase.");
                                                             }
                                                             printValidStructure(val_peek(2).obj, "Declaracion de herencia (EXTENDS)");
                                                         }
@@ -1497,7 +1548,7 @@ case 40:
                                                             if (!isPrimitive) {
                                                                 SymbolTableEntry classEntry = SymbolTable.getEntry(typeName);
                                                                 if (classEntry == null || !"nombre de clase".equals(classEntry.getUse())) {
-                                                                    reportErrorInLine(typeToken, " El tipo de retorno '" + typeName + "' no es un tipo valido o no esta declarado.");
+                                                                    reportSemanticError(typeToken, "El tipo de retorno '" + typeName + "' no es un tipo valido o no esta declarado.");
                                                                 }
                                                             }
 
@@ -1518,7 +1569,7 @@ case 40:
                                                             /* Se permite el mismo nombre en distintos ambitos, pero no dos veces en el mismo*/
                                                             String scopeName = funcName;
                                                             if (scope.isLocal(funcName)) {
-                                                                reportErrorInLine(idToken, " Error Semantico: La funcion '" + funcName + "' ya fue declarada en este ambito.");
+                                                                reportSemanticError(idToken, "La funcion '" + funcName + "' ya fue declarada en este ambito.");
                                                                 /* El cuerpo se analiza igual, pero en un ambito aparte para que sus parametros no choquen con los de la primera declaracion*/
                                                                 scopeName = funcName + "#redeclarada";
                                                             } else {
@@ -1673,7 +1724,7 @@ case 72:
                                                                                         scope.newScope(idToken.getLexeme()); /* ambito de la clase: sus metodos se registran como metodo:main:clase*/
 
                                                                                         if (classEntry.getUse()!= null){
-                                                                                            registerSyntaxError("Error Semántico: La variable '" + classEntry.getLexeme() + "' ya ha sido declarada anteriormente."); 
+                                                                                            registerSemanticError("La variable '" + classEntry.getLexeme() + "' ya ha sido declarada anteriormente."); 
                                                                                             break;
                                                                                         } else {
                                                                                         classEntry.setUse("nombre de clase");
@@ -1862,13 +1913,13 @@ case 107:
 
                                                                                         /* Verificamos que el identificador izquierdo sea una instancia de una clase declarada*/
                                                                                         if (classEntry == null || !"nombre de clase".equals(classEntry.getUse())) {
-                                                                                            reportErrorInLine(objToken, " '" + objToken.getLexeme() + "' no es una instancia de una clase declarada.");
+                                                                                            reportSemanticError(objToken, "'" + objToken.getLexeme() + "' no es una instancia de una clase declarada.");
                                                                                             yyval = new ParserVal(new Leaf(objEntry));
                                                                                         } else {
                                                                                             /* Buscamos el atributo en la clase propia o en las clases heredadas según el orden de EXTENDS*/
                                                                                             SymbolTableEntry attrEntry = SymbolTable.findAttribute(classEntry, attrToken.getLexeme());
                                                                                             if (attrEntry == null) {
-                                                                                                reportErrorInLine(attrToken, " El atributo '" + attrToken.getLexeme() + "' no existe en la clase '" + classEntry.getLexeme() + "' ni en su jerarquia.");
+                                                                                                reportSemanticError(attrToken, "El atributo '" + attrToken.getLexeme() + "' no existe en la clase '" + classEntry.getLexeme() + "' ni en su jerarquia.");
                                                                                                 yyval = new ParserVal(new Leaf(objEntry));
                                                                                             } else {
                                                                                                 Node left = new Leaf(objEntry);
@@ -2044,7 +2095,7 @@ case 156:
 //#line 634 "src/gramatica.y"
 { reportErrorInLine( val_peek(2).obj," Falta de ';' luego de la palabra 'END' en el bloque de sentencias.");}
 break;
-//#line 1970 "Parser.java"
+//#line 2021 "Parser.java"
 //########## END OF USER-SUPPLIED ACTIONS ##########
     }//switch
     //#### Now let's reduce... ####
