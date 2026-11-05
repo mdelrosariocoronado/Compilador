@@ -386,12 +386,14 @@ arith_expr
                                                                                     {
                                                                                         Node left = NodeCast($1.obj);
                                                                                         Node right = NodeCast($3.obj);
-                                                                                        $$ = new ParserVal(new Operation("+", left, right));
+                                                                                        
+                                                                                        $$ = buildArithOp($2.obj, "+", left, right);
                                                                                     }
     | arith_expr '-' term                                                           {
                                                                                         Node left = NodeCast($1.obj);
                                                                                         Node right = NodeCast($3.obj);
-                                                                                        $$ = new ParserVal(new Operation("-", left, right));
+
+                                                                                        $$ = buildArithOp($2.obj, "-", left, right);
                                                                                     }
     | term %prec '='                                                                { 
                                                                                     $$ = $1; /* propagacion del ast, es como pasar el puntero */
@@ -408,12 +410,14 @@ term
     : term '*' factor                                                               {
                                                                                         Node left = NodeCast($1.obj);
                                                                                         Node right = NodeCast($3.obj);
-                                                                                        $$ = new ParserVal(new Operation("*", left, right));
+
+                                                                                        $$ = buildArithOp($2.obj, "*", left, right);
                                                                                     }
     | term '/' factor                                                               {
                                                                                         Node left = NodeCast($1.obj);
                                                                                         Node right = NodeCast($3.obj);
-                                                                                        $$ = new ParserVal(new Operation("/", left, right));
+
+                                                                                        $$ = buildArithOp($2.obj, "/", left, right);
                                                                                     }
     | factor                                                                        { 
                                                                                     $$ = $1; 
@@ -820,6 +824,18 @@ private Node NodeCast(Object obj){
         return (Node) obj;
     }
     return null;
+}
+
+private ParserVal buildArithOp(Object opToken, String op, Node left, Node right) {
+    DataType typeResult = CompatibilityMatrix.getArithmeticType(
+        DataType.of(left.getType()),
+        DataType.of(right.getType())
+    );
+    if (typeResult == DataType.ERROR) {
+        reportErrorInLine(opToken, "Tipos incompatibles en '" + op + "'.");
+        return new ParserVal(null);
+    }
+    return new ParserVal(new Operation(op, typeResult.name(), left, right));
 }
 
 public void saveAST (String path){

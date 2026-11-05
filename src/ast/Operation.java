@@ -14,6 +14,12 @@ public class Operation extends Node {
         this.right = right;
     }
 
+    public Operation(String op,String type, Node left, Node right) {
+        super(op,type);
+        this.left = left;
+        this.right = right;
+    }
+
     public Node getLeft() { 
         return left; 
     }
