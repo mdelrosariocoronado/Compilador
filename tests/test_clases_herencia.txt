@@ -1,0 +1,31 @@
+test_clases
+
+CLASS clase_padre
+BEGIN
+    USHORTINT attr_padre;
+END;
+
+CLASS clase_hija
+BEGIN
+    DOUBLEF attr_hija;
+    EXTENDS clase_padre;
+
+    DOUBLEF FUNCTION sumar(DOUBLEF a, USHORTINT b)
+    BEGIN
+        a := 1.0 + 2.5;
+        RET (a);
+    END;
+END;
+
+USHORTINT FUNCTION func_global(USHORTINT p)
+BEGIN
+    p := 2$us;
+    RET (p);
+END;
+
+BEGIN
+    p := 1$us + 3$us;
+    IF (p > 2$us)
+        a := 1.0;
+    END_IF;
+END;
