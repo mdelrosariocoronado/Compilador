@@ -1,0 +1,47 @@
+prog_funciones_err
+
+{{ Error: funcion redeclarada en el mismo ambito }}
+USHORTINT FUNCTION f(USHORTINT x)
+BEGIN
+    x := 1$us;
+    RET (x);
+END;
+
+USHORTINT FUNCTION f(USHORTINT x)
+BEGIN
+    x := 2$us;
+    RET (x);
+END;
+
+{{ Error: parametro duplicado }}
+USHORTINT FUNCTION g(USHORTINT x, DOUBLEF x)
+BEGIN
+    x := 3$us;
+    RET (x);
+END;
+
+{{ Error: tipo de retorno que no es una clase declarada }}
+no_existe FUNCTION h(USHORTINT x)
+BEGIN
+    x := 4$us;
+    RET (x);
+END;
+
+{{ Error: metodo redeclarado en la misma clase }}
+CLASS ca
+BEGIN
+    USHORTINT FUNCTION m(USHORTINT p)
+    BEGIN
+        p := 5$us;
+        RET (p);
+    END;
+    USHORTINT FUNCTION m(USHORTINT p)
+    BEGIN
+        p := 6$us;
+        RET (p);
+    END;
+END;
+
+BEGIN
+    POUT('fin');
+END;

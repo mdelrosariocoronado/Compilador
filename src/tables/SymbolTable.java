@@ -59,6 +59,18 @@ public class SymbolTable {
         table.remove(lexeme);
     }
 
+    // Libera una referencia al lexema sin ambito que cargo el lexico, cuando el simbolo
+    // pasa a registrarse con name mangling (ej: x -> x:main:aa). Si nadie mas lo referencia, se elimina de la TS.
+    public static void releaseRawEntry(String lexeme) {
+        SymbolTableEntry raw = table.get(lexeme);
+        if (raw == null) return;
+        if (raw.getRefCount() <= 1) {
+            table.remove(lexeme);
+        } else {
+            raw.decrementRef();
+        }
+    }
+
     // Tema 30: Busca un atributo primero en la clase del objeto
     // y, si no está, recorre recursivamente las clases padres en el orden de la lista de herencia
     public static SymbolTableEntry findAttribute(SymbolTableEntry classEntry, String attrName) {
