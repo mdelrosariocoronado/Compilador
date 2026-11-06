@@ -10,7 +10,9 @@ import lexer.Lexer;
 import model.SymbolTableEntry;
 import model.Token;
 
-import semantic.Scope;;
+import semantic.CompatibilityMatrix;
+import semantic.DataType;
+import semantic.Scope;
 
 public class SymbolTable {
 
@@ -145,6 +147,54 @@ public class SymbolTable {
             }
         }
         return result;
+    }
+
+    // Tema 25: Determina si dos clases poseen la misma estructura (o estructuras compatibles segun las reglas
+    // de compatibilidad del lenguaje) para permitir la asignacion directa entre instancias de distintas clases.
+    public static boolean areStructurallyCompatible(SymbolTableEntry destClass, SymbolTableEntry srcClass) {
+        if (destClass == null || srcClass == null) {
+            return false;
+        }
+        if (destClass == srcClass) {
+            return true;
+        }
+
+        List<SymbolTableEntry> destAttrs = getAllAttributes(destClass);
+        List<SymbolTableEntry> srcAttrs = getAllAttributes(srcClass);
+
+        if (destAttrs.size() != srcAttrs.size()) {
+            return false;
+        }
+
+        for (int i = 0; i < destAttrs.size(); i++) {
+            String destType = destAttrs.get(i).getType();
+            String srcType = srcAttrs.get(i).getType();
+            if (destType == null || srcType == null) {
+                return false;
+            }
+
+            SymbolTableEntry destAttrClass = getEntry(destType);
+            SymbolTableEntry srcAttrClass = getEntry(srcType);
+            boolean destIsClass = destAttrClass != null && "nombre de clase".equals(destAttrClass.getUse());
+            boolean srcIsClass = srcAttrClass != null && "nombre de clase".equals(srcAttrClass.getUse());
+
+            if (destIsClass && srcIsClass) {
+                if (!areStructurallyCompatible(destAttrClass, srcAttrClass)) {
+                    return false;
+                }
+            } else if (!destIsClass && !srcIsClass) {
+                DataType result = CompatibilityMatrix.getAssignmentType(
+                    DataType.of(destType),
+                    DataType.of(srcType)
+                );
+                if (result == DataType.ERROR) {
+                    return false;
+                }
+            } else {
+                return false;
+            }
+        }
+        return true;
     }
 
     public static void printTableContents() {

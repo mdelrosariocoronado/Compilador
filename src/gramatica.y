@@ -405,12 +405,44 @@ index
 assignation
     : ID ASSIG expression ';' %prec ASSIG                                           { //Que pasa si ID ya se uso para otra cosa?Nombre de clase? Nombre de variable de otro tipo?
                                                                                         Token idToken = (Token) $1.obj;
-                                                                                        model.SymbolTableEntry entry = SymbolTable.getEntry(idToken.getLexeme());
+                                                                                        model.SymbolTableEntry entry = SymbolTable.checkScope(idToken.getLexeme(), scope);
+                                                                                        if (entry == null) {
+                                                                                            entry = SymbolTable.getEntry(idToken.getLexeme());
+                                                                                        }
 
                                                                                         Node left = new Leaf(entry);
                                                                                         Node right = NodeCast($3.obj);
 
-                                                                                        $$ = new ParserVal(new Operation(":=", left, right));
+                                                                                        // TEMA 25: Chequeo de asignacion cuando interviene una clase o instancia de clase
+                                                                                        if (entry != null && "nombre de clase".equals(entry.getUse())) {
+                                                                                            reportSemanticError(idToken, "'" + idToken.getLexeme() + "' es un nombre de clase, no una instancia.");
+                                                                                        } else {
+                                                                                            SymbolTableEntry leftClass = null;
+                                                                                            if (left.getType() != null) {
+                                                                                                leftClass = SymbolTable.getEntry(left.getType());
+                                                                                            }
+                                                                                            boolean leftIsClass = leftClass != null && "nombre de clase".equals(leftClass.getUse());
+
+                                                                                            SymbolTableEntry rightClass = null;
+                                                                                            if (right != null && right.getType() != null) {
+                                                                                                rightClass = SymbolTable.getEntry(right.getType());
+                                                                                            }
+                                                                                            boolean rightIsClass = rightClass != null && "nombre de clase".equals(rightClass.getUse());
+
+                                                                                            if (leftIsClass && rightIsClass) {
+                                                                                                if (!SymbolTable.areStructurallyCompatible(leftClass, rightClass)) {
+                                                                                                    reportSemanticError(idToken, "Asignacion estructural invalida: la clase '" + leftClass.getLexeme() + "' y la clase '" + rightClass.getLexeme() + "' no poseen la misma estructura.");
+                                                                                                }
+                                                                                            } else if (leftIsClass && right != null && right.getType() != null) {
+                                                                                                reportSemanticError(idToken, "Incompatibilidad de tipos en asignacion: no se puede asignar una expresion de tipo '" + right.getType() + "' a la instancia '" + idToken.getLexeme() + "' de clase '" + leftClass.getLexeme() + "'.");
+                                                                                            } else if (rightIsClass && left.getType() != null) {
+                                                                                                reportSemanticError(idToken, "Incompatibilidad de tipos en asignacion: no se puede asignar una instancia de la clase '" + rightClass.getLexeme() + "' a la variable '" + idToken.getLexeme() + "' de tipo '" + left.getType() + "'.");
+                                                                                            }
+                                                                                        }
+
+                                                                                        Node assignNode = new Operation(":=", left, right);
+                                                                                        assignNode.setType(left.getType());
+                                                                                        $$ = new ParserVal(assignNode);
                                                                                     }
 
     | ID '[' index ']' '=' expression ';' %prec '=' /* --TEMA 29: indice constante o variable-- */
@@ -493,7 +525,10 @@ term
 factor
     : ID                                                                            {
                                                                                         Token t = (Token) $1.obj;
-                                                                                        model.SymbolTableEntry entry = SymbolTable.getEntry(t.getLexeme());
+                                                                                        model.SymbolTableEntry entry = SymbolTable.checkScope(t.getLexeme(), scope);
+                                                                                        if (entry == null) {
+                                                                                            entry = SymbolTable.getEntry(t.getLexeme());
+                                                                                        }
                                                                                         $$ = new ParserVal(new Leaf(entry));
                                                                                     }
     | CTE                                                                           {
@@ -521,13 +556,13 @@ factor
                                                                                         // Verificamos que el identificador izquierdo sea una instancia de una clase declarada
                                                                                         if (classEntry == null || !"nombre de clase".equals(classEntry.getUse())) {
                                                                                             reportSemanticError(objToken, "'" + objToken.getLexeme() + "' no es una instancia de una clase declarada.");
-                                                                                            $$ = new ParserVal(new Leaf(objEntry));
+                                                                                            $$ = new ParserVal(null);
                                                                                         } else {
                                                                                             // Buscamos el atributo en la clase propia o en las clases heredadas según el orden de EXTENDS
                                                                                             SymbolTableEntry attrEntry = SymbolTable.findAttribute(classEntry, attrToken.getLexeme());
                                                                                             if (attrEntry == null) {
                                                                                                 reportSemanticError(attrToken, "El atributo '" + attrToken.getLexeme() + "' no existe en la clase '" + classEntry.getLexeme() + "' ni en su jerarquia.");
-                                                                                                $$ = new ParserVal(new Leaf(objEntry));
+                                                                                                $$ = new ParserVal(null);
                                                                                             } else {
                                                                                                 Node left = new Leaf(objEntry);
                                                                                                 Node right = new Leaf(attrEntry);
@@ -727,15 +762,14 @@ private Node positionalAccess(Token objToken, Token indexToken) {
     }
     if (objEntry == null || objEntry.getUse() == null) {
         reportSemanticError(objToken, "La variable '" + objToken.getLexeme() + "' no fue declarada o no es visible en este ambito.");
-        return new Leaf(objEntry);
+        return null;
     }
-    Node objLeaf = new Leaf(objEntry);
 
     // 2) El tipo del objeto debe ser una clase declarada
     SymbolTableEntry classEntry = SymbolTable.getEntry(objEntry.getType());
     if (classEntry == null || !"nombre de clase".equals(classEntry.getUse())) {
         reportSemanticError(objToken, "'" + objToken.getLexeme() + "' no es una instancia de una clase declarada.");
-        return objLeaf;
+        return null;
     }
 
     // 3) El indice debe existir; si es un identificador debe ser una variable o un parametro
@@ -746,17 +780,17 @@ private Node positionalAccess(Token objToken, Token indexToken) {
     }
     if (indexEntry == null || (!indexIsConstant && indexEntry.getUse() == null)) {
         reportSemanticError(indexToken, "El indice '" + indexToken.getLexeme() + "' no fue declarado o no es visible en este ambito.");
-        return objLeaf;
+        return null;
     }
     if (!indexIsConstant && !"variable".equals(indexEntry.getUse()) && !"parametro".equals(indexEntry.getUse())) {
         reportSemanticError(indexToken, "El indice '" + indexToken.getLexeme() + "' debe ser una constante o una variable.");
-        return objLeaf;
+        return null;
     }
 
     // 4) El indice debe ser entero (USHORTINT)
     if (!"USHORTINT".equals(indexEntry.getType())) {
         reportSemanticError(indexToken, "El indice del acceso posicional debe ser de tipo entero (USHORTINT).");
-        return objLeaf;
+        return null;
     }
 
     // 5) El indice debe poder determinarse en tiempo de compilacion: el tipo del atributo (atributos heterogeneos) y el rango dependen de el
@@ -767,29 +801,29 @@ private Node positionalAccess(Token objToken, Token indexToken) {
         indexText = indexEntry.getValue().toString();
     } else {
         reportSemanticError(indexToken, "El indice '" + indexToken.getLexeme() + "' debe poder determinarse en tiempo de compilacion (constante o variable COMPTIME).");
-        return objLeaf;
+        return null;
     }
     int position;
     try {
         position = Integer.parseInt(indexText.replace("$us", ""));
     } catch (NumberFormatException e) {
         reportSemanticError(indexToken, "No se pudo determinar el valor entero del indice '" + indexToken.getLexeme() + "'.");
-        return objLeaf;
+        return null;
     }
 
     // 6) Rango [0, N-1], con N = cantidad de atributos propios + heredados de la clase
     List<SymbolTableEntry> attributes = SymbolTable.getAllAttributes(classEntry);
     if (attributes.isEmpty()) {
         reportSemanticError(indexToken, "La clase '" + classEntry.getLexeme() + "' no tiene atributos.");
-        return objLeaf;
+        return null;
     }
     if (position < 0 || position >= attributes.size()) {
         reportSemanticError(indexToken, "Indice " + position + " fuera de rango: la clase '" + classEntry.getLexeme() + "' tiene " + attributes.size() + " atributos (rango valido [0, " + (attributes.size() - 1) + "]).");
-        return objLeaf;
+        return null;
     }
 
     // 7) Nodo del AST con el tipo del atributo resuelto
-    Node left = objLeaf;
+    Node left = new Leaf(objEntry);
     Node right = new Leaf(indexEntry);
     Node accessNode = new Operation("[]", left, right);
     accessNode.setType(attributes.get(position).getType());
