@@ -126,6 +126,8 @@ declarative_sentence
                                                                     // Chequeamos que la clase padre exista en la TS y tenga uso "nombre de clase"
                                                                     if (!"nombre de clase".equals(parentEntry.getUse())) {
                                                                         reportSemanticError($1.obj, "La clase '" + parentName + "' no fue declarada.");
+                                                                    } else if (parentEntry == currentClass) {
+                                                                        reportSemanticError($1.obj, "Una clase no puede heredar de si misma.");
                                                                     // Evitamos agregar clases repetidas a la lista de herencia
                                                                     } else if (!inherits.contains(parentName)) {
                                                                         inherits.add(parentName);
@@ -412,6 +414,15 @@ assignation
                                                                                     }
 
     | ID '[' index ']' '=' expression ';' %prec '=' /* --TEMA 29: indice constante o variable-- */
+                                                                                    {
+                                                                                        Token objToken = (Token) $1.obj;
+                                                                                        Token indexToken = (Token) $3.obj;
+
+                                                                                        Node left = positionalAccess(objToken, indexToken);
+                                                                                        Node right = NodeCast($6.obj);
+
+                                                                                        $$ = new ParserVal(new Operation("=", left, right));
+                                                                                    }
     /*Errores*/
     | ID ASSIG expression                                                           { reportErrorInLine( $1.obj," Falta de ';' al final de la asignacion.");}
     | ID ASSIG ';'                                                                  { reportErrorInLine( $1.obj," Falta de expresion en la sentencia de asignacion.");}
@@ -516,11 +527,17 @@ factor
                                                                                             } else {
                                                                                                 Node left = new Leaf(objEntry);
                                                                                                 Node right = new Leaf(attrEntry);
-                                                                                                $$ = new ParserVal(new Operation(".", left, right));
+                                                                                                Node accessNode = new Operation(".", left, right);
+                                                                                                accessNode.setType(attrEntry.getType()); // el tipo del acceso es el del atributo
+                                                                                                $$ = new ParserVal(accessNode);
                                                                                             }
                                                                                         }
                                                                                     }
-    | ID '[' index ']' /* --TEMA 29: lectura de atributo por acceso posicional-- */
+    | ID '[' index ']' /* --TEMA 29: lectura de atributo por acceso posicional-- */   {
+                                                                                        Token objToken = (Token) $1.obj;
+                                                                                        Token indexToken = (Token) $3.obj;
+                                                                                        $$ = new ParserVal(positionalAccess(objToken, indexToken));
+                                                                                    }
     | ID '[' ']'       { reportErrorInLine( $1.obj, " Falta el indice en el acceso posicional a atributo."); }
     | ID '[' error ']' { reportErrorInLine( $1.obj, " Indice invalido en acceso posicional: solo se permiten constantes o variables."); yyerrflag = 0; }
     | ID '('real_parameters')' parameters_order
@@ -692,6 +709,87 @@ private void closeFunction() {
         functionStack.pop();
     }
     scope.exitScope();
+}
+
+// TEMA 29: valida un acceso posicional ID[index] (tanto de lectura como de asignacion) y arma el nodo del AST.
+// Chequeos: el objeto es una instancia de clase declarada, el indice es entero y determinable en compilacion,
+// y esta dentro del rango [0, N-1] de atributos de la clase (propios + heredados).
+// Devuelve Operation("[]", objeto, indice) con el tipo del atributo accedido; ante un error informa y devuelve la hoja del objeto.
+private Node positionalAccess(Token objToken, Token indexToken) {
+    // 1) El objeto debe estar declarado y ser visible
+    SymbolTableEntry objEntry = SymbolTable.checkScope(objToken.getLexeme(), scope);
+    if (objEntry == null) {
+        objEntry = SymbolTable.getEntry(objToken.getLexeme()); // transitorio: variables que aun se registran sin name mangling
+    }
+    if (objEntry == null || objEntry.getUse() == null) {
+        reportSemanticError(objToken, "La variable '" + objToken.getLexeme() + "' no fue declarada o no es visible en este ambito.");
+        return new Leaf(objEntry);
+    }
+    Node objLeaf = new Leaf(objEntry);
+
+    // 2) El tipo del objeto debe ser una clase declarada
+    SymbolTableEntry classEntry = SymbolTable.getEntry(objEntry.getType());
+    if (classEntry == null || !"nombre de clase".equals(classEntry.getUse())) {
+        reportSemanticError(objToken, "'" + objToken.getLexeme() + "' no es una instancia de una clase declarada.");
+        return objLeaf;
+    }
+
+    // 3) El indice debe existir; si es un identificador debe ser una variable o un parametro
+    boolean indexIsConstant = indexToken.getIdToken() == CTE;
+    SymbolTableEntry indexEntry = SymbolTable.checkScope(indexToken.getLexeme(), scope);
+    if (indexEntry == null) {
+        indexEntry = SymbolTable.getEntry(indexToken.getLexeme()); // constantes y variables sin name mangling
+    }
+    if (indexEntry == null || (!indexIsConstant && indexEntry.getUse() == null)) {
+        reportSemanticError(indexToken, "El indice '" + indexToken.getLexeme() + "' no fue declarado o no es visible en este ambito.");
+        return objLeaf;
+    }
+    if (!indexIsConstant && !"variable".equals(indexEntry.getUse()) && !"parametro".equals(indexEntry.getUse())) {
+        reportSemanticError(indexToken, "El indice '" + indexToken.getLexeme() + "' debe ser una constante o una variable.");
+        return objLeaf;
+    }
+
+    // 4) El indice debe ser entero (USHORTINT)
+    if (!"USHORTINT".equals(indexEntry.getType())) {
+        reportSemanticError(indexToken, "El indice del acceso posicional debe ser de tipo entero (USHORTINT).");
+        return objLeaf;
+    }
+
+    // 5) El indice debe poder determinarse en tiempo de compilacion: el tipo del atributo (atributos heterogeneos) y el rango dependen de el
+    String indexText;
+    if (indexIsConstant) {
+        indexText = indexToken.getLexeme();
+    } else if (indexEntry.getValue() != null) {
+        indexText = indexEntry.getValue().toString();
+    } else {
+        reportSemanticError(indexToken, "El indice '" + indexToken.getLexeme() + "' debe poder determinarse en tiempo de compilacion (constante o variable COMPTIME).");
+        return objLeaf;
+    }
+    int position;
+    try {
+        position = Integer.parseInt(indexText.replace("$us", ""));
+    } catch (NumberFormatException e) {
+        reportSemanticError(indexToken, "No se pudo determinar el valor entero del indice '" + indexToken.getLexeme() + "'.");
+        return objLeaf;
+    }
+
+    // 6) Rango [0, N-1], con N = cantidad de atributos propios + heredados de la clase
+    List<SymbolTableEntry> attributes = SymbolTable.getAllAttributes(classEntry);
+    if (attributes.isEmpty()) {
+        reportSemanticError(indexToken, "La clase '" + classEntry.getLexeme() + "' no tiene atributos.");
+        return objLeaf;
+    }
+    if (position < 0 || position >= attributes.size()) {
+        reportSemanticError(indexToken, "Indice " + position + " fuera de rango: la clase '" + classEntry.getLexeme() + "' tiene " + attributes.size() + " atributos (rango valido [0, " + (attributes.size() - 1) + "]).");
+        return objLeaf;
+    }
+
+    // 7) Nodo del AST con el tipo del atributo resuelto
+    Node left = objLeaf;
+    Node right = new Leaf(indexEntry);
+    Node accessNode = new Operation("[]", left, right);
+    accessNode.setType(attributes.get(position).getType());
+    return accessNode;
 }
 
 // Imprime los subarboles independientes del cuerpo de cada funcion/metodo

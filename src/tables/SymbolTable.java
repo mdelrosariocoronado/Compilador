@@ -1,5 +1,6 @@
 package tables;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
@@ -117,6 +118,33 @@ public class SymbolTable {
             }
         }
         return null;
+    }
+
+    // Tema 29: Devuelve todos los atributos de una clase en su orden posicional: primero los atributos propios
+    // (en orden de declaracion) y luego los de las clases de las que hereda, en el orden de la lista EXTENDS.
+    // Es el mismo orden de busqueda del Tema 30 (Opcion 1), asi obj[i] equivale a "el i-esimo atributo que alcanzaria la busqueda por nombre".
+    public static List<SymbolTableEntry> getAllAttributes(SymbolTableEntry classEntry) {
+        List<SymbolTableEntry> result = new ArrayList<>();
+        if (classEntry == null) return result;
+
+        // Atributos propios de la clase
+        List<SymbolTableEntry> ownAttributes = (List<SymbolTableEntry>) classEntry.getClassAttributes();
+        if (ownAttributes != null) {
+            result.addAll(ownAttributes);
+        }
+
+        // Atributos heredados, recorriendo los padres en orden. Se evita repetir un atributo si una misma clase base se alcanza por dos caminos
+        List<String> parents = (List<String>) classEntry.getInheritsFrom();
+        if (parents != null) {
+            for (String parentName : parents) {
+                for (SymbolTableEntry attr : getAllAttributes(getEntry(parentName))) {
+                    if (!result.contains(attr)) {
+                        result.add(attr);
+                    }
+                }
+            }
+        }
+        return result;
     }
 
     public static void printTableContents() {
