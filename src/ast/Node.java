@@ -14,6 +14,11 @@ public abstract class Node {
         this.type= null; //inicializa
     }
 
+    public Node(String lexeme,String type){
+        this.lexeme = lexeme;
+        this.type= type;
+    }
+
     public String getLexeme() {
         return lexeme;
     }
