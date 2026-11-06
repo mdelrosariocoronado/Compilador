@@ -182,7 +182,7 @@ variables_list
 
 
 /* =========================================================================
- * 3. DECLARACIÓN DE FUNCIONES Y PARÁMETROS
+ * DECLARACIÓN DE FUNCIONES Y PARÁMETROS
  * ========================================================================= */
 
 func_declaration
@@ -281,7 +281,7 @@ expression_list
 
 
 /* =========================================================================
- * 4. SENTENCIAS EJECUTABLES, SALIDA (POUT) Y RETORNO (RET)
+ * SENTENCIAS EJECUTABLES, SALIDA (POUT) Y RETORNO (RET)
  * ========================================================================= */
 
 exe_sentences
@@ -337,7 +337,7 @@ return
 
 
 /* =========================================================================
- * 5. DECLARACIÓN DE CLASES (Temas 25, 29, 30)
+ * DECLARACIÓN DE CLASES (Temas 25, 29, 30)
  * ========================================================================= */
 
 class_declaration
@@ -361,7 +361,7 @@ index
 
 
 /* =========================================================================
- * 6. ASIGNACIONES Y ACCESO POSICIONAL (Temas 25, 29)
+ * ASIGNACIONES Y ACCESO POSICIONAL (Temas 25, 29)
  * ========================================================================= */
 
 assignation
@@ -411,7 +411,7 @@ assignation
 
 
 /* =========================================================================
- * 7. EXPRESIONES, FACTORES E INVOCACIONES (Temas 8, 18, 20, 29, 34)
+ * EXPRESIONES, FACTORES E INVOCACIONES (Temas 8, 18, 20, 29, 34)
  * ========================================================================= */
 
 expression
@@ -551,7 +551,7 @@ constants_list
 
 
 /* =========================================================================
- * 8. ESTRUCTURAS DE CONTROL Y CONDICIONES (IF, REPEAT-WHILE)
+ * ESTRUCTURAS DE CONTROL Y CONDICIONES (IF, REPEAT-WHILE)
  * ========================================================================= */
 
 control_structure

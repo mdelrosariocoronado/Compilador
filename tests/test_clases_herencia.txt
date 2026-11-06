@@ -23,9 +23,12 @@ BEGIN
     RET (p);
 END;
 
+USHORTINT x;
+DOUBLEF y;
+
 BEGIN
-    p := 1$us + 3$us;
-    IF (p > 2$us)
-        a := 1.0;
+    x := 1$us + 3$us;
+    IF (x > 2$us)
+        y := 1.0;
     END_IF;
 END;

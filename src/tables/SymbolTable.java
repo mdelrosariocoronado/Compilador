@@ -83,7 +83,8 @@ public class SymbolTable {
         List<SymbolTableEntry> attrs = (List<SymbolTableEntry>) classEntry.getClassAttributes();
         if (attrs != null) {
             for (SymbolTableEntry attr : attrs) {
-                if (attr.getLexeme().equals(attrName)) {
+                String baseName = attr.getLexeme().split(":", 2)[0];
+                if (baseName.equals(attrName)) {
                     return attr;
                 }
             }
