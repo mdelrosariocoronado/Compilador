@@ -1,38 +1,43 @@
 op_arit_y_rel
 
-USHORTINT u1;
+DOUBLEF df;
+ushortint us;
 
 BEGIN
 
 {{______________________________________________________Opcion0: Casos validos(DOUBLEF)_______}}
 
-u1 := 1.0;
+df := 1.0;
 
-x := 1.0 + .2d34;
-x := 1.0 - .2d34;
-x := 1.0 * .2d34;
-x := 1.0 / .2d34;
+df := 1.0 + .2d34;
+df := 1.0 - .2d34;
+df := 1.0 * .2d34;
+df := 1.0 / .2d34;
 
-x := 0.3d35 * 1.0 + .2d34 / 1.9;
+df := 0.3d35 * 1.0 + .2d34 / 1.9;
 
 {{______________________________________________________Opcion1: Casos validos(USHORTINT)_______}}
 
-x := 22$us + 45$us;
-x := 18$us - 4$us;
-x := 55$us * 2$us;
-x := 22$us / 2$us;
+us := 10$us;
+
+us := 22$us + 45$us;
+us := 18$us - 4$us;
+us := 55$us * 2$us;
+us := 22$us / 2$us;
+
+us := 22$us * 2$us + 4$us / 2$us;
 
 {{______________________________________________________Opcion: Casos Invalidos(Errores Semanticos)_______}}
 
-x := 25$us * 1.0 + .2d34 / 1.9;
-x := 1.0 + .2d34 / 10$us;
-x := 25$us + 1.0;
+df := 25$us * 1.0 + .2d34 / 1.9;
+df := 1.0 + .2d34 / 10$us;
+us := 25$us + 1.0;
 
 
 {{______________________________________________________Opcion: Casos Invalidos(PROBAR)_______}}
-error := 10$us - 20$us;
-error2:= 7$us / 4$us;
+us := 10$us - 20$us;
+us:= 7$us / 4$us;
 
-u1 := 10$us;
+df := 10$us;
 
 END;
