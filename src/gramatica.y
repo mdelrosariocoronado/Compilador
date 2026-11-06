@@ -378,6 +378,8 @@ assignation
                                                                                         Node left = new Leaf(entry);
                                                                                         Node right = NodeCast($3.obj);
 
+                                                                                        checkTypes($2.obj,left,right);
+
                                                                                         // TEMA 25: Chequeo de asignacion cuando interviene una clase o instancia de clase
                                                                                         checkClassAssignment(idToken, entry, left, right);
 
@@ -424,13 +426,17 @@ arith_expr
                                                                                         Node left = NodeCast($1.obj);
                                                                                         Node right = NodeCast($3.obj);
                                                                                         
-                                                                                        $$ = buildArithOp($2.obj, left, right);
+                                                                                        checkTypes($2.obj,left,right);
+
+                                                                                        $$ = new ParserVal(new Operation("+", getResultType(left,right).name(), left, right));
                                                                                     }
     | arith_expr '-' term                                                           {
                                                                                         Node left = NodeCast($1.obj);
                                                                                         Node right = NodeCast($3.obj);
 
-                                                                                        $$ = buildArithOp($2.obj, left, right);
+                                                                                        checkTypes($2.obj,left,right);
+
+                                                                                        $$ = new ParserVal(new Operation("-", getResultType(left,right).name(), left, right));
                                                                                     }
     | term %prec '='                                                                { 
                                                                                     $$ = $1; /* propagacion del ast, es como pasar el puntero */
@@ -448,14 +454,17 @@ term
                                                                                         Node left = NodeCast($1.obj);
                                                                                         Node right = NodeCast($3.obj);
 
-                                                                                        $$ = buildArithOp($2.obj, left, right);
+                                                                                        checkTypes($2.obj,left,right);
+
+                                                                                        $$ = new ParserVal(new Operation("*", getResultType(left,right).name(), left, right));
                                                                                     }
     | term '/' factor                                                               {
                                                                                         Node left = NodeCast($1.obj);
                                                                                         Node right = NodeCast($3.obj);
 
-                                                                                        $$ = buildArithOp($2.obj, left, right);
-                                                                                    }
+                                                                                        checkTypes($2.obj,left,right);
+
+                                                                                        $$ = new ParserVal(new Operation("/", getResultType(left,right).name(), left, right));                                                                                    }
     | factor                                                                        { 
                                                                                     $$ = $1; 
                                                                                     }
@@ -1272,24 +1281,22 @@ public void printFunctionASTs(java.io.PrintStream out) {
  * SECCIÓN D: SEMÁNTICA DE EXPRESIONES Y CONSTANTES (Temas 8, 34)
  * ========================================================================= */
 
-private ParserVal buildArithOp(Object op, Node left, Node right) {
-    // Protección contra errores sintácticos previos en los operandos
-    if (left == null || right == null) {
-        return new ParserVal(null);
-    }
-
+private void checkTypes(Object op, Node left, Node right) {
     Token opToken = (Token) op;
     String symbOp = (opToken != null) ? opToken.getLexeme() : "+";    
 
+    DataType typeResult = getResultType(left,right);
+    if (typeResult == DataType.ERROR) {
+        reportSemanticError(opToken, "Tipos incompatibles en '" + symbOp + "'.");
+    }
+}
+
+private DataType getResultType(Node left, Node right){
     DataType typeResult = CompatibilityMatrix.getArithmeticType(
         DataType.of(left.getType()),
         DataType.of(right.getType())
     );
-    if (typeResult == DataType.ERROR) {
-        reportSemanticError(opToken, "Tipos incompatibles en '" + symbOp + "'.");
-        return new ParserVal(null);
-    }
-    return new ParserVal(new Operation(symbOp, typeResult.name(), left, right));
+    return typeResult;
 }
 
 // checkear dentro del rango constantes negativas 
