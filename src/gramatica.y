@@ -358,7 +358,24 @@ exe_sentences
 exe_sentence
     : assignation                                       {   printValidStructure($1.obj, "Asignacion"); }
     | control_structure ';'                             {   printValidStructure($1.obj, "Estructura de control"); }
-    | POUT '(' message_sentence ')' ';'                 {   printValidStructure($1.obj, "Print Out"); }
+    | POUT '(' message_sentence ')' ';'                 {
+                                                            Token poutToken = (Token) $1.obj;
+                                                            Node msgNode = NodeCast($3.obj);
+
+                                                            if (msgNode != null && msgNode.getType() != null) {
+                                                                SymbolTableEntry classEntry = SymbolTable.getEntry(msgNode.getType());
+                                                                if (classEntry != null && "nombre de clase".equals(classEntry.getUse())) {
+                                                                    reportSemanticError(poutToken, "No se puede imprimir directamente una instancia de la clase '" + classEntry.getLexeme() + "' en una sentencia POUT.");
+                                                                }
+                                                            }
+
+                                                            Node poutNode = new UnaryOp("POUT", msgNode);
+                                                            if (msgNode != null) {
+                                                                poutNode.setType(msgNode.getType());
+                                                            }
+                                                            $$ = new ParserVal(poutNode);
+                                                            printValidStructure($1.obj, "Print Out");
+                                                        }
     | return                                            {   printValidStructure($1.obj, "Sentencia de retorno"); }
     /*Errores*/
     | control_structure                                 { reportErrorInLine( $1.obj," Falta de ';' al final de la estructura de control.");}
@@ -367,8 +384,12 @@ exe_sentence
     ;
 
 message_sentence
-    : CHAIN    
-    | expression
+    : CHAIN                                             {
+                                                            Token t = (Token) $1.obj;
+                                                            SymbolTableEntry entry = SymbolTable.getEntry(t.getLexeme());
+                                                            $$ = new ParserVal(new Leaf(entry));
+                                                        }
+    | expression                                        { $$ = $1; }
     ;
 
 return
