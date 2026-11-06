@@ -55,6 +55,10 @@ import semantic.*;
 
 
 %%
+/* =========================================================================
+ * PROGRAMA PRINCIPAL
+ * ========================================================================= */
+
 program
     : ID declarative_sentences BEGIN exe_sentences END ';'          {   
                                                                         Token programToken = (Token) $1.obj;
@@ -77,6 +81,11 @@ program
     | ID declarative_sentences BEGIN exe_sentences END              { reportErrorInLine( $1.obj," Falta de ';' luego de la palabra 'END'.");}
     | ID declarative_sentences BEGIN exe_sentences END error        { reportErrorInLine( $1.obj,"Sentencias definidas fuera del bloque de programa");  yyerrflag = 0; }
     ;
+
+
+/* =========================================================================
+ * SENTENCIAS DECLARATIVAS Y VARIABLES
+ * ========================================================================= */
 
 declarative_sentences  
     : declarative_sentences declarative_sentence
@@ -117,25 +126,7 @@ declarative_sentence
                                                         }
     | COMPTIME primitive_type variables_list ';'        {   printValidStructure($1.obj, "Declaracion de variable en tiempo de compilacion"); }
     | EXTENDS variables_list ';'                        {
-                                                            // Verificamos que la sentencia EXTENDS esté dentro de una declaración de clase
-                                                            if (currentClass != null) {
-                                                                List<String> inherits = (List<String>) currentClass.getInheritsFrom();
-                                                                // variables_list devuelve la lista de entradas de la TS de las clases padres, en orden de declaracion
-                                                                for (SymbolTableEntry parentEntry : (List<SymbolTableEntry>) $2.obj) {
-                                                                    String parentName = parentEntry.getLexeme();
-                                                                    // Chequeamos que la clase padre exista en la TS y tenga uso "nombre de clase"
-                                                                    if (!"nombre de clase".equals(parentEntry.getUse())) {
-                                                                        reportSemanticError($1.obj, "La clase '" + parentName + "' no fue declarada.");
-                                                                    } else if (parentEntry == currentClass) {
-                                                                        reportSemanticError($1.obj, "Una clase no puede heredar de si misma.");
-                                                                    // Evitamos agregar clases repetidas a la lista de herencia
-                                                                    } else if (!inherits.contains(parentName)) {
-                                                                        inherits.add(parentName);
-                                                                    }
-                                                                }
-                                                            } else {
-                                                                reportSemanticError($1.obj, "La sentencia 'EXTENDS' solo puede usarse dentro de una clase.");
-                                                            }
+                                                            registerInheritance((Token) $1.obj, (List<SymbolTableEntry>) $2.obj);
                                                             printValidStructure($1.obj, "Declaracion de herencia (EXTENDS)");
                                                         }
     | func_declaration ';'                              {   printValidStructure($1.obj, "Declaracion de funcion"); }
@@ -186,21 +177,15 @@ variables_list
     | variables_list ID                                 { reportErrorInLine( $1.obj," Falta de ',' en la declaracion de variables.");}
     ;
 
+
+/* =========================================================================
+ * DECLARACIÓN DE FUNCIONES Y PARÁMETROS
+ * ========================================================================= */
+
 func_declaration
     : func_header declarative_sentences BEGIN exe_sentences END
                                                         {
-                                                            SymbolTableEntry funcEntry = functionStack.peek();
-
-                                                            // El cuerpo ejecutable de la funcion es un subarbol independiente del arbol del programa principal:
-                                                            // queda referenciado desde su entrada en la TS y NO se agrega al AST de main.
-                                                            Node functionBody = NodeCast($4.obj);
-                                                            funcEntry.setAstRootReference(functionBody);
-                                                            // Una funcion redeclarada (error) no esta en la TS: no se registra su subarbol para no pisar el de la primera declaracion
-                                                            if (SymbolTable.getEntry(funcEntry.getLexeme()) == funcEntry) {
-                                                                functionASTs.put(funcEntry.getLexeme(), functionBody);
-                                                            }
-
-                                                            closeFunction(); // sale del ambito de la funcion
+                                                            finishFunction(NodeCast($4.obj));
                                                             $$ = $1;
                                                         }
     /*Errores*/
@@ -229,52 +214,7 @@ func_header
 /* Nombre de la funcion: se registra con name mangling en el ambito actual y recien despues se abre el ambito propio de la funcion */
 func_name
     : type FUNCTION ID                                  {
-                                                            Token typeToken = (Token) $1.obj;
-                                                            Token idToken = (Token) $3.obj;
-                                                            String typeName = typeToken.getLexeme();
-                                                            String funcName = idToken.getLexeme();
-
-                                                            // El tipo de retorno debe ser primitivo o una clase declarada
-                                                            boolean isPrimitive = typeName.equals("USHORTINT") || typeName.equals("DOUBLEF");
-                                                            if (!isPrimitive) {
-                                                                SymbolTableEntry classEntry = SymbolTable.getEntry(typeName);
-                                                                if (classEntry == null || !"nombre de clase".equals(classEntry.getUse())) {
-                                                                    reportSemanticError(typeToken, "El tipo de retorno '" + typeName + "' no es un tipo valido o no esta declarado.");
-                                                                }
-                                                            }
-
-                                                            // Name mangling: la funcion pertenece al ambito donde se declara (ej: aa:main). Los parametros y
-                                                            // las variables locales llevaran el ambito de la propia funcion (ej: x:main:aa).
-                                                            String mangledName = scope.mangling(funcName);
-                                                            SymbolTableEntry funcEntry = new SymbolTableEntry(mangledName, null);
-                                                            boolean isMethod = (currentClass != null && functionStack.isEmpty());
-
-                                                            funcEntry.setReturnType(typeName);
-                                                            funcEntry.setParameters(new ArrayList<SymbolTableEntry>());
-                                                            if (isMethod) {
-                                                                funcEntry.setUse("metodo");
-                                                            } else {
-                                                                funcEntry.setUse("funcion");
-                                                            }
-
-                                                            // Se permite el mismo nombre en distintos ambitos, pero no dos veces en el mismo
-                                                            String scopeName = funcName;
-                                                            if (scope.isLocal(funcName)) {
-                                                                reportSemanticError(idToken, "La funcion '" + funcName + "' ya fue declarada en este ambito.");
-                                                                // El cuerpo se analiza igual, pero en un ambito aparte para que sus parametros no choquen con los de la primera declaracion
-                                                                scopeName = funcName + "#redeclarada";
-                                                            } else {
-                                                                SymbolTable.putEntry(mangledName, funcEntry);
-                                                                if (isMethod) {
-                                                                    // registra el metodo en la lista de metodos de la clase actual
-                                                                    ((Map<String, SymbolTableEntry>) currentClass.getClassMethods()).put(funcName, funcEntry);
-                                                                }
-                                                            }
-                                                            SymbolTable.releaseRawEntry(funcName); // el lexema sin ambito que cargo el lexico ya no se usa
-
-                                                            functionStack.push(funcEntry);
-                                                            scope.newScope(scopeName); // abre el ambito de la funcion: desde aca hasta su END
-                                                            $$ = new ParserVal(idToken);
+                                                            $$ = openFunction((Token) $1.obj, (Token) $3.obj);
                                                         }
     ;
 
@@ -336,6 +276,11 @@ expression_list
     | expression_list error expression                  { reportErrorInLine( $1.obj," Falta de ',' en los parametros reales."); $$ = $1; }
     ;
 
+
+/* =========================================================================
+ * SENTENCIAS EJECUTABLES, SALIDA (POUT) Y RETORNO (RET)
+ * ========================================================================= */
+
 exe_sentences
     : exe_sentences exe_sentence                        {
                                                             Block block_exe = (Block) $1.obj;
@@ -359,21 +304,7 @@ exe_sentence
     : assignation                                       {   printValidStructure($1.obj, "Asignacion"); }
     | control_structure ';'                             {   printValidStructure($1.obj, "Estructura de control"); }
     | POUT '(' message_sentence ')' ';'                 {
-                                                            Token poutToken = (Token) $1.obj;
-                                                            Node msgNode = NodeCast($3.obj);
-
-                                                            if (msgNode != null && msgNode.getType() != null) {
-                                                                SymbolTableEntry classEntry = SymbolTable.getEntry(msgNode.getType());
-                                                                if (classEntry != null && "nombre de clase".equals(classEntry.getUse())) {
-                                                                    reportSemanticError(poutToken, "No se puede imprimir directamente una instancia de la clase '" + classEntry.getLexeme() + "' en una sentencia POUT.");
-                                                                }
-                                                            }
-
-                                                            Node poutNode = new UnaryOp("POUT", msgNode);
-                                                            if (msgNode != null) {
-                                                                poutNode.setType(msgNode.getType());
-                                                            }
-                                                            $$ = new ParserVal(poutNode);
+                                                            $$ = new ParserVal(buildPout((Token) $1.obj, NodeCast($3.obj)));
                                                             printValidStructure($1.obj, "Print Out");
                                                         }
     | return                                            {   printValidStructure($1.obj, "Sentencia de retorno"); }
@@ -394,57 +325,17 @@ message_sentence
 
 return
     : RET '(' expression ')' ';'                        {
-                                                            Token retToken = (Token) $1.obj;
-                                                            Node exprNode = NodeCast($3.obj);
-
-                                                            if (functionStack.isEmpty()) {
-                                                                reportSemanticError(retToken, "La sentencia 'RET' solo puede utilizarse dentro del cuerpo de una funcion o metodo.");
-                                                                $$ = new ParserVal(null);
-                                                            } else {
-                                                                SymbolTableEntry currentFunc = functionStack.peek();
-                                                                String expectedType = null;
-                                                                if (currentFunc.getReturnType() != null) {
-                                                                    expectedType = currentFunc.getReturnType().toString();
-                                                                }
-
-                                                                if (exprNode != null && exprNode.getType() != null && expectedType != null) {
-                                                                    String actualType = exprNode.getType();
-                                                                    boolean expectedIsPrimitive = expectedType.equals("USHORTINT") || expectedType.equals("DOUBLEF");
-                                                                    SymbolTableEntry expectedClass = SymbolTable.getEntry(expectedType);
-                                                                    boolean expectedIsClass = expectedClass != null && "nombre de clase".equals(expectedClass.getUse());
-
-                                                                    // Solo chequeamos si el tipo de retorno declarado de la funcion es valido
-                                                                    if (expectedIsPrimitive || expectedIsClass) {
-                                                                        SymbolTableEntry actualClass = SymbolTable.getEntry(actualType);
-                                                                        boolean actualIsClass = actualClass != null && "nombre de clase".equals(actualClass.getUse());
-
-                                                                        if (expectedIsClass && actualIsClass) {
-                                                                            if (!SymbolTable.areStructurallyCompatible(expectedClass, actualClass)) {
-                                                                                reportSemanticError(retToken, "Tipo de retorno incompatible en '" + currentFunc.getLexeme() + "': las clases '" + expectedType + "' y '" + actualType + "' no poseen la misma estructura.");
-                                                                            }
-                                                                        } else if (!expectedIsClass && !actualIsClass) {
-                                                                            DataType comp = CompatibilityMatrix.getAssignmentType(
-                                                                                DataType.of(expectedType),
-                                                                                DataType.of(actualType)
-                                                                            );
-                                                                            if (comp == DataType.ERROR) {
-                                                                                reportSemanticError(retToken, "Tipo de retorno incompatible en '" + currentFunc.getLexeme() + "': se esperaba '" + expectedType + "' y se retorno '" + actualType + "'.");
-                                                                            }
-                                                                        } else {
-                                                                            reportSemanticError(retToken, "Tipo de retorno incompatible en '" + currentFunc.getLexeme() + "': se esperaba '" + expectedType + "' y se retorno '" + actualType + "'.");
-                                                                        }
-                                                                    }
-                                                                }
-
-                                                                Node retNode = new UnaryOp("RET", exprNode);
-                                                                retNode.setType(expectedType);
-                                                                $$ = new ParserVal(retNode);
-                                                            }
+                                                            $$ = new ParserVal(buildReturn((Token) $1.obj, NodeCast($3.obj)));
                                                         }
     /*Errores*/
     | RET '(' expression ')'                            { reportErrorInLine( $1.obj," Falta de ';' al final de la sentencia.");}
     | RET '(' ')' ';'                                   { reportErrorInLine( $1.obj," Falta de expresion de retorno en sentencia RET.");}
     ;
+
+
+/* =========================================================================
+ * DECLARACIÓN DE CLASES (Temas 25, 29, 30)
+ * ========================================================================= */
 
 class_declaration
     : class_header declarative_sentences END            { currentClass = null; scope.exitScope(); $$ = $1; }
@@ -455,24 +346,9 @@ class_declaration
     ;
 
 class_header
-    : CLASS ID BEGIN                                                                {
-                                                                                        Token idToken = (Token) $2.obj;
-                                                                                        SymbolTableEntry classEntry = SymbolTable.getEntry(idToken.getLexeme());
-                                                                                        scope.newScope(idToken.getLexeme()); // ambito de la clase: sus metodos se registran como metodo:main:clase
-
-                                                                                        if (classEntry.getUse()!= null){
-                                                                                            registerSemanticError("La variable '" + classEntry.getLexeme() + "' ya ha sido declarada anteriormente."); 
-                                                                                            break;
-                                                                                        } else {
-                                                                                        classEntry.setUse("nombre de clase");
-                                                                                        classEntry.setClassAttributes(new ArrayList<SymbolTableEntry>());
-                                                                                        classEntry.setClassMethods(new HashMap<String, SymbolTableEntry>());
-                                                                                        classEntry.setInheritsFrom(new ArrayList<String>());
-
-                                                                                        currentClass = classEntry; // Marca cuál es la clase actual
-                                                                                        $$ = new ParserVal(idToken);
-                                                                                        }
-                                                                                    }
+    : CLASS ID BEGIN                                    {
+                                                            $$ = openClass((Token) $2.obj);
+                                                        }
     ;
 
 index
@@ -480,8 +356,13 @@ index
     | CTE
     ;
 
+
+/* =========================================================================
+ * ASIGNACIONES Y ACCESO POSICIONAL (Temas 25, 29)
+ * ========================================================================= */
+
 assignation
-    : ID ASSIG expression ';' %prec ASSIG                                           { //Que pasa si ID ya se uso para otra cosa?Nombre de clase? Nombre de variable de otro tipo?
+    : ID ASSIG expression ';' %prec ASSIG                                           {
                                                                                         Token idToken = (Token) $1.obj;
                                                                                         model.SymbolTableEntry entry = SymbolTable.checkScope(idToken.getLexeme(), scope);
                                                                                         if (entry == null) {
@@ -492,31 +373,7 @@ assignation
                                                                                         Node right = NodeCast($3.obj);
 
                                                                                         // TEMA 25: Chequeo de asignacion cuando interviene una clase o instancia de clase
-                                                                                        if (entry != null && "nombre de clase".equals(entry.getUse())) {
-                                                                                            reportSemanticError(idToken, "'" + idToken.getLexeme() + "' es un nombre de clase, no una instancia.");
-                                                                                        } else {
-                                                                                            SymbolTableEntry leftClass = null;
-                                                                                            if (left.getType() != null) {
-                                                                                                leftClass = SymbolTable.getEntry(left.getType());
-                                                                                            }
-                                                                                            boolean leftIsClass = leftClass != null && "nombre de clase".equals(leftClass.getUse());
-
-                                                                                            SymbolTableEntry rightClass = null;
-                                                                                            if (right != null && right.getType() != null) {
-                                                                                                rightClass = SymbolTable.getEntry(right.getType());
-                                                                                            }
-                                                                                            boolean rightIsClass = rightClass != null && "nombre de clase".equals(rightClass.getUse());
-
-                                                                                            if (leftIsClass && rightIsClass) {
-                                                                                                if (!SymbolTable.areStructurallyCompatible(leftClass, rightClass)) {
-                                                                                                    reportSemanticError(idToken, "Asignacion estructural invalida: la clase '" + leftClass.getLexeme() + "' y la clase '" + rightClass.getLexeme() + "' no poseen la misma estructura.");
-                                                                                                }
-                                                                                            } else if (leftIsClass && right != null && right.getType() != null) {
-                                                                                                reportSemanticError(idToken, "Incompatibilidad de tipos en asignacion: no se puede asignar una expresion de tipo '" + right.getType() + "' a la instancia '" + idToken.getLexeme() + "' de clase '" + leftClass.getLexeme() + "'.");
-                                                                                            } else if (rightIsClass && left.getType() != null) {
-                                                                                                reportSemanticError(idToken, "Incompatibilidad de tipos en asignacion: no se puede asignar una instancia de la clase '" + rightClass.getLexeme() + "' a la variable '" + idToken.getLexeme() + "' de tipo '" + left.getType() + "'.");
-                                                                                            }
-                                                                                        }
+                                                                                        checkClassAssignment(idToken, entry, left, right);
 
                                                                                         Node assignNode = new Operation(":=", left, right);
                                                                                         assignNode.setType(left.getType());
@@ -545,6 +402,11 @@ assignation
     | ID '=' expression ';'                                                         { reportErrorInLine( $1.obj," Se encontro un '=' donde deberia haber un ':='.");}
     | ID ';'                                                                        { reportMissingOpOrStructError($1.obj); }
     ; 
+
+
+/* =========================================================================
+ * EXPRESIONES, FACTORES E INVOCACIONES (Temas 8, 18, 20, 29, 34)
+ * ========================================================================= */
 
 expression
     : arith_expr %prec '='
@@ -620,35 +482,10 @@ factor
 
                                                                                         SymbolTableEntry entry = SymbolTable.getEntry(negativeToken.getLexeme());
 
-                                                                                       
-
                                                                                         $$ = new ParserVal(new Leaf(entry));
                                                                                     }
     | ID '.' ID                                                                     {
-                                                                                        Token objToken = (Token) $1.obj;
-                                                                                        Token attrToken = (Token) $3.obj;
-                                                                                        SymbolTableEntry objEntry = SymbolTable.getEntry(objToken.getLexeme());
-                                                                                        // Obtenemos la entrada de la clase a partir del tipo del objeto
-                                                                                        SymbolTableEntry classEntry = SymbolTable.getEntry(objEntry.getType());
-
-                                                                                        // Verificamos que el identificador izquierdo sea una instancia de una clase declarada
-                                                                                        if (classEntry == null || !"nombre de clase".equals(classEntry.getUse())) {
-                                                                                            reportSemanticError(objToken, "'" + objToken.getLexeme() + "' no es una instancia de una clase declarada.");
-                                                                                            $$ = new ParserVal(null);
-                                                                                        } else {
-                                                                                            // Buscamos el atributo en la clase propia o en las clases heredadas según el orden de EXTENDS
-                                                                                            SymbolTableEntry attrEntry = SymbolTable.findAttribute(classEntry, attrToken.getLexeme());
-                                                                                            if (attrEntry == null) {
-                                                                                                reportSemanticError(attrToken, "El atributo '" + attrToken.getLexeme() + "' no existe en la clase '" + classEntry.getLexeme() + "' ni en su jerarquia.");
-                                                                                                $$ = new ParserVal(null);
-                                                                                            } else {
-                                                                                                Node left = new Leaf(objEntry);
-                                                                                                Node right = new Leaf(attrEntry);
-                                                                                                Node accessNode = new Operation(".", left, right);
-                                                                                                accessNode.setType(attrEntry.getType()); // el tipo del acceso es el del atributo
-                                                                                                $$ = new ParserVal(accessNode);
-                                                                                            }
-                                                                                        }
+                                                                                        $$ = new ParserVal(attributeAccess((Token) $1.obj, (Token) $3.obj));
                                                                                     }
     | ID '[' index ']' /* --TEMA 29: lectura de atributo por acceso posicional-- */   {
                                                                                         Token objToken = (Token) $1.obj;
@@ -658,63 +495,10 @@ factor
     | ID '[' ']'       { reportErrorInLine( $1.obj, " Falta el indice en el acceso posicional a atributo."); }
     | ID '[' error ']' { reportErrorInLine( $1.obj, " Indice invalido en acceso posicional: solo se permiten constantes o variables."); yyerrflag = 0; }
     | ID '('real_parameters')' parameters_order                                     {
-                                                                                        Token funcToken = (Token) $1.obj;
-                                                                                        List<Node> realArgs = (List<Node>) $3.obj;
-                                                                                        List<Token> orderTokens = (List<Token>) $5.obj;
-
-                                                                                        SymbolTableEntry funcEntry = SymbolTable.checkScope(funcToken.getLexeme(), scope);
-                                                                                        if (funcEntry == null && currentClass != null) {
-                                                                                            funcEntry = SymbolTable.findMethod(currentClass, funcToken.getLexeme());
-                                                                                        }
-                                                                                        SymbolTable.releaseRawEntry(funcToken.getLexeme());
-
-                                                                                        if (funcEntry == null || (!"funcion".equals(funcEntry.getUse()) && !"metodo".equals(funcEntry.getUse()))) {
-                                                                                            reportSemanticError(funcToken, "La funcion '" + funcToken.getLexeme() + "' no fue declarada o no es visible en este ambito.");
-                                                                                            $$ = new ParserVal(null);
-                                                                                        } else {
-                                                                                            funcEntry.incrementRef();
-                                                                                            $$ = new ParserVal(buildFunctionCall(funcToken, funcEntry, realArgs, orderTokens));
-                                                                                        }
+                                                                                        $$ = new ParserVal(invokeFunction((Token) $1.obj, (List<Node>) $3.obj, (List<Token>) $5.obj));
                                                                                     }
     | ID '.' ID '('real_parameters')' parameters_order                              {
-                                                                                        Token objToken = (Token) $1.obj;
-                                                                                        Token methodToken = (Token) $3.obj;
-                                                                                        List<Node> realArgs = (List<Node>) $5.obj;
-                                                                                        List<Token> orderTokens = (List<Token>) $7.obj;
-
-                                                                                        SymbolTableEntry objEntry = SymbolTable.checkScope(objToken.getLexeme(), scope);
-                                                                                        if (objEntry == null) {
-                                                                                            objEntry = SymbolTable.getEntry(objToken.getLexeme());
-                                                                                        }
-                                                                                        SymbolTable.releaseRawEntry(methodToken.getLexeme());
-
-                                                                                        if (objEntry == null || objEntry.getUse() == null) {
-                                                                                            reportSemanticError(objToken, "La variable '" + objToken.getLexeme() + "' no fue declarada o no es visible en este ambito.");
-                                                                                            $$ = new ParserVal(null);
-                                                                                        } else {
-                                                                                            SymbolTableEntry classEntry = SymbolTable.getEntry(objEntry.getType());
-                                                                                            if (classEntry == null || !"nombre de clase".equals(classEntry.getUse())) {
-                                                                                                reportSemanticError(objToken, "'" + objToken.getLexeme() + "' no es una instancia de una clase declarada.");
-                                                                                                $$ = new ParserVal(null);
-                                                                                            } else {
-                                                                                                SymbolTableEntry methodEntry = SymbolTable.findMethod(classEntry, methodToken.getLexeme());
-                                                                                                if (methodEntry == null) {
-                                                                                                    reportSemanticError(methodToken, "El metodo '" + methodToken.getLexeme() + "' no existe en la clase '" + classEntry.getLexeme() + "' ni en su jerarquia.");
-                                                                                                    $$ = new ParserVal(null);
-                                                                                                } else {
-                                                                                                    methodEntry.incrementRef();
-                                                                                                    Node callNode = buildFunctionCall(methodToken, methodEntry, realArgs, orderTokens);
-                                                                                                    if (callNode == null) {
-                                                                                                        $$ = new ParserVal(null);
-                                                                                                    } else {
-                                                                                                        Node left = new Leaf(objEntry);
-                                                                                                        Node accessNode = new Operation(".", left, callNode);
-                                                                                                        accessNode.setType(callNode.getType());
-                                                                                                        $$ = new ParserVal(accessNode);
-                                                                                                    }
-                                                                                                }
-                                                                                            }
-                                                                                        }
+                                                                                        $$ = new ParserVal(invokeMethod((Token) $1.obj, (Token) $3.obj, (List<Node>) $5.obj, (List<Token>) $7.obj));
                                                                                     }
     | '(' expression ')'         { reportErrorInLine( $1.obj, " No se permite el anidamiento de expresiones con parentesis."); }
     | inline_assig /* --TEMA 18: asignacion de ID o CTE en expresion-- */           {   int line = getLineToken($1.obj);
@@ -755,6 +539,11 @@ constants_list
                                  }
     | constants_list CTE         { reportErrorInLine( $1.obj, " Falta de ',' en la lista de orden de evaluacion de parametros."); $$ = new ParserVal(null); }
     ;
+
+
+/* =========================================================================
+ * ESTRUCTURAS DE CONTROL Y CONDICIONES (IF, REPEAT-WHILE)
+ * ========================================================================= */
 
 control_structure
     : IF '(' conditions ')' exe_sentences_block END_IF                                              {    
@@ -837,8 +626,9 @@ exe_sentences_block
 
 %%
 
-/* Código Java auxiliar  */
-
+/* =========================================================================
+ * SECCIÓN A: ESTADO DEL PARSER, ÁMBITOS Y AST
+ * ========================================================================= */
 
 private Lexer lexer;
 
@@ -858,7 +648,6 @@ private boolean currentSentenceHasError = false;
 private static final java.math.BigDecimal MIN_DOUBLEF_NEG = new java.math.BigDecimal("-1.7976931348623157E+308");
 private static final java.math.BigDecimal MAX_DOUBLEF_NEG = new java.math.BigDecimal("-2.2250738585072014E-308");
 
-
 private Scope scope = new Scope();
 private Node rootAST;
 private SymbolTableEntry currentClass = null;
@@ -869,36 +658,111 @@ private Deque<SymbolTableEntry> functionStack = new ArrayDeque<>();
 // Subarbol independiente con el cuerpo ejecutable de cada funcion/metodo (nombre con ambito -> raiz del subarbol), en orden de declaracion
 private Map<String, Node> functionASTs = new LinkedHashMap<>();
 
-// Registra un parametro formal en la TS con name mangling del ambito de la funcion actual (ej: x:main:aa).
-// Informa error si ya hay un parametro con ese nombre en la misma funcion.
-private SymbolTableEntry registerParameter(String typeName, Token idToken) {
-    String paramName = idToken.getLexeme();
-    String mangledName = scope.mangling(paramName);
-    SymbolTableEntry paramEntry = new SymbolTableEntry(mangledName, null);
-    paramEntry.setUse("parametro");
-    paramEntry.setType(typeName);
-
-    if (scope.isLocal(paramName)) {
-        reportSemanticError(idToken, "El parametro '" + paramName + "' ya fue declarado en este ambito.");
-    } else {
-        SymbolTable.putEntry(mangledName, paramEntry);
-    }
-    SymbolTable.releaseRawEntry(paramName); // el lexema sin ambito que cargo el lexico ya no se usa
-    return paramEntry;
+public Parser(Lexer lexer) {
+    this.lexer = lexer;
 }
 
-// Cierra la funcion que se estaba declarando: la saca de la pila y vuelve al ambito que la contiene
-private void closeFunction() {
-    if (!functionStack.isEmpty()) {
-        functionStack.pop();
+private int yylex() {
+    int token = lexer.yylex();
+    this.yylval = lexer.getYYLVal();
+    return token;
+}
+
+public Node getAST() {
+    return this.rootAST;
+}
+
+private Node NodeCast(Object obj) {
+    if (obj instanceof Node) {
+        return (Node) obj;
     }
-    scope.exitScope();
+    return null;
+}
+
+private void printValidStructure(Object symbolObj, String structureName) {
+    if (!currentSentenceHasError) {
+        int line = getLineToken(symbolObj);
+        System.out.println(structureName + ", en linea " + line + ". \n");
+    }
+    currentSentenceHasError = false;
+}
+
+
+/* =========================================================================
+ * SECCIÓN B: SEMÁNTICA DE CLASES, HERENCIA Y OBJETOS (Temas 25, 29, 30)
+ * ========================================================================= */
+
+// Abre la declaracion de una clase, registra sus estructuras en la TS y abre su ambito
+private ParserVal openClass(Token idToken) {
+    SymbolTableEntry classEntry = SymbolTable.getEntry(idToken.getLexeme());
+    scope.newScope(idToken.getLexeme()); // ambito de la clase: sus metodos se registran como metodo:main:clase
+
+    if (classEntry.getUse() != null) {
+        registerSemanticError("La variable '" + classEntry.getLexeme() + "' ya ha sido declarada anteriormente.");
+        return new ParserVal();
+    }
+
+    classEntry.setUse("nombre de clase");
+    classEntry.setClassAttributes(new ArrayList<SymbolTableEntry>());
+    classEntry.setClassMethods(new HashMap<String, SymbolTableEntry>());
+    classEntry.setInheritsFrom(new ArrayList<String>());
+
+    currentClass = classEntry; // Marca cuál es la clase actual
+    return new ParserVal(idToken);
+}
+
+// TEMA 30: procesa la sentencia EXTENDS dentro de una clase (herencia multiple en orden de declaracion)
+private void registerInheritance(Token extendsToken, List<SymbolTableEntry> parentEntries) {
+    if (currentClass != null) {
+        List<String> inherits = (List<String>) currentClass.getInheritsFrom();
+        // variables_list devuelve la lista de entradas de la TS de las clases padres, en orden de declaracion
+        for (SymbolTableEntry parentEntry : parentEntries) {
+            String parentName = parentEntry.getLexeme();
+            // Chequeamos que la clase padre exista en la TS y tenga uso "nombre de clase"
+            if (!"nombre de clase".equals(parentEntry.getUse())) {
+                reportSemanticError(extendsToken, "La clase '" + parentName + "' no fue declarada.");
+            } else if (parentEntry == currentClass) {
+                reportSemanticError(extendsToken, "Una clase no puede heredar de si misma.");
+            // Evitamos agregar clases repetidas a la lista de herencia
+            } else if (!inherits.contains(parentName)) {
+                inherits.add(parentName);
+            }
+        }
+    } else {
+        reportSemanticError(extendsToken, "La sentencia 'EXTENDS' solo puede usarse dentro de una clase.");
+    }
+}
+
+// Valida un acceso por nombre a un atributo de instancia (ID.ID) buscando en la clase y su jerarquia EXTENDS
+private Node attributeAccess(Token objToken, Token attrToken) {
+    SymbolTableEntry objEntry = SymbolTable.getEntry(objToken.getLexeme());
+    // Obtenemos la entrada de la clase a partir del tipo del objeto
+    SymbolTableEntry classEntry = SymbolTable.getEntry(objEntry.getType());
+
+    // Verificamos que el identificador izquierdo sea una instancia de una clase declarada
+    if (classEntry == null || !"nombre de clase".equals(classEntry.getUse())) {
+        reportSemanticError(objToken, "'" + objToken.getLexeme() + "' no es una instancia de una clase declarada.");
+        return null;
+    }
+
+    // Buscamos el atributo en la clase propia o en las clases heredadas según el orden de EXTENDS
+    SymbolTableEntry attrEntry = SymbolTable.findAttribute(classEntry, attrToken.getLexeme());
+    if (attrEntry == null) {
+        reportSemanticError(attrToken, "El atributo '" + attrToken.getLexeme() + "' no existe en la clase '" + classEntry.getLexeme() + "' ni en su jerarquia.");
+        return null;
+    }
+
+    Node left = new Leaf(objEntry);
+    Node right = new Leaf(attrEntry);
+    Node accessNode = new Operation(".", left, right);
+    accessNode.setType(attrEntry.getType()); // el tipo del acceso es el del atributo
+    return accessNode;
 }
 
 // TEMA 29: valida un acceso posicional ID[index] (tanto de lectura como de asignacion) y arma el nodo del AST.
 // Chequeos: el objeto es una instancia de clase declarada, el indice es entero y determinable en compilacion,
 // y esta dentro del rango [0, N-1] de atributos de la clase (propios + heredados).
-// Devuelve Operation("[]", objeto, indice) con el tipo del atributo accedido; ante un error informa y devuelve la hoja del objeto.
+// Devuelve Operation("[]", objeto, indice) con el tipo del atributo accedido; ante un error informa y devuelve null.
 private Node positionalAccess(Token objToken, Token indexToken) {
     // 1) El objeto debe estar declarado y ser visible
     SymbolTableEntry objEntry = SymbolTable.checkScope(objToken.getLexeme(), scope);
@@ -972,6 +836,184 @@ private Node positionalAccess(Token objToken, Token indexToken) {
     Node right = new Leaf(indexEntry);
     Node accessNode = new Operation("[]", left, right);
     accessNode.setType(attributes.get(position).getType());
+    return accessNode;
+}
+
+// TEMA 25: valida asignaciones donde el lado izquierdo o el derecho involucran una clase o instancia de clase
+private void checkClassAssignment(Token idToken, SymbolTableEntry entry, Node left, Node right) {
+    if (entry != null && "nombre de clase".equals(entry.getUse())) {
+        reportSemanticError(idToken, "'" + idToken.getLexeme() + "' es un nombre de clase, no una instancia.");
+        return;
+    }
+
+    SymbolTableEntry leftClass = null;
+    if (left.getType() != null) {
+        leftClass = SymbolTable.getEntry(left.getType());
+    }
+    boolean leftIsClass = leftClass != null && "nombre de clase".equals(leftClass.getUse());
+
+    SymbolTableEntry rightClass = null;
+    if (right != null && right.getType() != null) {
+        rightClass = SymbolTable.getEntry(right.getType());
+    }
+    boolean rightIsClass = rightClass != null && "nombre de clase".equals(rightClass.getUse());
+
+    if (leftIsClass && rightIsClass) {
+        if (!SymbolTable.areStructurallyCompatible(leftClass, rightClass)) {
+            reportSemanticError(idToken, "Asignacion estructural invalida: la clase '" + leftClass.getLexeme() + "' y la clase '" + rightClass.getLexeme() + "' no poseen la misma estructura.");
+        }
+    } else if (leftIsClass && right != null && right.getType() != null) {
+        reportSemanticError(idToken, "Incompatibilidad de tipos en asignacion: no se puede asignar una expresion de tipo '" + right.getType() + "' a la instancia '" + idToken.getLexeme() + "' de clase '" + leftClass.getLexeme() + "'.");
+    } else if (rightIsClass && left.getType() != null) {
+        reportSemanticError(idToken, "Incompatibilidad de tipos en asignacion: no se puede asignar una instancia de la clase '" + rightClass.getLexeme() + "' a la variable '" + idToken.getLexeme() + "' de tipo '" + left.getType() + "'.");
+    }
+}
+
+
+/* =========================================================================
+ * SECCIÓN C: SEMÁNTICA DE FUNCIONES, MÉTODOS, RETORNO Y SALIDA (Tema 20, RET, POUT)
+ * ========================================================================= */
+
+// Registra el encabezado inicial de una funcion o metodo con name mangling y abre su propio ambito
+private ParserVal openFunction(Token typeToken, Token idToken) {
+    String typeName = typeToken.getLexeme();
+    String funcName = idToken.getLexeme();
+
+    // El tipo de retorno debe ser primitivo o una clase declarada
+    boolean isPrimitive = typeName.equals("USHORTINT") || typeName.equals("DOUBLEF");
+    if (!isPrimitive) {
+        SymbolTableEntry classEntry = SymbolTable.getEntry(typeName);
+        if (classEntry == null || !"nombre de clase".equals(classEntry.getUse())) {
+            reportSemanticError(typeToken, "El tipo de retorno '" + typeName + "' no es un tipo valido o no esta declarado.");
+        }
+    }
+
+    // Name mangling: la funcion pertenece al ambito donde se declara (ej: aa:main). Los parametros y
+    // las variables locales llevaran el ambito de la propia funcion (ej: x:main:aa).
+    String mangledName = scope.mangling(funcName);
+    SymbolTableEntry funcEntry = new SymbolTableEntry(mangledName, null);
+    boolean isMethod = (currentClass != null && functionStack.isEmpty());
+
+    funcEntry.setReturnType(typeName);
+    funcEntry.setParameters(new ArrayList<SymbolTableEntry>());
+    if (isMethod) {
+        funcEntry.setUse("metodo");
+    } else {
+        funcEntry.setUse("funcion");
+    }
+
+    // Se permite el mismo nombre en distintos ambitos, pero no dos veces en el mismo
+    String scopeName = funcName;
+    if (scope.isLocal(funcName)) {
+        reportSemanticError(idToken, "La funcion '" + funcName + "' ya fue declarada en este ambito.");
+        // El cuerpo se analiza igual, pero en un ambito aparte para que sus parametros no choquen con los de la primera declaracion
+        scopeName = funcName + "#redeclarada";
+    } else {
+        SymbolTable.putEntry(mangledName, funcEntry);
+        if (isMethod) {
+            // registra el metodo en la lista de metodos de la clase actual
+            ((Map<String, SymbolTableEntry>) currentClass.getClassMethods()).put(funcName, funcEntry);
+        }
+    }
+    SymbolTable.releaseRawEntry(funcName); // el lexema sin ambito que cargo el lexico ya no se usa
+
+    functionStack.push(funcEntry);
+    scope.newScope(scopeName); // abre el ambito de la funcion: desde aca hasta su END
+    return new ParserVal(idToken);
+}
+
+// Registra un parametro formal en la TS con name mangling del ambito de la funcion actual (ej: x:main:aa).
+// Informa error si ya hay un parametro con ese nombre en la misma funcion.
+private SymbolTableEntry registerParameter(String typeName, Token idToken) {
+    String paramName = idToken.getLexeme();
+    String mangledName = scope.mangling(paramName);
+    SymbolTableEntry paramEntry = new SymbolTableEntry(mangledName, null);
+    paramEntry.setUse("parametro");
+    paramEntry.setType(typeName);
+
+    if (scope.isLocal(paramName)) {
+        reportSemanticError(idToken, "El parametro '" + paramName + "' ya fue declarado en este ambito.");
+    } else {
+        SymbolTable.putEntry(mangledName, paramEntry);
+    }
+    SymbolTable.releaseRawEntry(paramName); // el lexema sin ambito que cargo el lexico ya no se usa
+    return paramEntry;
+}
+
+// Asocia el subarbol ejecutable de la funcion a su entrada de la TS y cierra su ambito
+private void finishFunction(Node functionBody) {
+    SymbolTableEntry funcEntry = functionStack.peek();
+
+    // El cuerpo ejecutable de la funcion es un subarbol independiente del arbol del programa principal:
+    // queda referenciado desde su entrada en la TS y NO se agrega al AST de main.
+    funcEntry.setAstRootReference(functionBody);
+    // Una funcion redeclarada (error) no esta en la TS: no se registra su subarbol para no pisar el de la primera declaracion
+    if (SymbolTable.getEntry(funcEntry.getLexeme()) == funcEntry) {
+        functionASTs.put(funcEntry.getLexeme(), functionBody);
+    }
+
+    closeFunction(); // sale del ambito de la funcion
+}
+
+// Cierra la funcion que se estaba declarando: la saca de la pila y vuelve al ambito que la contiene
+private void closeFunction() {
+    if (!functionStack.isEmpty()) {
+        functionStack.pop();
+    }
+    scope.exitScope();
+}
+
+// Resuelve y valida una invocacion directa a funcion o metodo propio/heredado: ID(real_parameters) parameters_order
+private Node invokeFunction(Token funcToken, List<Node> realArgs, List<Token> orderTokens) {
+    SymbolTableEntry funcEntry = SymbolTable.checkScope(funcToken.getLexeme(), scope);
+    if (funcEntry == null && currentClass != null) {
+        funcEntry = SymbolTable.findMethod(currentClass, funcToken.getLexeme());
+    }
+    SymbolTable.releaseRawEntry(funcToken.getLexeme());
+
+    if (funcEntry == null || (!"funcion".equals(funcEntry.getUse()) && !"metodo".equals(funcEntry.getUse()))) {
+        reportSemanticError(funcToken, "La funcion '" + funcToken.getLexeme() + "' no fue declarada o no es visible en este ambito.");
+        return null;
+    }
+
+    funcEntry.incrementRef();
+    return buildFunctionCall(funcToken, funcEntry, realArgs, orderTokens);
+}
+
+// Resuelve y valida una invocacion a metodo sobre una instancia: ID.ID(real_parameters) parameters_order
+private Node invokeMethod(Token objToken, Token methodToken, List<Node> realArgs, List<Token> orderTokens) {
+    SymbolTableEntry objEntry = SymbolTable.checkScope(objToken.getLexeme(), scope);
+    if (objEntry == null) {
+        objEntry = SymbolTable.getEntry(objToken.getLexeme());
+    }
+    SymbolTable.releaseRawEntry(methodToken.getLexeme());
+
+    if (objEntry == null || objEntry.getUse() == null) {
+        reportSemanticError(objToken, "La variable '" + objToken.getLexeme() + "' no fue declarada o no es visible en este ambito.");
+        return null;
+    }
+
+    SymbolTableEntry classEntry = SymbolTable.getEntry(objEntry.getType());
+    if (classEntry == null || !"nombre de clase".equals(classEntry.getUse())) {
+        reportSemanticError(objToken, "'" + objToken.getLexeme() + "' no es una instancia de una clase declarada.");
+        return null;
+    }
+
+    SymbolTableEntry methodEntry = SymbolTable.findMethod(classEntry, methodToken.getLexeme());
+    if (methodEntry == null) {
+        reportSemanticError(methodToken, "El metodo '" + methodToken.getLexeme() + "' no existe en la clase '" + classEntry.getLexeme() + "' ni en su jerarquia.");
+        return null;
+    }
+
+    methodEntry.incrementRef();
+    Node callNode = buildFunctionCall(methodToken, methodEntry, realArgs, orderTokens);
+    if (callNode == null) {
+        return null;
+    }
+
+    Node left = new Leaf(objEntry);
+    Node accessNode = new Operation(".", left, callNode);
+    accessNode.setType(callNode.getType());
     return accessNode;
 }
 
@@ -1093,6 +1135,69 @@ private Node buildFunctionCall(Token callToken, SymbolTableEntry funcEntry, List
     return callNode;
 }
 
+// Valida la sentencia RET(expression) verificando el contexto de funcion y compatibilidad del tipo retornado
+private Node buildReturn(Token retToken, Node exprNode) {
+    if (functionStack.isEmpty()) {
+        reportSemanticError(retToken, "La sentencia 'RET' solo puede utilizarse dentro del cuerpo de una funcion o metodo.");
+        return null;
+    }
+
+    SymbolTableEntry currentFunc = functionStack.peek();
+    String expectedType = null;
+    if (currentFunc.getReturnType() != null) {
+        expectedType = currentFunc.getReturnType().toString();
+    }
+
+    if (exprNode != null && exprNode.getType() != null && expectedType != null) {
+        String actualType = exprNode.getType();
+        boolean expectedIsPrimitive = expectedType.equals("USHORTINT") || expectedType.equals("DOUBLEF");
+        SymbolTableEntry expectedClass = SymbolTable.getEntry(expectedType);
+        boolean expectedIsClass = expectedClass != null && "nombre de clase".equals(expectedClass.getUse());
+
+        // Solo chequeamos si el tipo de retorno declarado de la funcion es valido
+        if (expectedIsPrimitive || expectedIsClass) {
+            SymbolTableEntry actualClass = SymbolTable.getEntry(actualType);
+            boolean actualIsClass = actualClass != null && "nombre de clase".equals(actualClass.getUse());
+
+            if (expectedIsClass && actualIsClass) {
+                if (!SymbolTable.areStructurallyCompatible(expectedClass, actualClass)) {
+                    reportSemanticError(retToken, "Tipo de retorno incompatible en '" + currentFunc.getLexeme() + "': las clases '" + expectedType + "' y '" + actualType + "' no poseen la misma estructura.");
+                }
+            } else if (!expectedIsClass && !actualIsClass) {
+                DataType comp = CompatibilityMatrix.getAssignmentType(
+                    DataType.of(expectedType),
+                    DataType.of(actualType)
+                );
+                if (comp == DataType.ERROR) {
+                    reportSemanticError(retToken, "Tipo de retorno incompatible en '" + currentFunc.getLexeme() + "': se esperaba '" + expectedType + "' y se retorno '" + actualType + "'.");
+                }
+            } else {
+                reportSemanticError(retToken, "Tipo de retorno incompatible en '" + currentFunc.getLexeme() + "': se esperaba '" + expectedType + "' y se retorno '" + actualType + "'.");
+            }
+        }
+    }
+
+    Node retNode = new UnaryOp("RET", exprNode);
+    retNode.setType(expectedType);
+    return retNode;
+}
+
+// Valida la sentencia de salida POUT(message_sentence) y construye su nodo en el AST
+private Node buildPout(Token poutToken, Node msgNode) {
+    if (msgNode != null && msgNode.getType() != null) {
+        SymbolTableEntry classEntry = SymbolTable.getEntry(msgNode.getType());
+        if (classEntry != null && "nombre de clase".equals(classEntry.getUse())) {
+            reportSemanticError(poutToken, "No se puede imprimir directamente una instancia de la clase '" + classEntry.getLexeme() + "' en una sentencia POUT.");
+        }
+    }
+
+    Node poutNode = new UnaryOp("POUT", msgNode);
+    if (msgNode != null) {
+        poutNode.setType(msgNode.getType());
+    }
+    return poutNode;
+}
+
 // Imprime los subarboles independientes del cuerpo de cada funcion/metodo
 public void printFunctionASTs(java.io.PrintStream out) {
     for (Map.Entry<String, Node> function : functionASTs.entrySet()) {
@@ -1102,167 +1207,29 @@ public void printFunctionASTs(java.io.PrintStream out) {
 }
 
 
+/* =========================================================================
+ * SECCIÓN D: SEMÁNTICA DE EXPRESIONES Y CONSTANTES (Temas 8, 34)
+ * ========================================================================= */
 
-// Funciones para parser
-
-public Parser(Lexer lexer) {
-    this.lexer = lexer;
-}
-
-private int yylex() {
-    int token = lexer.yylex();
-    this.yylval = lexer.getYYLVal();
-    return token;
-}
-
-private void printValidStructure(Object symbolObj, String structureName) {
-    if (!currentSentenceHasError) {
-        int line = getLineToken(symbolObj);
-        System.out.println(structureName + ", en linea " + line + ". \n");
-    }
-    currentSentenceHasError = false;
-}
-
-public void yyerror(String msg) {
-    int line = (lexer != null) ? lexer.getCurrentLine() : -1;
-    String lexeme = "";
-
-    // Obtenemos el lexema del token que causó el conflicto (yylval)
-    if (yylval != null && yylval.obj instanceof Token) {
-        Token t = (Token) yylval.obj;
-        lexeme = t.getLexeme();
-        line = t.getLine();
+private ParserVal buildArithOp(Object op, Node left, Node right) {
+    // Protección contra errores sintácticos previos en los operandos
+    if (left == null || right == null) {
+        return new ParserVal(null);
     }
 
-    String details;
-    if (lexeme != null && !lexeme.isEmpty()) {
-        details = " Se produjo un error con '" + lexeme + "'";
-    } else {
-        details = msg; // "syntax error" u otro mensaje de Byacc/J
+    Token opToken = (Token) op;
+    String symbOp = (opToken != null) ? opToken.getLexeme() : "+";    
+
+    DataType typeResult = CompatibilityMatrix.getArithmeticType(
+        DataType.of(left.getType()),
+        DataType.of(right.getType())
+    );
+    if (typeResult == DataType.ERROR) {
+        reportSemanticError(opToken, "Tipos incompatibles en '" + symbOp + "'.");
+        return new ParserVal(null);
     }
-
-    registerSyntaxError(line, details);
+    return new ParserVal(new Operation(symbOp, typeResult.name(), left, right));
 }
-
-
-
-
-private void reportMissingOpOrStructError(Object symbolObj) {
-    int line = getLineToken(symbolObj);
-    if (!syntaxErrors.isEmpty()) {
-        int lastIndex = syntaxErrors.size() - 1;
-        String lastError = syntaxErrors.get(lastIndex);
-        if (lastError.contains("Línea " + line + ":") && lastError.contains("Falta de ';' al final de la asignacion.")) {
-            syntaxErrors.remove(lastIndex);
-            registerSyntaxError(line, " Falta de operador en la expresion.");
-            return;
-        }
-    }
-    reportErrorInLine(symbolObj, " Se encontro un error estructural en la asignacion.");
-}
-
-private void reportErrorInLine(Object symbolObj, String msg){
-    int startLine = (lexer != null)? lexer.getCurrentLine(): -1;
-
-    if (symbolObj instanceof Token){
-        startLine = ((Token) symbolObj). getLine();
-    }
-
-     if (!syntaxErrors.isEmpty()) {
-        int lastIndex = syntaxErrors.size() - 1;
-        String lastError = syntaxErrors.get(lastIndex);
-        if (lastError.contains("Se produjo un error con ")) {
-            syntaxErrors.remove(lastIndex);
-        }
-    }
-
-    registerSyntaxError(startLine, msg);
-}
-
-//para pasar el numero de linea directo
-private void reportErrorInLine(int line, String msg) {
-    customErrorMade = true;
-    if (!syntaxErrors.isEmpty()) {
-        int lastIndex = syntaxErrors.size() - 1;
-        String lastError = syntaxErrors.get(lastIndex);
-        if (lastError.contains("Se produjo un error con ")) {
-            syntaxErrors.remove(lastIndex);
-        }
-    }
-    registerSyntaxError(line, msg);
-    yyerrflag = 0;
-}
-
-
-public void registerSyntaxError(int line, String desc) {
-    if(line<=0 && lexer != null){
-        line = lexer.getCurrentLine();
-    } 
-    customErrorMade = true;
-    currentSentenceHasError = true;
-    String errorMsg = String.format("[ERROR SINTÁCTICO] Línea %d: %s", line, desc);
-    System.err.println(errorMsg); //HABILITAR PARA LA IMPRESION DE LOS ERRORES SINTACTICOS
-    syntaxErrors.add(errorMsg); //guarda en lista
-
-}
-
-// Reporta un error semantico tomando el numero de linea del token (o la linea actual del lexer)
-private void reportSemanticError(Object symbolObj, String msg) {
-    int startLine = getLineToken(symbolObj);
-    registerSemanticError(startLine, msg);
-}
-
-// Registra e imprime un error semantico en su propia lista
-public void registerSemanticError(int line, String desc) {
-    if (line <= 0 && lexer != null) {
-        line = lexer.getCurrentLine();
-    }
-    currentSentenceHasError = true;
-    String errorMsg = String.format("[ERROR SEMÁNTICO] Línea %d: %s", line, desc);
-    System.err.println(errorMsg);
-    semanticErrors.add(errorMsg);
-}
-
-public void registerSemanticError(String desc) {
-    registerSemanticError((lexer != null) ? lexer.getCurrentLine() : -1, desc);
-}
-
-
-// Codigo para situaciones especificas  
-
-
-private int getLineToken(Object symbolObj) {
-    if (symbolObj instanceof Token) {
-        return ((Token) symbolObj).getLine();
-    }
-    return (lexer != null) ? lexer.getCurrentLine() : -1;
-}
-
-
-public void registerSyntaxError(String desc) { //linea actual si no se indica una
-    registerSyntaxError((lexer != null) ? lexer.getCurrentLine() : -1, desc);
-}
-
-public java.util.List<String> getSyntaxErrors() {
-    return syntaxErrors;
-}
-
-public java.util.List<String> getSemanticErrors() {
-    return semanticErrors;
-}
-
-public boolean hasSyntaxErrors() {
-    return !syntaxErrors.isEmpty();
-}
-
-public boolean hasSemanticErrors() {
-    return !semanticErrors.isEmpty();
-}
-
-public boolean hasErrors() {
-    return !syntaxErrors.isEmpty() || !semanticErrors.isEmpty();
-}
-
 
 // checkear dentro del rango constantes negativas 
 private ParserVal negativeRangeCheck(Token tokenCte){
@@ -1334,36 +1301,145 @@ private ParserVal negativeRangeCheck(Token tokenCte){
 }
 
 
-public Node getAST(){
-    return this.rootAST;
-}
+/* =========================================================================
+ * SECCIÓN E: GESTIÓN Y REPORTE DE ERRORES (SINTÁCTICOS Y SEMÁNTICOS)
+ * ========================================================================= */
 
-private Node NodeCast(Object obj){
-    if(obj instanceof Node){
-        return (Node) obj;
-    }
-    return null;
-}
+public void yyerror(String msg) {
+    int line = (lexer != null) ? lexer.getCurrentLine() : -1;
+    String lexeme = "";
 
-private ParserVal buildArithOp(Object op, Node left, Node right) {
-    // Protección contra errores sintácticos previos en los operandos
-    if (left == null || right == null) {
-        return new ParserVal(null);
+    // Obtenemos el lexema del token que causó el conflicto (yylval)
+    if (yylval != null && yylval.obj instanceof Token) {
+        Token t = (Token) yylval.obj;
+        lexeme = t.getLexeme();
+        line = t.getLine();
     }
 
-    Token opToken = (Token) op;
-    String symbOp = (opToken != null) ? opToken.getLexeme() : "+";    
-
-    DataType typeResult = CompatibilityMatrix.getArithmeticType(
-        DataType.of(left.getType()),
-        DataType.of(right.getType())
-    );
-    if (typeResult == DataType.ERROR) {
-        reportSemanticError(opToken, "Tipos incompatibles en '" + symbOp + "'.");
-        return new ParserVal(null);
+    String details;
+    if (lexeme != null && !lexeme.isEmpty()) {
+        details = " Se produjo un error con '" + lexeme + "'";
+    } else {
+        details = msg; // "syntax error" u otro mensaje de Byacc/J
     }
-    return new ParserVal(new Operation(symbOp, typeResult.name(), left, right));
+
+    registerSyntaxError(line, details);
 }
+
+private void reportMissingOpOrStructError(Object symbolObj) {
+    int line = getLineToken(symbolObj);
+    if (!syntaxErrors.isEmpty()) {
+        int lastIndex = syntaxErrors.size() - 1;
+        String lastError = syntaxErrors.get(lastIndex);
+        if (lastError.contains("Línea " + line + ":") && lastError.contains("Falta de ';' al final de la asignacion.")) {
+            syntaxErrors.remove(lastIndex);
+            registerSyntaxError(line, " Falta de operador en la expresion.");
+            return;
+        }
+    }
+    reportErrorInLine(symbolObj, " Se encontro un error estructural en la asignacion.");
+}
+
+private void reportErrorInLine(Object symbolObj, String msg){
+    int startLine = (lexer != null)? lexer.getCurrentLine(): -1;
+
+    if (symbolObj instanceof Token){
+        startLine = ((Token) symbolObj). getLine();
+    }
+
+     if (!syntaxErrors.isEmpty()) {
+        int lastIndex = syntaxErrors.size() - 1;
+        String lastError = syntaxErrors.get(lastIndex);
+        if (lastError.contains("Se produjo un error con ")) {
+            syntaxErrors.remove(lastIndex);
+        }
+    }
+
+    registerSyntaxError(startLine, msg);
+}
+
+//para pasar el numero de linea directo
+private void reportErrorInLine(int line, String msg) {
+    customErrorMade = true;
+    if (!syntaxErrors.isEmpty()) {
+        int lastIndex = syntaxErrors.size() - 1;
+        String lastError = syntaxErrors.get(lastIndex);
+        if (lastError.contains("Se produjo un error con ")) {
+            syntaxErrors.remove(lastIndex);
+        }
+    }
+    registerSyntaxError(line, msg);
+    yyerrflag = 0;
+}
+
+public void registerSyntaxError(int line, String desc) {
+    if(line<=0 && lexer != null){
+        line = lexer.getCurrentLine();
+    } 
+    customErrorMade = true;
+    currentSentenceHasError = true;
+    String errorMsg = String.format("[ERROR SINTÁCTICO] Línea %d: %s", line, desc);
+    System.err.println(errorMsg); //HABILITAR PARA LA IMPRESION DE LOS ERRORES SINTACTICOS
+    syntaxErrors.add(errorMsg); //guarda en lista
+
+}
+
+public void registerSyntaxError(String desc) { //linea actual si no se indica una
+    registerSyntaxError((lexer != null) ? lexer.getCurrentLine() : -1, desc);
+}
+
+// Reporta un error semantico tomando el numero de linea del token (o la linea actual del lexer)
+private void reportSemanticError(Object symbolObj, String msg) {
+    int startLine = getLineToken(symbolObj);
+    registerSemanticError(startLine, msg);
+}
+
+// Registra e imprime un error semantico en su propia lista
+public void registerSemanticError(int line, String desc) {
+    if (line <= 0 && lexer != null) {
+        line = lexer.getCurrentLine();
+    }
+    currentSentenceHasError = true;
+    String errorMsg = String.format("[ERROR SEMÁNTICO] Línea %d: %s", line, desc);
+    System.err.println(errorMsg);
+    semanticErrors.add(errorMsg);
+}
+
+public void registerSemanticError(String desc) {
+    registerSemanticError((lexer != null) ? lexer.getCurrentLine() : -1, desc);
+}
+
+private int getLineToken(Object symbolObj) {
+    if (symbolObj instanceof Token) {
+        return ((Token) symbolObj).getLine();
+    }
+    return (lexer != null) ? lexer.getCurrentLine() : -1;
+}
+
+public java.util.List<String> getSyntaxErrors() {
+    return syntaxErrors;
+}
+
+public java.util.List<String> getSemanticErrors() {
+    return semanticErrors;
+}
+
+public boolean hasSyntaxErrors() {
+    return !syntaxErrors.isEmpty();
+}
+
+public boolean hasSemanticErrors() {
+    return !semanticErrors.isEmpty();
+}
+
+public boolean hasErrors() {
+    return !syntaxErrors.isEmpty() || !semanticErrors.isEmpty();
+}
+
+
+/* =========================================================================
+ * SECCIÓN F: EXPORTACIÓN DE RESULTADOS A ARCHIVOS (salidas/*.txt)
+ * ========================================================================= */
 
 public void saveAST (String path){
     try {
@@ -1381,11 +1457,6 @@ public void saveAST (String path){
     }
 }
 
-
-
-
-
-// guardar en archivo
 public void saveSyntaxErrors(String path) {
     try (java.io.PrintWriter writer = new java.io.PrintWriter(path)) {
         if (syntaxErrors.isEmpty()) {
