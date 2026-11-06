@@ -1,0 +1,54 @@
+test_estructural
+
+CLASS ca
+BEGIN
+    USHORTINT a1;
+    DOUBLEF a2;
+END;
+
+CLASS cb
+BEGIN
+    USHORTINT b1;
+    DOUBLEF b2;
+END;
+
+CLASS cbase
+BEGIN
+    DOUBLEF base_d;
+END;
+
+CLASS chija
+BEGIN
+    USHORTINT hija_u;
+    EXTENDS cbase;
+END;
+
+CLASS cdif_orden
+BEGIN
+    DOUBLEF o1;
+    USHORTINT o2;
+END;
+
+CLASS cdif_cant
+BEGIN
+    USHORTINT c1;
+END;
+
+ca obj_a1, obj_a2;
+cb obj_b;
+chija obj_hija;
+cdif_orden obj_orden;
+cdif_cant obj_cant;
+USHORTINT num;
+
+BEGIN
+    obj_a1 := obj_a2;
+    obj_a1 := obj_b;
+    obj_a1 := obj_hija;
+
+    obj_a1 := obj_orden;
+    obj_a1 := obj_cant;
+    obj_a1 := 5$us;
+    num := obj_a1;
+    ca := obj_b;
+END;
