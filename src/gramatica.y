@@ -315,15 +315,25 @@ formal_parameter
     ;
 
 real_parameters
-    : expression_list
-    | 
+    : expression_list                                   { $$ = $1; }
+    |                                                   { $$ = new ParserVal(new ArrayList<Node>()); }
     ;
 
 expression_list
-    : expression_list ',' expression
-    | expression
+    : expression_list ',' expression                    {
+                                                            List<Node> list = (List<Node>) $1.obj;
+                                                            if (list != null) {
+                                                                list.add(NodeCast($3.obj));
+                                                            }
+                                                            $$ = new ParserVal(list);
+                                                        }
+    | expression                                        {
+                                                            List<Node> list = new ArrayList<Node>();
+                                                            list.add(NodeCast($1.obj));
+                                                            $$ = new ParserVal(list);
+                                                        }
     /*Errores*/
-    | expression_list error expression                  {reportErrorInLine( $1.obj," Falta de ',' en los parametros reales.");}
+    | expression_list error expression                  { reportErrorInLine( $1.obj," Falta de ',' en los parametros reales."); $$ = $1; }
     ;
 
 exe_sentences
@@ -579,8 +589,65 @@ factor
                                                                                     }
     | ID '[' ']'       { reportErrorInLine( $1.obj, " Falta el indice en el acceso posicional a atributo."); }
     | ID '[' error ']' { reportErrorInLine( $1.obj, " Indice invalido en acceso posicional: solo se permiten constantes o variables."); yyerrflag = 0; }
-    | ID '('real_parameters')' parameters_order
-    | ID '.' ID '('real_parameters')' parameters_order
+    | ID '('real_parameters')' parameters_order                                     {
+                                                                                        Token funcToken = (Token) $1.obj;
+                                                                                        List<Node> realArgs = (List<Node>) $3.obj;
+                                                                                        List<Token> orderTokens = (List<Token>) $5.obj;
+
+                                                                                        SymbolTableEntry funcEntry = SymbolTable.checkScope(funcToken.getLexeme(), scope);
+                                                                                        if (funcEntry == null && currentClass != null) {
+                                                                                            funcEntry = SymbolTable.findMethod(currentClass, funcToken.getLexeme());
+                                                                                        }
+                                                                                        SymbolTable.releaseRawEntry(funcToken.getLexeme());
+
+                                                                                        if (funcEntry == null || (!"funcion".equals(funcEntry.getUse()) && !"metodo".equals(funcEntry.getUse()))) {
+                                                                                            reportSemanticError(funcToken, "La funcion '" + funcToken.getLexeme() + "' no fue declarada o no es visible en este ambito.");
+                                                                                            $$ = new ParserVal(null);
+                                                                                        } else {
+                                                                                            funcEntry.incrementRef();
+                                                                                            $$ = new ParserVal(buildFunctionCall(funcToken, funcEntry, realArgs, orderTokens));
+                                                                                        }
+                                                                                    }
+    | ID '.' ID '('real_parameters')' parameters_order                              {
+                                                                                        Token objToken = (Token) $1.obj;
+                                                                                        Token methodToken = (Token) $3.obj;
+                                                                                        List<Node> realArgs = (List<Node>) $5.obj;
+                                                                                        List<Token> orderTokens = (List<Token>) $7.obj;
+
+                                                                                        SymbolTableEntry objEntry = SymbolTable.checkScope(objToken.getLexeme(), scope);
+                                                                                        if (objEntry == null) {
+                                                                                            objEntry = SymbolTable.getEntry(objToken.getLexeme());
+                                                                                        }
+                                                                                        SymbolTable.releaseRawEntry(methodToken.getLexeme());
+
+                                                                                        if (objEntry == null || objEntry.getUse() == null) {
+                                                                                            reportSemanticError(objToken, "La variable '" + objToken.getLexeme() + "' no fue declarada o no es visible en este ambito.");
+                                                                                            $$ = new ParserVal(null);
+                                                                                        } else {
+                                                                                            SymbolTableEntry classEntry = SymbolTable.getEntry(objEntry.getType());
+                                                                                            if (classEntry == null || !"nombre de clase".equals(classEntry.getUse())) {
+                                                                                                reportSemanticError(objToken, "'" + objToken.getLexeme() + "' no es una instancia de una clase declarada.");
+                                                                                                $$ = new ParserVal(null);
+                                                                                            } else {
+                                                                                                SymbolTableEntry methodEntry = SymbolTable.findMethod(classEntry, methodToken.getLexeme());
+                                                                                                if (methodEntry == null) {
+                                                                                                    reportSemanticError(methodToken, "El metodo '" + methodToken.getLexeme() + "' no existe en la clase '" + classEntry.getLexeme() + "' ni en su jerarquia.");
+                                                                                                    $$ = new ParserVal(null);
+                                                                                                } else {
+                                                                                                    methodEntry.incrementRef();
+                                                                                                    Node callNode = buildFunctionCall(methodToken, methodEntry, realArgs, orderTokens);
+                                                                                                    if (callNode == null) {
+                                                                                                        $$ = new ParserVal(null);
+                                                                                                    } else {
+                                                                                                        Node left = new Leaf(objEntry);
+                                                                                                        Node accessNode = new Operation(".", left, callNode);
+                                                                                                        accessNode.setType(callNode.getType());
+                                                                                                        $$ = new ParserVal(accessNode);
+                                                                                                    }
+                                                                                                }
+                                                                                            }
+                                                                                        }
+                                                                                    }
     | '(' expression ')'         { reportErrorInLine( $1.obj, " No se permite el anidamiento de expresiones con parentesis."); }
     | inline_assig /* --TEMA 18: asignacion de ID o CTE en expresion-- */           {   int line = getLineToken($1.obj);
                                                                                         System.out.println("Asignacion en una linea, en linea " + line +". \n");}
@@ -600,15 +667,25 @@ inline_assig
     ;
 
 parameters_order /* --TEMA 20-- */
-    : '[' constants_list ']'
-    | '[' ']'                    { reportErrorInLine( $1.obj, " Falta la lista de constantes en el orden de evaluacion de parametros."); }
-    | 
+    : '[' constants_list ']'     { $$ = $2; }
+    | '[' ']'                    { reportErrorInLine( $1.obj, " Falta la lista de constantes en el orden de evaluacion de parametros."); $$ = new ParserVal(null); }
+    |                            { $$ = new ParserVal(null); }
     ;
 
 constants_list
-    : CTE
-    | constants_list ',' CTE
-    | constants_list CTE         { reportErrorInLine( $1.obj, " Falta de ',' en la lista de orden de evaluacion de parametros."); }
+    : CTE                        {
+                                     List<Token> list = new ArrayList<Token>();
+                                     list.add((Token) $1.obj);
+                                     $$ = new ParserVal(list);
+                                 }
+    | constants_list ',' CTE     {
+                                     List<Token> list = (List<Token>) $1.obj;
+                                     if (list != null) {
+                                         list.add((Token) $3.obj);
+                                     }
+                                     $$ = new ParserVal(list);
+                                 }
+    | constants_list CTE         { reportErrorInLine( $1.obj, " Falta de ',' en la lista de orden de evaluacion de parametros."); $$ = new ParserVal(null); }
     ;
 
 control_structure
@@ -828,6 +905,124 @@ private Node positionalAccess(Token objToken, Token indexToken) {
     Node accessNode = new Operation("[]", left, right);
     accessNode.setType(attributes.get(position).getType());
     return accessNode;
+}
+
+// TEMA 20 e invocaciones: valida una llamada a funcion o metodo (cantidad y compatibilidad de parametros reales
+// respecto de los formales, y validez de la lista opcional de orden de evaluacion [c1, c2, ...]).
+// Genera los nodos de copia por valor (paramFormal := argReal) en el orden de evaluacion y devuelve el nodo FuncCall.
+private Node buildFunctionCall(Token callToken, SymbolTableEntry funcEntry, List<Node> realArgs, List<Token> orderTokens) {
+    List<SymbolTableEntry> formalParams = (List<SymbolTableEntry>) funcEntry.getParameters();
+    if (formalParams == null) {
+        formalParams = new ArrayList<SymbolTableEntry>();
+    }
+    if (realArgs == null) {
+        realArgs = new ArrayList<Node>();
+    }
+
+    // Cantidad de parametros reales vs. formales
+    if (realArgs.size() != formalParams.size()) {
+        reportSemanticError(callToken, "Cantidad incorrecta de parametros en la invocacion a '" + callToken.getLexeme() + "': se esperaban " + formalParams.size() + " y se recibieron " + realArgs.size() + ".");
+        return null;
+    }
+
+    // Compatibilidad de tipos de cada parametro real con su parametro formal correspondiente
+    boolean hasError = false;
+    for (int i = 0; i < formalParams.size(); i++) {
+        SymbolTableEntry formalParam = formalParams.get(i);
+        Node realArg = realArgs.get(i);
+        if (realArg != null && realArg.getType() != null && formalParam.getType() != null) {
+            String formalType = formalParam.getType();
+            String realType = realArg.getType();
+
+            SymbolTableEntry formalClass = SymbolTable.getEntry(formalType);
+            SymbolTableEntry realClass = SymbolTable.getEntry(realType);
+            boolean formalIsClass = formalClass != null && "nombre de clase".equals(formalClass.getUse());
+            boolean realIsClass = realClass != null && "nombre de clase".equals(realClass.getUse());
+
+            if (formalIsClass && realIsClass) {
+                if (!SymbolTable.areStructurallyCompatible(formalClass, realClass)) {
+                    reportSemanticError(callToken, "Tipo incompatible en el parametro " + (i + 1) + " ('" + formalParam.getLexeme() + "') de '" + callToken.getLexeme() + "': las clases '" + formalType + "' y '" + realType + "' no poseen la misma estructura.");
+                    hasError = true;
+                }
+            } else if (!formalIsClass && !realIsClass) {
+                DataType comp = CompatibilityMatrix.getAssignmentType(
+                    DataType.of(formalType),
+                    DataType.of(realType)
+                );
+                if (comp == DataType.ERROR) {
+                    reportSemanticError(callToken, "Tipo incompatible en el parametro " + (i + 1) + " ('" + formalParam.getLexeme() + "') de '" + callToken.getLexeme() + "': se esperaba '" + formalType + "' y se recibio '" + realType + "'.");
+                    hasError = true;
+                }
+            } else {
+                reportSemanticError(callToken, "Tipo incompatible en el parametro " + (i + 1) + " ('" + formalParam.getLexeme() + "') de '" + callToken.getLexeme() + "': se esperaba '" + formalType + "' y se recibio '" + realType + "'.");
+                hasError = true;
+            }
+        }
+    }
+
+    // Validacion del orden opcional de evaluacion de parametros [c1, c2, ...]
+    List<Integer> evaluationOrder = new ArrayList<Integer>();
+    if (orderTokens != null) {
+        if (orderTokens.size() != formalParams.size()) {
+            reportSemanticError(callToken, "La cantidad de constantes en el orden de evaluacion (" + orderTokens.size() + ") no coincide con el numero de parametros de '" + callToken.getLexeme() + "' (" + formalParams.size() + ").");
+            hasError = true;
+        }
+        for (Token cteToken : orderTokens) {
+            SymbolTableEntry cteEntry = SymbolTable.getEntry(cteToken.getLexeme());
+            if (cteEntry == null || !"USHORTINT".equals(cteEntry.getType())) {
+                reportSemanticError(cteToken, "La constante '" + cteToken.getLexeme() + "' en el orden de evaluacion debe ser de tipo entero (USHORTINT).");
+                hasError = true;
+            } else {
+                try {
+                    int pos = Integer.parseInt(cteToken.getLexeme().replace("$us", ""));
+                    if (pos < 1 || pos > formalParams.size()) {
+                        reportSemanticError(cteToken, "Posicion " + pos + " fuera de rango en el orden de evaluacion de '" + callToken.getLexeme() + "' (rango valido [1, " + formalParams.size() + "]).");
+                        hasError = true;
+                    } else if (evaluationOrder.contains(pos)) {
+                        reportSemanticError(cteToken, "La posicion " + pos + " esta repetida en el orden de evaluacion de parametros de '" + callToken.getLexeme() + "'.");
+                        hasError = true;
+                    } else {
+                        evaluationOrder.add(pos);
+                    }
+                } catch (NumberFormatException e) {
+                    reportSemanticError(cteToken, "Constante entera invalida en el orden de evaluacion: '" + cteToken.getLexeme() + "'.");
+                    hasError = true;
+                }
+            }
+        }
+    }
+
+    if (hasError) {
+        return null;
+    }
+
+    // Generacion de nodos de copia (parametro formal := parametro real) en el orden de evaluacion correspondiente
+    List<Node> copyNodes = new ArrayList<Node>();
+    if (!evaluationOrder.isEmpty()) {
+        for (int pos : evaluationOrder) {
+            SymbolTableEntry formalParam = formalParams.get(pos - 1);
+            Node realArg = realArgs.get(pos - 1);
+            Node left = new Leaf(formalParam);
+            Node copyNode = new Operation(":=", left, realArg);
+            copyNode.setType(formalParam.getType());
+            copyNodes.add(copyNode);
+        }
+    } else {
+        for (int i = 0; i < formalParams.size(); i++) {
+            SymbolTableEntry formalParam = formalParams.get(i);
+            Node realArg = realArgs.get(i);
+            Node left = new Leaf(formalParam);
+            Node copyNode = new Operation(":=", left, realArg);
+            copyNode.setType(formalParam.getType());
+            copyNodes.add(copyNode);
+        }
+    }
+
+    FuncCall callNode = new FuncCall(funcEntry, copyNodes, evaluationOrder);
+    if (funcEntry.getReturnType() != null) {
+        callNode.setType(funcEntry.getReturnType().toString());
+    }
+    return callNode;
 }
 
 // Imprime los subarboles independientes del cuerpo de cada funcion/metodo
