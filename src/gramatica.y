@@ -428,7 +428,7 @@ arith_expr
                                                                                         
                                                                                         checkTypes($2.obj,left,right);
 
-                                                                                        $$ = new ParserVal(new Operation("+", getResultType(left,right).name(), left, right));
+                                                                                        $$ = new ParserVal(new Operation("+", CompatibilityMatrix.getArithmeticType(left,right).name(), left, right));
                                                                                     }
     | arith_expr '-' term                                                           {
                                                                                         Node left = NodeCast($1.obj);
@@ -436,7 +436,7 @@ arith_expr
 
                                                                                         checkTypes($2.obj,left,right);
 
-                                                                                        $$ = new ParserVal(new Operation("-", getResultType(left,right).name(), left, right));
+                                                                                        $$ = new ParserVal(new Operation("-", CompatibilityMatrix.getArithmeticType(left,right).name(), left, right));
                                                                                     }
     | term %prec '='                                                                { 
                                                                                     $$ = $1; /* propagacion del ast, es como pasar el puntero */
@@ -456,7 +456,7 @@ term
 
                                                                                         checkTypes($2.obj,left,right);
 
-                                                                                        $$ = new ParserVal(new Operation("*", getResultType(left,right).name(), left, right));
+                                                                                        $$ = new ParserVal(new Operation("*", CompatibilityMatrix.getArithmeticType(left,right).name(), left, right));
                                                                                     }
     | term '/' factor                                                               {
                                                                                         Node left = NodeCast($1.obj);
@@ -464,7 +464,7 @@ term
 
                                                                                         checkTypes($2.obj,left,right);
 
-                                                                                        $$ = new ParserVal(new Operation("/", getResultType(left,right).name(), left, right));                                                                                    }
+                                                                                        $$ = new ParserVal(new Operation("/", CompatibilityMatrix.getArithmeticType(left,right).name(), left, right));                                                                                    }
     | factor                                                                        { 
                                                                                     $$ = $1; 
                                                                                     }
@@ -1281,21 +1281,28 @@ public void printFunctionASTs(java.io.PrintStream out) {
  * SECCIÓN D: SEMÁNTICA DE EXPRESIONES Y CONSTANTES (Temas 8, 34)
  * ========================================================================= */
 
-private void checkTypes(Object op, Node left, Node right) {
-    Token opToken = (Token) op;
-    String symbOp = (opToken != null) ? opToken.getLexeme() : "+";    
+private DataType checkTypes(Object op, Node left, Node right) {
+    // Protección por si hubo errores sintácticos previos en los operandos
+    if (left == null || right == null) {
+        return DataType.ERROR;
+    }
 
-    DataType typeResult = getResultType(left,right);
+    Token opToken = (Token) op;
+    String symbOp = (opToken != null) ? opToken.getLexeme() : "+";
+
+    // Decidimos qué matriz consultar según el operador
+    DataType typeResult;
+    if (":=".equals(symbOp)) {
+        typeResult = CompatibilityMatrix.getAssignmentType(left, right);
+    } else {
+        typeResult = CompatibilityMatrix.getArithmeticType(left, right);
+    }
+
+    // Si hubo error de tipos, reportamos el error semántico
     if (typeResult == DataType.ERROR) {
         reportSemanticError(opToken, "Tipos incompatibles en '" + symbOp + "'.");
     }
-}
 
-private DataType getResultType(Node left, Node right){
-    DataType typeResult = CompatibilityMatrix.getArithmeticType(
-        DataType.of(left.getType()),
-        DataType.of(right.getType())
-    );
     return typeResult;
 }
 

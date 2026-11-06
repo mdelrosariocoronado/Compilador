@@ -1,5 +1,7 @@
 package semantic;
 
+import ast.Node;
+
 public final class CompatibilityMatrix {
     private CompatibilityMatrix() {}
 
@@ -42,16 +44,39 @@ public final class CompatibilityMatrix {
         if (left == null || right == null) return DataType.ERROR;
         return ARITHMETIC[left.ordinal()][right.ordinal()];
     }
+    public static DataType getArithmeticType(Node leftNode, Node rightNode) {
+        DataType[] types = toDataType(leftNode, rightNode);
+        return CompatibilityMatrix.getArithmeticType(types[0], types[1]);
+    }
+
 
     /* Devuelve el tipo de resultado de una asignacion (dest := src), o ERROR si es incompatible. */
     public static DataType getAssignmentType(DataType dest, DataType src) {
         if (dest == null || src == null) return DataType.ERROR;
         return ASSIGNMENT[dest.ordinal()][src.ordinal()];
     }
+    public static DataType getAssignmentType(Node destNode, Node srcNode) {
+        DataType[] types = toDataType(destNode, srcNode);
+        return CompatibilityMatrix.getAssignmentType(types[0], types[1]);
+    }
+
 
     /* Devuelve verdadero si la comparacion relacional entre izquierda y derecha es valida. */
     public static boolean isRelationalValid(DataType left, DataType right) {
         if (left == null || right == null) return false;
         return RELATIONAL[left.ordinal()][right.ordinal()];
+    }
+
+     public static boolean isRelationalValid(Node leftNode, Node rightNode) {
+        DataType[] types = toDataType(leftNode, rightNode);
+        return CompatibilityMatrix.isRelationalValid(types[0], types[1]);
+    }
+ 
+
+    /* Convierte los tipos de dos nodos a DataType devolviéndolos en un arreglo de 2 posiciones. */
+    public static DataType[] toDataType(Node leftNode, Node rightNode) {
+        DataType left =  DataType.of(leftNode.getType());
+        DataType right = DataType.of(rightNode.getType());
+        return new DataType[] { left, right };
     }
 }
