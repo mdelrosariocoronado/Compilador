@@ -1,0 +1,50 @@
+test_tema20
+
+CLASS cpadre
+BEGIN
+    USHORTINT attr_p;
+    USHORTINT FUNCTION metodo_heredado(USHORTINT x, DOUBLEF y)
+    BEGIN
+        RET (x);
+    END;
+END;
+
+CLASS chija
+BEGIN
+    EXTENDS cpadre;
+    DOUBLEF FUNCTION metodo_propio(DOUBLEF d1, USHORTINT u2)
+    BEGIN
+        RET (d1);
+    END;
+END;
+
+USHORTINT FUNCTION sumar3(USHORTINT p1, USHORTINT p2, USHORTINT p3)
+BEGIN
+    p1 := p1 + p2 + p3;
+    RET (p1);
+END;
+
+chija obj;
+USHORTINT a, b, res;
+DOUBLEF d, res_d;
+
+BEGIN
+    a := 1$us;
+    b := 2$us;
+    d := 3.5;
+
+    res := sumar3(a, b, a + b);
+    res := sumar3(a, b, a + b)[1$us, 3$us, 2$us];
+    res := sumar3(a, b, 1$us)[3$us, 1$us, 2$us] + 10$us;
+    res_d := obj.metodo_propio(d, a)[2$us, 1$us];
+    res := obj.metodo_heredado(a, d)[1$us, 2$us];
+
+    res := no_declarada(a);
+    res := obj.metodo_inexistente(a);
+    res := sumar3(a, b);
+    res := sumar3(a, d, b);
+    res := sumar3(a, b, a)[1$us, 2$us];
+    res := sumar3(a, b, a)[1$us, 2.5, 3$us];
+    res := sumar3(a, b, a)[1$us, 4$us, 2$us];
+    res := sumar3(a, b, a)[1$us, 2$us, 1$us];
+END;
