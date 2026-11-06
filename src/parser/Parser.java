@@ -788,7 +788,7 @@ final static String yyrule[] = {
 "exe_sentences_block : BEGIN exe_sentences END",
 };
 
-//#line 628 "src/gramatica.y"
+//#line 637 "src/gramatica.y"
 
 /* =========================================================================
  * SECCIÓN A: ESTADO DEL PARSER, ÁMBITOS Y AST
@@ -856,22 +856,32 @@ private void printValidStructure(Object symbolObj, String structureName) {
  * SECCIÓN B: SEMÁNTICA DE CLASES, HERENCIA Y OBJETOS (Temas 25, 29, 30)
  * ========================================================================= */
 
-// Abre la declaracion de una clase, registra sus estructuras en la TS y abre su ambito
+// Abre la declaracion de una clase, registra su entrada con name mangling en la TS y abre su propio ambito
 private ParserVal openClass(Token idToken) {
-    SymbolTableEntry classEntry = SymbolTable.getEntry(idToken.getLexeme());
-    scope.newScope(idToken.getLexeme()); // ambito de la clase: sus metodos se registran como metodo:main:clase
+    String className = idToken.getLexeme();
+    String mangledName = scope.mangling(className);
+    SymbolTableEntry rawEntry = SymbolTable.getEntry(className);
 
-    if (classEntry.getUse() != null) {
-        registerSemanticError("La variable '" + classEntry.getLexeme() + "' ya ha sido declarada anteriormente.");
+    // No se permiten clases, funciones o variables con el mismo nombre dentro de un mismo ambito
+    boolean alreadyDeclared = scope.isLocal(className) || (rawEntry != null && rawEntry.getUse() != null);
+    if (alreadyDeclared) {
+        registerSemanticError("La variable '" + className + "' ya ha sido declarada anteriormente.");
+        SymbolTable.releaseRawEntry(className);
+        scope.newScope(className + "#redeclarada");
         return new ParserVal();
     }
 
+    SymbolTableEntry classEntry = new SymbolTableEntry(mangledName, null);
     classEntry.setUse("nombre de clase");
     classEntry.setClassAttributes(new ArrayList<SymbolTableEntry>());
     classEntry.setClassMethods(new HashMap<String, SymbolTableEntry>());
     classEntry.setInheritsFrom(new ArrayList<String>());
 
+    SymbolTable.putEntry(mangledName, classEntry);
+    SymbolTable.releaseRawEntry(className); // el lexema sin ambito que cargo el lexico ya no se usa
+
     currentClass = classEntry; // Marca cuál es la clase actual
+    scope.newScope(className); // ambito de la clase: sus metodos se registran como metodo:main:clase
     return new ParserVal(idToken);
 }
 
@@ -879,17 +889,23 @@ private ParserVal openClass(Token idToken) {
 private void registerInheritance(Token extendsToken, List<SymbolTableEntry> parentEntries) {
     if (currentClass != null) {
         List<String> inherits = (List<String>) currentClass.getInheritsFrom();
-        // variables_list devuelve la lista de entradas de la TS de las clases padres, en orden de declaracion
-        for (SymbolTableEntry parentEntry : parentEntries) {
-            String parentName = parentEntry.getLexeme();
-            // Chequeamos que la clase padre exista en la TS y tenga uso "nombre de clase"
-            if (!"nombre de clase".equals(parentEntry.getUse())) {
+        // variables_list devuelve la lista de entradas crudas de las clases padres en orden de declaracion
+        for (SymbolTableEntry rawParent : parentEntries) {
+            String parentName = rawParent.getLexeme();
+            SymbolTableEntry parentEntry = SymbolTable.checkScope(parentName, scope);
+            SymbolTable.releaseRawEntry(parentName);
+
+            // Chequeamos que la clase padre exista y sea visible en el ambito actual con uso "nombre de clase"
+            if (parentEntry == null || !"nombre de clase".equals(parentEntry.getUse())) {
                 reportSemanticError(extendsToken, "La clase '" + parentName + "' no fue declarada.");
             } else if (parentEntry == currentClass) {
                 reportSemanticError(extendsToken, "Una clase no puede heredar de si misma.");
             // Evitamos agregar clases repetidas a la lista de herencia
-            } else if (!inherits.contains(parentName)) {
-                inherits.add(parentName);
+            } else {
+                parentEntry.incrementRef();
+                if (!inherits.contains(parentEntry.getLexeme())) {
+                    inherits.add(parentEntry.getLexeme());
+                }
             }
         }
     } else {
@@ -899,9 +915,18 @@ private void registerInheritance(Token extendsToken, List<SymbolTableEntry> pare
 
 // Valida un acceso por nombre a un atributo de instancia (ID.ID) buscando en la clase y su jerarquia EXTENDS
 private Node attributeAccess(Token objToken, Token attrToken) {
-    SymbolTableEntry objEntry = SymbolTable.getEntry(objToken.getLexeme());
+    SymbolTableEntry objEntry = SymbolTable.checkScope(objToken.getLexeme(), scope);
+    if (objEntry == null) {
+        objEntry = SymbolTable.getEntry(objToken.getLexeme());
+    } else {
+        SymbolTable.releaseRawEntry(objToken.getLexeme());
+        objEntry.incrementRef();
+    }
     // Obtenemos la entrada de la clase a partir del tipo del objeto
-    SymbolTableEntry classEntry = SymbolTable.getEntry(objEntry.getType());
+    SymbolTableEntry classEntry = null;
+    if (objEntry != null) {
+        classEntry = SymbolTable.getEntry(objEntry.getType());
+    }
 
     // Verificamos que el identificador izquierdo sea una instancia de una clase declarada
     if (classEntry == null || !"nombre de clase".equals(classEntry.getUse())) {
@@ -932,6 +957,9 @@ private Node positionalAccess(Token objToken, Token indexToken) {
     SymbolTableEntry objEntry = SymbolTable.checkScope(objToken.getLexeme(), scope);
     if (objEntry == null) {
         objEntry = SymbolTable.getEntry(objToken.getLexeme()); // transitorio: variables que aun se registran sin name mangling
+    } else {
+        SymbolTable.releaseRawEntry(objToken.getLexeme());
+        objEntry.incrementRef();
     }
     if (objEntry == null || objEntry.getUse() == null) {
         reportSemanticError(objToken, "La variable '" + objToken.getLexeme() + "' no fue declarada o no es visible en este ambito.");
@@ -950,6 +978,9 @@ private Node positionalAccess(Token objToken, Token indexToken) {
     SymbolTableEntry indexEntry = SymbolTable.checkScope(indexToken.getLexeme(), scope);
     if (indexEntry == null) {
         indexEntry = SymbolTable.getEntry(indexToken.getLexeme()); // constantes y variables sin name mangling
+    } else {
+        SymbolTable.releaseRawEntry(indexToken.getLexeme());
+        indexEntry.incrementRef();
     }
     if (indexEntry == null || (!indexIsConstant && indexEntry.getUse() == null)) {
         reportSemanticError(indexToken, "El indice '" + indexToken.getLexeme() + "' no fue declarado o no es visible en este ambito.");
@@ -1043,12 +1074,16 @@ private ParserVal openFunction(Token typeToken, Token idToken) {
     String typeName = typeToken.getLexeme();
     String funcName = idToken.getLexeme();
 
-    // El tipo de retorno debe ser primitivo o una clase declarada
+    // El tipo de retorno debe ser primitivo o una clase declarada y visible en el ambito actual
     boolean isPrimitive = typeName.equals("USHORTINT") || typeName.equals("DOUBLEF");
     if (!isPrimitive) {
-        SymbolTableEntry classEntry = SymbolTable.getEntry(typeName);
+        SymbolTableEntry classEntry = SymbolTable.checkScope(typeName, scope);
+        SymbolTable.releaseRawEntry(typeName);
         if (classEntry == null || !"nombre de clase".equals(classEntry.getUse())) {
             reportSemanticError(typeToken, "El tipo de retorno '" + typeName + "' no es un tipo valido o no esta declarado.");
+        } else {
+            classEntry.incrementRef();
+            typeName = classEntry.getLexeme();
         }
     }
 
@@ -1087,9 +1122,23 @@ private ParserVal openFunction(Token typeToken, Token idToken) {
 }
 
 // Registra un parametro formal en la TS con name mangling del ambito de la funcion actual (ej: x:main:aa).
-// Informa error si ya hay un parametro con ese nombre en la misma funcion.
-private SymbolTableEntry registerParameter(String typeName, Token idToken) {
+// Informa error si ya hay un parametro con ese nombre en la misma funcion o si el tipo clase no existe.
+private SymbolTableEntry registerParameter(Token typeToken, Token idToken) {
+    String typeName = typeToken.getLexeme();
     String paramName = idToken.getLexeme();
+
+    boolean isPrimitive = typeName.equals("USHORTINT") || typeName.equals("DOUBLEF");
+    if (!isPrimitive) {
+        SymbolTableEntry classEntry = SymbolTable.checkScope(typeName, scope);
+        SymbolTable.releaseRawEntry(typeName);
+        if (classEntry == null || !"nombre de clase".equals(classEntry.getUse())) {
+            reportSemanticError(typeToken, "El tipo '" + typeName + "' del parametro '" + paramName + "' no es un tipo valido o no esta declarado.");
+        } else {
+            classEntry.incrementRef();
+            typeName = classEntry.getLexeme();
+        }
+    }
+
     String mangledName = scope.mangling(paramName);
     SymbolTableEntry paramEntry = new SymbolTableEntry(mangledName, null);
     paramEntry.setUse("parametro");
@@ -1149,6 +1198,9 @@ private Node invokeMethod(Token objToken, Token methodToken, List<Node> realArgs
     SymbolTableEntry objEntry = SymbolTable.checkScope(objToken.getLexeme(), scope);
     if (objEntry == null) {
         objEntry = SymbolTable.getEntry(objToken.getLexeme());
+    } else {
+        SymbolTable.releaseRawEntry(objToken.getLexeme());
+        objEntry.incrementRef();
     }
     SymbolTable.releaseRawEntry(methodToken.getLexeme());
 
@@ -1650,7 +1702,7 @@ public void saveSemanticErrors(String path) {
         System.err.println("Error al escribir errores semánticos: " + e.getMessage());
     }
 }
-//#line 1581 "Parser.java"
+//#line 1633 "Parser.java"
 //###############################################################
 // method: yylexdebug : check lexer state
 //###############################################################
@@ -1852,20 +1904,23 @@ case 11:
                                                             Token typeToken = (Token) val_peek(2).obj;
                                                             String typeName = typeToken.getLexeme();
                                                             
-                                                            /* Validar tipo de usuario (clase): si no es primitivo, debe estar declarado como clase*/
+                                                            /* Validar tipo de usuario (clase): si no es primitivo, debe estar declarado y visible como clase en el ambito actual*/
                                                             boolean isPrimitive = typeName.equals("USHORTINT") || typeName.equals("DOUBLEF");
                                                             if (!isPrimitive) {
-                                                                SymbolTableEntry classEntry = SymbolTable.getEntry(typeName);
-                                                                if (!"nombre de clase".equals(classEntry.getUse())) {
+                                                                SymbolTableEntry classEntry = SymbolTable.checkScope(typeName, scope);
+                                                                SymbolTable.releaseRawEntry(typeName);
+                                                                if (classEntry == null || !"nombre de clase".equals(classEntry.getUse())) {
                                                                     reportSemanticError(val_peek(2).obj, "El tipo '" + typeName + "' no es un tipo válido o no está declarado.");
                                                                     break;
                                                                 }
+                                                                classEntry.incrementRef();
+                                                                typeName = classEntry.getLexeme();
                                                             }
 
                                                             @SuppressWarnings("unchecked")
                                                             List<SymbolTableEntry> varList = (List<SymbolTableEntry>) val_peek(1).obj;
                                                             for (SymbolTableEntry entry : varList) {
-                                                                if (entry.getType() != null) { 
+                                                                if (entry.getType() != null || scope.isLocal(entry.getLexeme())) { 
                                                                     registerSemanticError("La variable '" + entry.getLexeme() + "' ya ha sido declarada anteriormente."); 
                                                                 } else { 
                                                                     entry.setType(typeName);
@@ -1881,58 +1936,58 @@ case 11:
                                                         }
 break;
 case 12:
-//#line 127 "src/gramatica.y"
+//#line 130 "src/gramatica.y"
 {   printValidStructure(val_peek(3).obj, "Declaracion de variable en tiempo de compilacion"); }
 break;
 case 13:
-//#line 128 "src/gramatica.y"
+//#line 131 "src/gramatica.y"
 {
                                                             registerInheritance((Token) val_peek(2).obj, (List<SymbolTableEntry>) val_peek(1).obj);
                                                             printValidStructure(val_peek(2).obj, "Declaracion de herencia (EXTENDS)");
                                                         }
 break;
 case 14:
-//#line 132 "src/gramatica.y"
+//#line 135 "src/gramatica.y"
 {   printValidStructure(val_peek(1).obj, "Declaracion de funcion"); }
 break;
 case 15:
-//#line 133 "src/gramatica.y"
+//#line 136 "src/gramatica.y"
 {   printValidStructure(val_peek(1).obj, "Declaracion de clase"); }
 break;
 case 16:
-//#line 135 "src/gramatica.y"
+//#line 138 "src/gramatica.y"
 { reportErrorInLine( val_peek(2).obj," Falta de ';' al final de la sentencia.");  yyerrflag = 0; }
 break;
 case 17:
-//#line 136 "src/gramatica.y"
+//#line 139 "src/gramatica.y"
 { reportErrorInLine( val_peek(3).obj," Falta de ';' al final de la sentencia."); yyerrflag = 0; }
 break;
 case 18:
-//#line 137 "src/gramatica.y"
+//#line 140 "src/gramatica.y"
 { reportErrorInLine( val_peek(2).obj," Falta de tipo en la declaracion de variables en tiempo de compilacion (COMPTIME).");}
 break;
 case 19:
-//#line 138 "src/gramatica.y"
+//#line 141 "src/gramatica.y"
 { reportErrorInLine( val_peek(1).obj," Falta de tipo y variables en sentencia COMPTIME.");}
 break;
 case 20:
-//#line 139 "src/gramatica.y"
+//#line 142 "src/gramatica.y"
 { reportErrorInLine( val_peek(1).obj," Ausencia de nombre o lista de clases despues de 'EXTENDS'.");}
 break;
 case 21:
-//#line 140 "src/gramatica.y"
+//#line 143 "src/gramatica.y"
 { reportErrorInLine( val_peek(2).obj," Falta de ';' al final de la sentencia EXTENDS."); yyerrflag = 0; }
 break;
 case 22:
-//#line 141 "src/gramatica.y"
+//#line 144 "src/gramatica.y"
 { reportErrorInLine( val_peek(0).obj," Falta de ';' luego de la palabra 'END' de la funcion.");}
 break;
 case 23:
-//#line 142 "src/gramatica.y"
+//#line 145 "src/gramatica.y"
 { reportErrorInLine( val_peek(0).obj," Falta de ';' luego de la palabra 'END' de la clase.");}
 break;
 case 28:
-//#line 156 "src/gramatica.y"
+//#line 159 "src/gramatica.y"
 {
                                                             @SuppressWarnings("unchecked")
                                                             List<SymbolTableEntry> list = (List<SymbolTableEntry>) val_peek(2).obj;
@@ -1945,7 +2000,7 @@ case 28:
                                                         }
 break;
 case 29:
-//#line 166 "src/gramatica.y"
+//#line 169 "src/gramatica.y"
 {
                                                             List<SymbolTableEntry> list = new ArrayList<>();
                                                             
@@ -1958,46 +2013,46 @@ case 29:
                                                         }
 break;
 case 30:
-//#line 177 "src/gramatica.y"
+//#line 180 "src/gramatica.y"
 { reportErrorInLine( val_peek(1).obj," Falta de ',' en la declaracion de variables.");}
 break;
 case 31:
-//#line 187 "src/gramatica.y"
+//#line 190 "src/gramatica.y"
 {
                                                             finishFunction(NodeCast(val_peek(1).obj));
                                                             yyval = val_peek(4);
                                                         }
 break;
 case 32:
-//#line 192 "src/gramatica.y"
+//#line 195 "src/gramatica.y"
 { reportErrorInLine( val_peek(8).obj," Falta el tipo de la funcion.");}
 break;
 case 33:
-//#line 193 "src/gramatica.y"
+//#line 196 "src/gramatica.y"
 { reportErrorInLine( val_peek(8).obj," Falta el nombre de la funcion.");}
 break;
 case 34:
-//#line 194 "src/gramatica.y"
+//#line 197 "src/gramatica.y"
 { reportErrorInLine( val_peek(6).obj," Falta de parametros formales en la declaracion de la funcion."); closeFunction(); }
 break;
 case 35:
-//#line 195 "src/gramatica.y"
+//#line 198 "src/gramatica.y"
 { reportErrorInLine( val_peek(6).obj," Falta el '(' en los parametros de la funcion."); closeFunction(); }
 break;
 case 36:
-//#line 196 "src/gramatica.y"
+//#line 199 "src/gramatica.y"
 { reportErrorInLine( val_peek(7).obj," Falta el ')' en los parametros de la funcion."); closeFunction(); }
 break;
 case 37:
-//#line 197 "src/gramatica.y"
+//#line 200 "src/gramatica.y"
 { reportErrorInLine( val_peek(3).obj," Falta del delimitador 'BEGIN' de la funcion."); closeFunction(); }
 break;
 case 38:
-//#line 198 "src/gramatica.y"
+//#line 201 "src/gramatica.y"
 { reportErrorInLine( val_peek(4).obj," Falta del delimitador 'END' de la funcion.");  yyerrflag = 0; closeFunction(); }
 break;
 case 39:
-//#line 203 "src/gramatica.y"
+//#line 206 "src/gramatica.y"
 {
                                                             /* Registra en la TS la lista ORDENADA de parametros formales (cada entrada tiene su nombre y su tipo).*/
                                                             /* Se guarda aca (y no al final del END) para que una llamada recursiva dentro del cuerpo ya conozca los parametros.*/
@@ -2009,13 +2064,13 @@ case 39:
                                                         }
 break;
 case 40:
-//#line 216 "src/gramatica.y"
+//#line 219 "src/gramatica.y"
 {
                                                             yyval = openFunction((Token) val_peek(2).obj, (Token) val_peek(0).obj);
                                                         }
 break;
 case 41:
-//#line 222 "src/gramatica.y"
+//#line 225 "src/gramatica.y"
 {
                                                             List<SymbolTableEntry> list = (List<SymbolTableEntry>) val_peek(2).obj;
                                                             if (list != null && val_peek(0).obj instanceof SymbolTableEntry) {
@@ -2025,7 +2080,7 @@ case 41:
                                                         }
 break;
 case 42:
-//#line 229 "src/gramatica.y"
+//#line 232 "src/gramatica.y"
 {
                                                             List<SymbolTableEntry> list = new ArrayList<>();
                                                             if (val_peek(0).obj instanceof SymbolTableEntry) {
@@ -2035,47 +2090,47 @@ case 42:
                                                         }
 break;
 case 43:
-//#line 237 "src/gramatica.y"
+//#line 240 "src/gramatica.y"
 { reportErrorInLine( val_peek(2).obj," Falta de ',' en los parametros formales de la funcion");}
 break;
 case 44:
-//#line 238 "src/gramatica.y"
+//#line 241 "src/gramatica.y"
 { reportErrorInLine( val_peek(0).obj," Parametros formales mal declarados.");  yyerrflag = 0; }
 break;
 case 45:
-//#line 242 "src/gramatica.y"
+//#line 245 "src/gramatica.y"
 {
                                                             Token typeToken = (Token) val_peek(1).obj;
                                                             Token idToken = (Token) val_peek(0).obj;
-                                                            yyval = new ParserVal(registerParameter(typeToken.getLexeme(), idToken));
+                                                            yyval = new ParserVal(registerParameter(typeToken, idToken));
                                                         }
 break;
 case 46:
-//#line 247 "src/gramatica.y"
+//#line 250 "src/gramatica.y"
 {
                                                             Token typeToken = (Token) val_peek(1).obj;
                                                             Token idToken = (Token) val_peek(0).obj;
-                                                            yyval = new ParserVal(registerParameter(typeToken.getLexeme(), idToken));
+                                                            yyval = new ParserVal(registerParameter(typeToken, idToken));
                                                         }
 break;
 case 47:
-//#line 253 "src/gramatica.y"
+//#line 256 "src/gramatica.y"
 { reportErrorInLine( val_peek(0).obj," Falta de nombre de parametro formal en declaracion de funcion."); }
 break;
 case 48:
-//#line 254 "src/gramatica.y"
+//#line 257 "src/gramatica.y"
 { reportErrorInLine( val_peek(0).obj," Falta de tipo de parametro formal en declaracion de funcion."); }
 break;
 case 49:
-//#line 258 "src/gramatica.y"
+//#line 261 "src/gramatica.y"
 { yyval = val_peek(0); }
 break;
 case 50:
-//#line 259 "src/gramatica.y"
+//#line 262 "src/gramatica.y"
 { yyval = new ParserVal(new ArrayList<Node>()); }
 break;
 case 51:
-//#line 263 "src/gramatica.y"
+//#line 266 "src/gramatica.y"
 {
                                                             List<Node> list = (List<Node>) val_peek(2).obj;
                                                             if (list != null) {
@@ -2085,7 +2140,7 @@ case 51:
                                                         }
 break;
 case 52:
-//#line 270 "src/gramatica.y"
+//#line 273 "src/gramatica.y"
 {
                                                             List<Node> list = new ArrayList<Node>();
                                                             list.add(NodeCast(val_peek(0).obj));
@@ -2093,11 +2148,11 @@ case 52:
                                                         }
 break;
 case 53:
-//#line 276 "src/gramatica.y"
+//#line 279 "src/gramatica.y"
 { reportErrorInLine( val_peek(2).obj," Falta de ',' en los parametros reales."); yyval = val_peek(2); }
 break;
 case 54:
-//#line 285 "src/gramatica.y"
+//#line 288 "src/gramatica.y"
 {
                                                             Block block_exe = (Block) val_peek(1).obj;
                                                             Node sentence = NodeCast(val_peek(0).obj);
@@ -2108,7 +2163,7 @@ case 54:
                                                         }
 break;
 case 55:
-//#line 293 "src/gramatica.y"
+//#line 296 "src/gramatica.y"
 {
                                                             Block block_exe = new Block();
                                                             Node sentence = NodeCast(val_peek(0).obj);
@@ -2119,38 +2174,38 @@ case 55:
                                                         }
 break;
 case 56:
-//#line 304 "src/gramatica.y"
+//#line 307 "src/gramatica.y"
 {   printValidStructure(val_peek(0).obj, "Asignacion"); }
 break;
 case 57:
-//#line 305 "src/gramatica.y"
+//#line 308 "src/gramatica.y"
 {   printValidStructure(val_peek(1).obj, "Estructura de control"); }
 break;
 case 58:
-//#line 306 "src/gramatica.y"
+//#line 309 "src/gramatica.y"
 {
                                                             yyval = new ParserVal(buildPout((Token) val_peek(4).obj, NodeCast(val_peek(2).obj)));
                                                             printValidStructure(val_peek(4).obj, "Print Out");
                                                         }
 break;
 case 59:
-//#line 310 "src/gramatica.y"
+//#line 313 "src/gramatica.y"
 {   printValidStructure(val_peek(0).obj, "Sentencia de retorno"); }
 break;
 case 60:
-//#line 312 "src/gramatica.y"
+//#line 315 "src/gramatica.y"
 { reportErrorInLine( val_peek(0).obj," Falta de ';' al final de la estructura de control.");}
 break;
 case 61:
-//#line 313 "src/gramatica.y"
+//#line 316 "src/gramatica.y"
 { reportErrorInLine( val_peek(3).obj," Falta de ';' al final de la sentencia.");}
 break;
 case 62:
-//#line 314 "src/gramatica.y"
+//#line 317 "src/gramatica.y"
 { reportErrorInLine( val_peek(3).obj," Falta argumento en sentencia pout.");}
 break;
 case 63:
-//#line 318 "src/gramatica.y"
+//#line 321 "src/gramatica.y"
 {
                                                             Token t = (Token) val_peek(0).obj;
                                                             SymbolTableEntry entry = SymbolTable.getEntry(t.getLexeme());
@@ -2158,52 +2213,55 @@ case 63:
                                                         }
 break;
 case 64:
-//#line 323 "src/gramatica.y"
+//#line 326 "src/gramatica.y"
 { yyval = val_peek(0); }
 break;
 case 65:
-//#line 327 "src/gramatica.y"
+//#line 330 "src/gramatica.y"
 {
                                                             yyval = new ParserVal(buildReturn((Token) val_peek(4).obj, NodeCast(val_peek(2).obj)));
                                                         }
 break;
 case 66:
-//#line 331 "src/gramatica.y"
+//#line 334 "src/gramatica.y"
 { reportErrorInLine( val_peek(3).obj," Falta de ';' al final de la sentencia.");}
 break;
 case 67:
-//#line 332 "src/gramatica.y"
+//#line 335 "src/gramatica.y"
 { reportErrorInLine( val_peek(3).obj," Falta de expresion de retorno en sentencia RET.");}
 break;
 case 68:
-//#line 341 "src/gramatica.y"
+//#line 344 "src/gramatica.y"
 { currentClass = null; scope.exitScope(); yyval = val_peek(2); }
 break;
 case 69:
-//#line 343 "src/gramatica.y"
+//#line 346 "src/gramatica.y"
 { reportErrorInLine( val_peek(3).obj," Falta el nombre de la clase.");}
 break;
 case 70:
-//#line 344 "src/gramatica.y"
+//#line 347 "src/gramatica.y"
 { reportErrorInLine( val_peek(5).obj," Falta del delimitador 'BEGIN' de la clase.");}
 break;
 case 71:
-//#line 345 "src/gramatica.y"
+//#line 348 "src/gramatica.y"
 { reportErrorInLine( val_peek(2).obj," Falta del delimitador 'END' de la clase.");  yyerrflag = 0; currentClass = null; scope.exitScope(); }
 break;
 case 72:
-//#line 349 "src/gramatica.y"
+//#line 352 "src/gramatica.y"
 {
                                                             yyval = openClass((Token) val_peek(1).obj);
                                                         }
 break;
 case 75:
-//#line 365 "src/gramatica.y"
+//#line 368 "src/gramatica.y"
 {
                                                                                         Token idToken = (Token) val_peek(3).obj;
                                                                                         model.SymbolTableEntry entry = SymbolTable.checkScope(idToken.getLexeme(), scope);
                                                                                         if (entry == null) {
                                                                                             entry = SymbolTable.getEntry(idToken.getLexeme());
+                                                                                        } else {
+                                                                                            SymbolTable.releaseRawEntry(idToken.getLexeme());
+                                                                                            entry.incrementRef();
                                                                                         }
 
                                                                                         Node left = new Leaf(entry);
@@ -2218,7 +2276,7 @@ case 75:
                                                                                     }
 break;
 case 76:
-//#line 384 "src/gramatica.y"
+//#line 390 "src/gramatica.y"
 {
                                                                                         Token objToken = (Token) val_peek(6).obj;
                                                                                         Token indexToken = (Token) val_peek(4).obj;
@@ -2230,47 +2288,47 @@ case 76:
                                                                                     }
 break;
 case 77:
-//#line 394 "src/gramatica.y"
+//#line 400 "src/gramatica.y"
 { reportErrorInLine( val_peek(2).obj," Falta de ';' al final de la asignacion.");}
 break;
 case 78:
-//#line 395 "src/gramatica.y"
+//#line 401 "src/gramatica.y"
 { reportErrorInLine( val_peek(2).obj," Falta de expresion en la sentencia de asignacion.");}
 break;
 case 79:
-//#line 396 "src/gramatica.y"
+//#line 402 "src/gramatica.y"
 { reportErrorInLine( val_peek(3).obj," Falta de expresion en la sentencia de asignacion.");}
 break;
 case 80:
-//#line 397 "src/gramatica.y"
+//#line 403 "src/gramatica.y"
 { reportErrorInLine( val_peek(5).obj," Falta de ';' al final de la asignacion.");}
 break;
 case 81:
-//#line 398 "src/gramatica.y"
+//#line 404 "src/gramatica.y"
 { reportErrorInLine( val_peek(5).obj," Falta de expresion en la sentencia de asignacion.");}
 break;
 case 82:
-//#line 399 "src/gramatica.y"
+//#line 405 "src/gramatica.y"
 { reportErrorInLine( val_peek(6).obj," Se encontro un ':=' donde deberia haber un '='.");}
 break;
 case 83:
-//#line 400 "src/gramatica.y"
+//#line 406 "src/gramatica.y"
 { reportErrorInLine( val_peek(5).obj," Falta el indice en el acceso posicional a atributo.");}
 break;
 case 84:
-//#line 401 "src/gramatica.y"
+//#line 407 "src/gramatica.y"
 { reportErrorInLine( val_peek(6).obj," Indice invalido en acceso posicional: solo se permiten constantes o variables."); yyerrflag = 0; }
 break;
 case 85:
-//#line 402 "src/gramatica.y"
+//#line 408 "src/gramatica.y"
 { reportErrorInLine( val_peek(3).obj," Se encontro un '=' donde deberia haber un ':='.");}
 break;
 case 86:
-//#line 403 "src/gramatica.y"
+//#line 409 "src/gramatica.y"
 { reportMissingOpOrStructError(val_peek(1).obj); }
 break;
 case 88:
-//#line 417 "src/gramatica.y"
+//#line 423 "src/gramatica.y"
 {
                                                                                         Node left = NodeCast(val_peek(2).obj);
                                                                                         Node right = NodeCast(val_peek(0).obj);
@@ -2279,7 +2337,7 @@ case 88:
                                                                                     }
 break;
 case 89:
-//#line 423 "src/gramatica.y"
+//#line 429 "src/gramatica.y"
 {
                                                                                         Node left = NodeCast(val_peek(2).obj);
                                                                                         Node right = NodeCast(val_peek(0).obj);
@@ -2288,41 +2346,32 @@ case 89:
                                                                                     }
 break;
 case 90:
-//#line 429 "src/gramatica.y"
+//#line 435 "src/gramatica.y"
 { 
                                                                                     yyval = val_peek(0); /* propagacion del ast, es como pasar el puntero */
                                                                                     }
 break;
 case 91:
-//#line 433 "src/gramatica.y"
+//#line 439 "src/gramatica.y"
 { reportErrorInLine( val_peek(1).obj," Falta operando izquierdo para el operador '+'"); }
 break;
 case 92:
-//#line 434 "src/gramatica.y"
+//#line 440 "src/gramatica.y"
 { reportErrorInLine( val_peek(2).obj," Operador '+' duplicado o falta de operando entre operadores."); }
 break;
 case 93:
-//#line 435 "src/gramatica.y"
+//#line 441 "src/gramatica.y"
 { reportErrorInLine( val_peek(2).obj," Falta de operando entre los operadores '-' y '+'."); }
 break;
 case 94:
-//#line 436 "src/gramatica.y"
+//#line 442 "src/gramatica.y"
 { reportErrorInLine( val_peek(2).obj," Falta operando derecho para el operador '+'");  yyerrflag = 0; }
 break;
 case 95:
-//#line 437 "src/gramatica.y"
+//#line 443 "src/gramatica.y"
 { reportErrorInLine( val_peek(2).obj," Falta operando derecho para el operador '-'");  yyerrflag = 0; }
 break;
 case 96:
-//#line 441 "src/gramatica.y"
-{
-                                                                                        Node left = NodeCast(val_peek(2).obj);
-                                                                                        Node right = NodeCast(val_peek(0).obj);
-
-                                                                                        yyval = buildArithOp(val_peek(1).obj, left, right);
-                                                                                    }
-break;
-case 97:
 //#line 447 "src/gramatica.y"
 {
                                                                                         Node left = NodeCast(val_peek(2).obj);
@@ -2331,45 +2380,57 @@ case 97:
                                                                                         yyval = buildArithOp(val_peek(1).obj, left, right);
                                                                                     }
 break;
-case 98:
+case 97:
 //#line 453 "src/gramatica.y"
+{
+                                                                                        Node left = NodeCast(val_peek(2).obj);
+                                                                                        Node right = NodeCast(val_peek(0).obj);
+
+                                                                                        yyval = buildArithOp(val_peek(1).obj, left, right);
+                                                                                    }
+break;
+case 98:
+//#line 459 "src/gramatica.y"
 { 
                                                                                     yyval = val_peek(0); 
                                                                                     }
 break;
 case 99:
-//#line 457 "src/gramatica.y"
+//#line 463 "src/gramatica.y"
 { reportErrorInLine( val_peek(1).obj," Falta operando izquierdo para el operador '*'"); }
 break;
 case 100:
-//#line 458 "src/gramatica.y"
+//#line 464 "src/gramatica.y"
 { reportErrorInLine( val_peek(1).obj," Falta operando izquierdo para el operador '/'"); }
 break;
 case 101:
-//#line 459 "src/gramatica.y"
+//#line 465 "src/gramatica.y"
 { reportErrorInLine( val_peek(2).obj," Falta operando derecho para el operador '*'");  yyerrflag = 0; }
 break;
 case 102:
-//#line 460 "src/gramatica.y"
+//#line 466 "src/gramatica.y"
 { reportErrorInLine( val_peek(2).obj," Falta operando derecho para el operador '/'");  yyerrflag = 0; }
 break;
 case 103:
-//#line 461 "src/gramatica.y"
+//#line 467 "src/gramatica.y"
 { reportErrorInLine( val_peek(1).obj," Falta de operador en la expresion."); }
 break;
 case 104:
-//#line 466 "src/gramatica.y"
+//#line 472 "src/gramatica.y"
 {
                                                                                         Token t = (Token) val_peek(0).obj;
                                                                                         model.SymbolTableEntry entry = SymbolTable.checkScope(t.getLexeme(), scope);
                                                                                         if (entry == null) {
                                                                                             entry = SymbolTable.getEntry(t.getLexeme());
+                                                                                        } else {
+                                                                                            SymbolTable.releaseRawEntry(t.getLexeme());
+                                                                                            entry.incrementRef();
                                                                                         }
                                                                                         yyval = new ParserVal(new Leaf(entry));
                                                                                     }
 break;
 case 105:
-//#line 474 "src/gramatica.y"
+//#line 483 "src/gramatica.y"
 {
                                                                                         Token t = (Token) val_peek(0).obj;
                                                                                         model.SymbolTableEntry entry = SymbolTable.getEntry(t.getLexeme());
@@ -2377,7 +2438,7 @@ case 105:
                                                                                     }
 break;
 case 106:
-//#line 479 "src/gramatica.y"
+//#line 488 "src/gramatica.y"
 { 
                                                                                         ParserVal token = negativeRangeCheck((Token) val_peek(0).obj); /*hacer el chequeo*/
                                                                                         Token negativeToken = (Token) token.obj;
@@ -2388,13 +2449,13 @@ case 106:
                                                                                     }
 break;
 case 107:
-//#line 487 "src/gramatica.y"
+//#line 496 "src/gramatica.y"
 {
                                                                                         yyval = new ParserVal(attributeAccess((Token) val_peek(2).obj, (Token) val_peek(0).obj));
                                                                                     }
 break;
 case 108:
-//#line 490 "src/gramatica.y"
+//#line 499 "src/gramatica.y"
 {
                                                                                         Token objToken = (Token) val_peek(3).obj;
                                                                                         Token indexToken = (Token) val_peek(1).obj;
@@ -2402,72 +2463,72 @@ case 108:
                                                                                     }
 break;
 case 109:
-//#line 495 "src/gramatica.y"
+//#line 504 "src/gramatica.y"
 { reportErrorInLine( val_peek(2).obj, " Falta el indice en el acceso posicional a atributo."); }
 break;
 case 110:
-//#line 496 "src/gramatica.y"
+//#line 505 "src/gramatica.y"
 { reportErrorInLine( val_peek(3).obj, " Indice invalido en acceso posicional: solo se permiten constantes o variables."); yyerrflag = 0; }
 break;
 case 111:
-//#line 497 "src/gramatica.y"
+//#line 506 "src/gramatica.y"
 {
                                                                                         yyval = new ParserVal(invokeFunction((Token) val_peek(4).obj, (List<Node>) val_peek(2).obj, (List<Token>) val_peek(0).obj));
                                                                                     }
 break;
 case 112:
-//#line 500 "src/gramatica.y"
+//#line 509 "src/gramatica.y"
 {
                                                                                         yyval = new ParserVal(invokeMethod((Token) val_peek(6).obj, (Token) val_peek(4).obj, (List<Node>) val_peek(2).obj, (List<Token>) val_peek(0).obj));
                                                                                     }
 break;
 case 113:
-//#line 503 "src/gramatica.y"
+//#line 512 "src/gramatica.y"
 { reportErrorInLine( val_peek(2).obj, " No se permite el anidamiento de expresiones con parentesis."); }
 break;
 case 114:
-//#line 504 "src/gramatica.y"
+//#line 513 "src/gramatica.y"
 {   int line = getLineToken(val_peek(0).obj);
                                                                                         System.out.println("Asignacion en una linea, en linea " + line +". \n");}
 break;
 case 115:
-//#line 506 "src/gramatica.y"
+//#line 515 "src/gramatica.y"
 { reportErrorInLine( val_peek(2).obj, " Uso del simbolo ':=' donde debe usarse '=' en asignacion en expresion."); }
 break;
 case 116:
-//#line 507 "src/gramatica.y"
+//#line 516 "src/gramatica.y"
 { reportErrorInLine( val_peek(2).obj, " Uso del simbolo ':=' donde debe usarse '=' en asignacion en expresion."); }
 break;
 case 117:
-//#line 508 "src/gramatica.y"
+//#line 517 "src/gramatica.y"
 { reportErrorInLine( val_peek(3).obj, " Uso del simbolo ':=' donde debe usarse '=' en asignacion en expresion."); }
 break;
 case 119:
-//#line 510 "src/gramatica.y"
+//#line 519 "src/gramatica.y"
 { reportErrorInLine( val_peek(2).obj, " Falta de expresion dentro de TOUS()."); }
 break;
 case 120:
-//#line 511 "src/gramatica.y"
+//#line 520 "src/gramatica.y"
 { reportErrorInLine( val_peek(3).obj, " No se cerro el parentesis de TOUS.");  yyerrflag = 0; }
 break;
 case 123:
-//#line 517 "src/gramatica.y"
+//#line 526 "src/gramatica.y"
 { yyval = negativeRangeCheck((Token) val_peek(0).obj); }
 break;
 case 125:
-//#line 522 "src/gramatica.y"
+//#line 531 "src/gramatica.y"
 { yyval = val_peek(1); }
 break;
 case 126:
-//#line 523 "src/gramatica.y"
+//#line 532 "src/gramatica.y"
 { reportErrorInLine( val_peek(1).obj, " Falta la lista de constantes en el orden de evaluacion de parametros."); yyval = new ParserVal(null); }
 break;
 case 127:
-//#line 524 "src/gramatica.y"
+//#line 533 "src/gramatica.y"
 { yyval = new ParserVal(null); }
 break;
 case 128:
-//#line 528 "src/gramatica.y"
+//#line 537 "src/gramatica.y"
 {
                                      List<Token> list = new ArrayList<Token>();
                                      list.add((Token) val_peek(0).obj);
@@ -2475,7 +2536,7 @@ case 128:
                                  }
 break;
 case 129:
-//#line 533 "src/gramatica.y"
+//#line 542 "src/gramatica.y"
 {
                                      List<Token> list = (List<Token>) val_peek(2).obj;
                                      if (list != null) {
@@ -2485,11 +2546,11 @@ case 129:
                                  }
 break;
 case 130:
-//#line 540 "src/gramatica.y"
+//#line 549 "src/gramatica.y"
 { reportErrorInLine( val_peek(1).obj, " Falta de ',' en la lista de orden de evaluacion de parametros."); yyval = new ParserVal(null); }
 break;
 case 131:
-//#line 549 "src/gramatica.y"
+//#line 558 "src/gramatica.y"
 {    
                                                                                                         Node condition = new UnaryOp("condicion", NodeCast (val_peek(3).obj));
                                                                                                         Node blockThen = new UnaryOp("then", NodeCast(val_peek(1).obj));
@@ -2500,7 +2561,7 @@ case 131:
                                                                                                     }
 break;
 case 132:
-//#line 557 "src/gramatica.y"
+//#line 566 "src/gramatica.y"
 {   Node condition = new UnaryOp("condicion", NodeCast (val_peek(5).obj));
                                                                                                         Node blockThen = new UnaryOp("then", NodeCast(val_peek(3).obj));
                                                                                                         Node blockElse = new UnaryOp("else", NodeCast(val_peek(1).obj));
@@ -2511,7 +2572,7 @@ case 132:
                                                                                                     }
 break;
 case 133:
-//#line 565 "src/gramatica.y"
+//#line 574 "src/gramatica.y"
 {   
                                                                                                         Node body = new UnaryOp("cuerpo", NodeCast(val_peek(4).obj));
                                                                                                         Node condition = new UnaryOp("condicion", NodeCast(val_peek(1).obj));
@@ -2522,59 +2583,59 @@ case 133:
                                                                                                     }
 break;
 case 134:
-//#line 574 "src/gramatica.y"
+//#line 583 "src/gramatica.y"
 { reportErrorInLine( val_peek(4).obj," Falta el '(' en la condicion.");}
 break;
 case 135:
-//#line 575 "src/gramatica.y"
+//#line 584 "src/gramatica.y"
 { reportErrorInLine( val_peek(4).obj," Falta el ')' en la condicion.");}
 break;
 case 136:
-//#line 576 "src/gramatica.y"
+//#line 585 "src/gramatica.y"
 { reportErrorInLine( val_peek(3).obj," Faltan los delimitadores '(' y ')' de la condicion.");}
 break;
 case 137:
-//#line 577 "src/gramatica.y"
+//#line 586 "src/gramatica.y"
 { reportErrorInLine( val_peek(6).obj," Falta de 'END_IF'.");}
 break;
 case 138:
-//#line 579 "src/gramatica.y"
+//#line 588 "src/gramatica.y"
 { reportErrorInLine( val_peek(6).obj," Falta el '(' en la condicion.");}
 break;
 case 139:
-//#line 580 "src/gramatica.y"
+//#line 589 "src/gramatica.y"
 { reportErrorInLine( val_peek(6).obj," Falta el ')' en la condicion.");}
 break;
 case 140:
-//#line 581 "src/gramatica.y"
+//#line 590 "src/gramatica.y"
 { reportErrorInLine( val_peek(5).obj," Faltan los delimitadores '(' y ')' de la condicion.");}
 break;
 case 141:
-//#line 582 "src/gramatica.y"
+//#line 591 "src/gramatica.y"
 { reportErrorInLine( val_peek(8).obj," Falta de 'END_IF'.");}
 break;
 case 142:
-//#line 584 "src/gramatica.y"
+//#line 593 "src/gramatica.y"
 { reportErrorInLine( val_peek(4).obj," Falta el '(' en la condicion.");}
 break;
 case 143:
-//#line 585 "src/gramatica.y"
+//#line 594 "src/gramatica.y"
 { reportErrorInLine( val_peek(4).obj," Falta el ')' en la condicion.");}
 break;
 case 144:
-//#line 586 "src/gramatica.y"
+//#line 595 "src/gramatica.y"
 { reportErrorInLine( val_peek(3).obj," Faltan los delimitadores '(' y ')' de la condicion.");}
 break;
 case 145:
-//#line 587 "src/gramatica.y"
+//#line 596 "src/gramatica.y"
 { reportErrorInLine( val_peek(5).obj," Falta la palabra 'WHILE' en la estructura de control.");}
 break;
 case 146:
-//#line 588 "src/gramatica.y"
+//#line 597 "src/gramatica.y"
 { reportErrorInLine( val_peek(5).obj," Falta de sentencias ejecutables luego del 'REPEAT'.");}
 break;
 case 147:
-//#line 592 "src/gramatica.y"
+//#line 601 "src/gramatica.y"
 {   
                                                                                                         Node left = NodeCast(val_peek(2).obj);
                                                                                                         Node right = NodeCast(val_peek(0).obj);
@@ -2585,7 +2646,7 @@ case 147:
                                                                                                         printValidStructure(val_peek(2).obj, "Condicion"); }
 break;
 case 154:
-//#line 612 "src/gramatica.y"
+//#line 621 "src/gramatica.y"
 {
                                                             Block block_exe = new Block();
                                                             Node sentence = NodeCast(val_peek(0).obj);
@@ -2596,16 +2657,16 @@ case 154:
                                                         }
 break;
 case 155:
-//#line 620 "src/gramatica.y"
+//#line 629 "src/gramatica.y"
 {
                                                             yyval = val_peek(2); /*pasar al de exe_sentences (puntero)*/
                                                         }
 break;
 case 156:
-//#line 624 "src/gramatica.y"
+//#line 633 "src/gramatica.y"
 { reportErrorInLine( val_peek(2).obj," Falta de ';' luego de la palabra 'END' en el bloque de sentencias.");}
 break;
-//#line 2531 "Parser.java"
+//#line 2592 "Parser.java"
 //########## END OF USER-SUPPLIED ACTIONS ##########
     }//switch
     //#### Now let's reduce... ####
