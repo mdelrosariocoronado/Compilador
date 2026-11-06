@@ -1,0 +1,28 @@
+test_pout
+
+CLASS ca
+BEGIN
+    USHORTINT attr1;
+END;
+
+USHORTINT FUNCTION mostrar_y_devolver(USHORTINT p)
+BEGIN
+    POUT('Imprimiendo parametro:');
+    POUT(p + 1$us);
+    RET (p);
+END;
+
+ca obj;
+USHORTINT x;
+DOUBLEF d;
+
+BEGIN
+    x := 10$us;
+    d := 2.5;
+    POUT('Inicio del programa');
+    POUT(x + 5$us);
+    POUT(d);
+    POUT(obj.attr1);
+    POUT(obj[0$us]);
+    POUT(mostrar_y_devolver(x));
+END;
