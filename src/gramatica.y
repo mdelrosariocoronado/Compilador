@@ -372,7 +372,54 @@ message_sentence
     ;
 
 return
-    : RET '(' expression ')' ';'
+    : RET '(' expression ')' ';'                        {
+                                                            Token retToken = (Token) $1.obj;
+                                                            Node exprNode = NodeCast($3.obj);
+
+                                                            if (functionStack.isEmpty()) {
+                                                                reportSemanticError(retToken, "La sentencia 'RET' solo puede utilizarse dentro del cuerpo de una funcion o metodo.");
+                                                                $$ = new ParserVal(null);
+                                                            } else {
+                                                                SymbolTableEntry currentFunc = functionStack.peek();
+                                                                String expectedType = null;
+                                                                if (currentFunc.getReturnType() != null) {
+                                                                    expectedType = currentFunc.getReturnType().toString();
+                                                                }
+
+                                                                if (exprNode != null && exprNode.getType() != null && expectedType != null) {
+                                                                    String actualType = exprNode.getType();
+                                                                    boolean expectedIsPrimitive = expectedType.equals("USHORTINT") || expectedType.equals("DOUBLEF");
+                                                                    SymbolTableEntry expectedClass = SymbolTable.getEntry(expectedType);
+                                                                    boolean expectedIsClass = expectedClass != null && "nombre de clase".equals(expectedClass.getUse());
+
+                                                                    // Solo chequeamos si el tipo de retorno declarado de la funcion es valido
+                                                                    if (expectedIsPrimitive || expectedIsClass) {
+                                                                        SymbolTableEntry actualClass = SymbolTable.getEntry(actualType);
+                                                                        boolean actualIsClass = actualClass != null && "nombre de clase".equals(actualClass.getUse());
+
+                                                                        if (expectedIsClass && actualIsClass) {
+                                                                            if (!SymbolTable.areStructurallyCompatible(expectedClass, actualClass)) {
+                                                                                reportSemanticError(retToken, "Tipo de retorno incompatible en '" + currentFunc.getLexeme() + "': las clases '" + expectedType + "' y '" + actualType + "' no poseen la misma estructura.");
+                                                                            }
+                                                                        } else if (!expectedIsClass && !actualIsClass) {
+                                                                            DataType comp = CompatibilityMatrix.getAssignmentType(
+                                                                                DataType.of(expectedType),
+                                                                                DataType.of(actualType)
+                                                                            );
+                                                                            if (comp == DataType.ERROR) {
+                                                                                reportSemanticError(retToken, "Tipo de retorno incompatible en '" + currentFunc.getLexeme() + "': se esperaba '" + expectedType + "' y se retorno '" + actualType + "'.");
+                                                                            }
+                                                                        } else {
+                                                                            reportSemanticError(retToken, "Tipo de retorno incompatible en '" + currentFunc.getLexeme() + "': se esperaba '" + expectedType + "' y se retorno '" + actualType + "'.");
+                                                                        }
+                                                                    }
+                                                                }
+
+                                                                Node retNode = new UnaryOp("RET", exprNode);
+                                                                retNode.setType(expectedType);
+                                                                $$ = new ParserVal(retNode);
+                                                            }
+                                                        }
     /*Errores*/
     | RET '(' expression ')'                            { reportErrorInLine( $1.obj," Falta de ';' al final de la sentencia.");}
     | RET '(' ')' ';'                                   { reportErrorInLine( $1.obj," Falta de expresion de retorno en sentencia RET.");}
