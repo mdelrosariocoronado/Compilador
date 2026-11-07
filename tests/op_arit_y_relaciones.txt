@@ -1,11 +1,18 @@
 op_arit_y_rel
 
-DOUBLEF df;
+DOUBLEF df,df2;
 ushortint us;
+
+CLASS persona
+BEGIN
+    USHORTINT edad;
+END;
+
+persona juan;
 
 BEGIN
 
-{{______________________________________________________Opcion0: Casos validos(DOUBLEF)_______}}
+{{______________________________________________________Caso0: Casos validos(DOUBLEF)_______}}
 
 df := 1.0;
 
@@ -14,9 +21,9 @@ df := 1.0 - .2d34;
 df := 1.0 * .2d34;
 df := 1.0 / .2d34;
 
-df := 0.3d35 * 1.0 + .2d34 / 1.9;
+df2 := 0.3d35 * 1.0 + .2d34 / 1.9;
 
-{{______________________________________________________Opcion1: Casos validos(USHORTINT)_______}}
+{{______________________________________________________Caso1: Casos validos(USHORTINT)_______}}
 
 us := 10$us;
 
@@ -27,14 +34,89 @@ us := 22$us / 2$us;
 
 us := 22$us * 2$us + 4$us / 2$us;
 
-{{______________________________________________________Opcion: Casos Invalidos(Errores Semanticos)_______}}
+{{______________________________________________________Caso2: Casos invalidos(Errores Semanticos)_______}}
 
 df := 25$us * 1.0 + .2d34 / 1.9;
 df := 1.0 + .2d34 / 10$us;
 us := 25$us + 1.0;
 
+{{______________________________________________________Caso3: Casos validos(Estructura de control IF)_______}}
 
-{{______________________________________________________Opcion: Casos Invalidos(PROBAR)_______}}
+if (1.2 == 1.22)
+    pout('CaminoA');
+End_if;
+
+if (1.2 != 1.5)
+    pout('CaminoA');
+End_if;
+
+if (1.2 <= 1.5)
+    pout('CaminoA');
+End_if;
+
+if (1.2 >= 1.5)
+    pout('CaminoA');
+End_if;
+
+if (1.2 < 1.5)
+    pout('CaminoA');
+End_if;
+
+if (1.2 > 1.5)
+    pout('CaminoA');
+End_if;
+
+if (1.2 <= 1.5)
+    pout('CaminoA');
+ELsE
+    pout('Caminob');
+End_if;
+
+
+{{______________________________________________________Caso4: Casos invalidos(Estructura de control IF)_______}}
+if (1.2 == 12$us)
+    pout('CaminoA');
+End_if;
+
+if (1.2 != 12$us)
+    pout('CaminoA');
+End_if;
+
+if (1.2 <= 12$us)
+    pout('CaminoA');
+End_if;
+
+if (1.2 >= 12$us)
+    pout('CaminoA');
+End_if;
+
+if (1.2 < 12$us)
+    pout('CaminoA');
+End_if;
+
+if (1.2 > 12$us)
+    pout('CaminoA');
+End_if;
+
+if (1.2 <= 12$us)
+    pout('CaminoA');
+ELsE
+    pout('Caminob');
+End_if;
+
+{{______________________________________________________Caso5: Casos validos(Estructura de control REPEAT)_______}}
+
+RepeAt 
+    pout('hola');
+While (1.2 <= 12$us);
+
+{{______________________________________________________Caso6: Casos invalidos(Estructura de control REPEAT)_______}}
+
+RepeAt 
+    pout('hola');
+While (1.2 <= juan);
+
+{{______________________________________________________Caso7: Casos Invalidos(PROBAR)_______}}
 us := 10$us - 20$us;
 us:= 7$us / 4$us;
 
