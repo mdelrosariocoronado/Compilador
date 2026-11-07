@@ -33,8 +33,8 @@ public final class CompatibilityMatrix {
     // Matriz para operadores relacionales (==, !=, <, >, <=, >=)
     private static final boolean[][] RELATIONAL = {
     /*                USHORTINT  DOUBLEF  CLASE   ERROR */
-    /* USHORTINT */ { true,      true,    false,  false },
-    /* DOUBLEF   */ { true,      true,    false,  false },
+    /* USHORTINT */ { true,      false,   false,  false },
+    /* DOUBLEF   */ { false,      true,   false,  false },
     /* CLASE     */ { false,     false,   false,  false },
     /* ERROR     */ { false,     false,   false,  false }
     };
