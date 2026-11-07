@@ -505,28 +505,35 @@ factor
     | ID '.' ID                                                                     {
                                                                                         $$ = new ParserVal(attributeAccess((Token) $1.obj, (Token) $3.obj));
                                                                                     }
+    | ID '.' ID '('real_parameters')' parameters_order                              {
+                                                                                        $$ = new ParserVal(invokeMethod((Token) $1.obj, (Token) $3.obj, (List<Node>) $5.obj, (List<Token>) $7.obj));
+                                                                                    }
+    | ID '('real_parameters')' parameters_order                                     {
+                                                                                        $$ = new ParserVal(invokeFunction((Token) $1.obj, (List<Node>) $3.obj, (List<Token>) $5.obj));
+                                                                                    }
+    | inline_assig /* --TEMA 18: asignacion de ID o CTE en expresion-- */           {   
+                                                                                        int line = getLineToken($1.obj);
+                                                                                        System.out.println("Asignacion en una linea, en linea " + line +". \n");
+                                                                                        }
     | ID '[' index ']' /* --TEMA 29: lectura de atributo por acceso posicional-- */   {
                                                                                         Token objToken = (Token) $1.obj;
                                                                                         Token indexToken = (Token) $3.obj;
                                                                                         $$ = new ParserVal(positionalAccess(objToken, indexToken));
                                                                                     }
-    | ID '[' ']'       { reportErrorInLine( $1.obj, " Falta el indice en el acceso posicional a atributo."); }
-    | ID '[' error ']' { reportErrorInLine( $1.obj, " Indice invalido en acceso posicional: solo se permiten constantes o variables."); yyerrflag = 0; }
-    | ID '('real_parameters')' parameters_order                                     {
-                                                                                        $$ = new ParserVal(invokeFunction((Token) $1.obj, (List<Node>) $3.obj, (List<Token>) $5.obj));
-                                                                                    }
-    | ID '.' ID '('real_parameters')' parameters_order                              {
-                                                                                        $$ = new ParserVal(invokeMethod((Token) $1.obj, (Token) $3.obj, (List<Node>) $5.obj, (List<Token>) $7.obj));
-                                                                                    }
-    | '(' expression ')'         { reportErrorInLine( $1.obj, " No se permite el anidamiento de expresiones con parentesis."); }
-    | inline_assig /* --TEMA 18: asignacion de ID o CTE en expresion-- */           {   int line = getLineToken($1.obj);
-                                                                                        System.out.println("Asignacion en una linea, en linea " + line +". \n");}
-    | ID ASSIG ID /* --Error TEMA 18-- */                                           { reportErrorInLine( $1.obj, " Uso del simbolo ':=' donde debe usarse '=' en asignacion en expresion."); }
-    | ID ASSIG CTE /* --Error TEMA 18-- */                                          { reportErrorInLine( $1.obj, " Uso del simbolo ':=' donde debe usarse '=' en asignacion en expresion."); }
-    | ID ASSIG '-' CTE /* --Error TEMA 18-- */                                      { reportErrorInLine( $1.obj, " Uso del simbolo ':=' donde debe usarse '=' en asignacion en expresion."); }
-    | TOUS '(' expression ')' /* --TEMA 34 -- */
-    | TOUS '(' ')'               { reportErrorInLine( $1.obj, " Falta de expresion dentro de TOUS()."); }
-    | TOUS '(' expression error  { reportErrorInLine( $1.obj, " No se cerro el parentesis de TOUS.");  yyerrflag = 0; }
+    | TOUS '(' expression ')' /* --TEMA 34: conversion doublef a ushortint-- */ 
+    
+    /*Errores*/
+    | '(' expression ')'                                                            { reportErrorInLine( $1.obj, " No se permite el anidamiento de expresiones con parentesis."); }
+    /*--Errores TEMA 18--*/
+    | ID ASSIG ID                                                                   { reportErrorInLine( $1.obj, " Uso del simbolo ':=' donde debe usarse '=' en asignacion en expresion."); }
+    | ID ASSIG CTE                                                                  { reportErrorInLine( $1.obj, " Uso del simbolo ':=' donde debe usarse '=' en asignacion en expresion."); }
+    | ID ASSIG '-' CTE                                                              { reportErrorInLine( $1.obj, " Uso del simbolo ':=' donde debe usarse '=' en asignacion en expresion."); }
+    /*--Errores TEMA 29--*/
+    | ID '[' ']'                                                                    { reportErrorInLine( $1.obj, " Falta el indice en el acceso posicional a atributo."); }
+    | ID '[' error ']'                                                              { reportErrorInLine( $1.obj, " Indice invalido en acceso posicional: solo se permiten constantes o variables."); yyerrflag = 0; }
+    /*Errores Tema_34*/
+    | TOUS '(' ')'                                                                  { reportErrorInLine( $1.obj, " Falta de expresion dentro de TOUS()."); }
+    | TOUS '(' expression error                                                     { reportErrorInLine( $1.obj, " No se cerro el parentesis de TOUS.");  yyerrflag = 0; }
     ;
 
 inline_assig
