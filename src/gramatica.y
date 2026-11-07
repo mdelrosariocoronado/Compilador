@@ -612,6 +612,9 @@ conditions
                                                                                                         Node right = NodeCast($3.obj);
 
                                                                                                         Token comparatorToken = (Token) $2.obj;
+
+                                                                                                        checkConditionTypes($2.obj,left,right);
+
                                                                                                         $$ = new ParserVal(new Operation(comparatorToken.getLexeme(), left, right));
 
                                                                                                         printValidStructure($1.obj, "Condicion"); }
@@ -1304,6 +1307,14 @@ private DataType checkTypes(Object op, Node left, Node right) {
     }
 
     return typeResult;
+}
+
+private void checkConditionTypes(Object op, Node left, Node right) {
+    Token opToken = (Token) op;
+    String symbOp = opToken.getLexeme();
+    if (!CompatibilityMatrix.isRelationalValid(left,right)) {
+        reportSemanticError(opToken, "Tipos incompatibles en '" + symbOp + "'.");
+    }
 }
 
 // checkear dentro del rango constantes negativas 
