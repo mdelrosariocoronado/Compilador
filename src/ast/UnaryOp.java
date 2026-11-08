@@ -11,6 +11,11 @@ public class UnaryOp extends Node {
         this.child = child;
     }
 
+    public UnaryOp(String op, String type, Node child) {
+        super(op,type);
+        this.child = child;
+    }
+
     public Node getChild() { return child; }
 
     @Override

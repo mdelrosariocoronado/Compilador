@@ -75,8 +75,10 @@ public final class CompatibilityMatrix {
 
     /* Convierte los tipos de dos nodos a DataType devolviéndolos en un arreglo de 2 posiciones. */
     public static DataType[] toDataType(Node leftNode, Node rightNode) {
-        DataType left =  DataType.of(leftNode.getType());
-        DataType right = DataType.of(rightNode.getType());
+        DataType left = null;
+        DataType right = null;
+        if (leftNode != null) {left =  DataType.of(leftNode.getType());}
+        if (rightNode != null) {right =  DataType.of(rightNode.getType());}
         return new DataType[] { left, right };
     }
 }

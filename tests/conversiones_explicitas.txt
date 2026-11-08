@@ -1,0 +1,33 @@
+tous_program
+
+DOUBLEF df,df2;
+ushortint us;
+
+CLASS persona
+BEGIN
+    USHORTINT edad;
+END;
+
+persona juan;
+
+BEGIN
+
+{{______________________________________________________Caso0: Casos validos(TOUS)_______}}
+
+us := tous(10$us) + 10$us * 2$us;
+
+us := tous(0.0) + 4$us / 2$us;
+
+if (4$us+tous(1.2) <= 10$us)
+    begin
+    us := 12$us + 3$us * tous(1.0 + 2.3 / 4.0); 
+    pout('Muy lindo ver este arbol armado cuando sacamos los errores!');
+    end;
+End_if;
+
+{{______________________________________________________Caso1: Casos invalidos(TOUS)_______}}
+
+us := tous(juan);
+us := tous();
+
+ENd;

@@ -515,12 +515,15 @@ factor
                                                                                         int line = getLineToken($1.obj);
                                                                                         System.out.println("Asignacion en una linea, en linea " + line +". \n");
                                                                                         }
-    | ID '[' index ']' /* --TEMA 29: lectura de atributo por acceso posicional-- */   {
+    | ID '[' index ']' /* --TEMA 29: lectura de atributo por acceso posicional-- */ {
                                                                                         Token objToken = (Token) $1.obj;
                                                                                         Token indexToken = (Token) $3.obj;
                                                                                         $$ = new ParserVal(positionalAccess(objToken, indexToken));
                                                                                     }
-    | TOUS '(' expression ')' /* --TEMA 34: conversion doublef a ushortint-- */ 
+    | TOUS '(' expression ')' /* --TEMA 34: conversion doublef a ushortint-- */     {
+                                                                                        Node expression = NodeCast($3.obj);
+                                                                                        $$ = new ParserVal(checkConversion($1.obj,expression));
+                                                                                    }
     
     /*Errores*/
     | '(' expression ')'                                                            { reportErrorInLine( $1.obj, " No se permite el anidamiento de expresiones con parentesis."); }
@@ -1310,7 +1313,7 @@ private DataType checkTypes(Object op, Node left, Node right) {
 
     // Si hubo error de tipos, reportamos el error semántico
     if (typeResult == DataType.ERROR) {
-        reportSemanticError(opToken, "Tipos incompatibles en '" + symbOp + "'.");
+        reportSemanticError(opToken, "Incompatibilidad de tipos en '" + symbOp + "'.");
     }
 
     return typeResult;
@@ -1320,7 +1323,23 @@ private void checkConditionTypes(Object op, Node left, Node right) {
     Token opToken = (Token) op;
     String symbOp = opToken.getLexeme();
     if (!CompatibilityMatrix.isRelationalValid(left,right)) {
-        reportSemanticError(opToken, "Tipos incompatibles en '" + symbOp + "'.");
+        reportSemanticError(opToken, "Incompatibilidad de tipos en '" + symbOp + "'.");
+    }
+}
+
+private Node checkConversion(Object op, Node expression) {
+    Token opToken = (Token) op;
+    String type = expression.getType();
+    if (type == "USHORTINT") {
+        return expression;
+    } else {
+        if (type == "DOUBLEF") {
+            Node convertedNode = new UnaryOp("TOUS","USHORTINT", expression);
+            return convertedNode;
+        } else {
+            reportSemanticError(opToken, "Tipo incompatible dentro de la conversion TOUS().");
+            return expression;
+        }
     }
 }
 
