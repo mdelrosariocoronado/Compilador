@@ -34,6 +34,8 @@ us := 22$us / 2$us;
 
 us := 22$us * 2$us + 4$us / 2$us;
 
+us := tous(1.0 + 2.0) + 3$us;
+
 {{______________________________________________________Caso2: Casos invalidos(Errores Semanticos)_______}}
 
 df := 25$us * 1.0 + .2d34 / 1.9;
@@ -46,7 +48,7 @@ if (1.2 == 1.22)
     pout('CaminoA');
 End_if;
 
-if (1.2 != 1.5)
+if (12+tous(1.2) != 10$us)
     pout('CaminoA');
 End_if;
 
@@ -67,9 +69,12 @@ if (1.2 > 1.5)
 End_if;
 
 if (1.2 <= 1.5)
+    begin
     pout('CaminoA');
+    pout('CaminoA2');
+    End;
 ELsE
-    pout('Caminob');
+    pout('CaminoB');
 End_if;
 
 
@@ -106,14 +111,21 @@ End_if;
 
 {{______________________________________________________Caso5: Casos validos(Estructura de control REPEAT)_______}}
 
-RepeAt 
+RepeAt
+    begin
     pout('hola');
+    pout('hola2');
+    enD;
 While (1.2 <= 12$us);
 
 {{______________________________________________________Caso6: Casos invalidos(Estructura de control REPEAT)_______}}
 
 RepeAt 
-    pout('hola');
+    begin
+    pout('hola1');
+    pout('hola1');
+    pout('hola1');
+    end;
 While (1.2 <= juan);
 
 {{______________________________________________________Caso7: Casos Invalidos(PROBAR)_______}}
