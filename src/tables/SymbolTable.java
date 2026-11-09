@@ -263,6 +263,15 @@ public class SymbolTable {
             return null; //no declarado en ambitos visibles
     }
 
-
+    public static SymbolTableEntry resolveScopedEntry(Token t,Scope scope) {
+        model.SymbolTableEntry entry = SymbolTable.checkScope(t.getLexeme(), scope);
+        if (entry == null) {
+            entry = SymbolTable.getEntry(t.getLexeme());
+        } else {
+            SymbolTable.releaseRawEntry(t.getLexeme());
+            entry.incrementRef();
+        }
+        return entry;
+    }
 
 }

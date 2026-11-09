@@ -540,10 +540,47 @@ factor
     ;
 
 inline_assig
-    : ID '=' ID
-    | ID '=' CTE
-    | ID '=' '-' CTE             { $$ = negativeRangeCheck((Token) $4.obj); }
-    | ID '=' inline_assig
+    : ID '=' ID                                                                     {
+                                                                                        Token tokenLeft = (Token) $1.obj;
+                                                                                        Token tokenRight = (Token) $3.obj;
+
+                                                                                        Leaf left = new Leaf(SymbolTable.resolveScopedEntry(tokenLeft,scope));
+                                                                                        Leaf right = new Leaf(SymbolTable.resolveScopedEntry(tokenRight,scope));
+
+                                                                                        checkTypes($2.obj,left,right);
+                                                                                        $$ = new ParserVal(new Operation("Asignacion en expresion", CompatibilityMatrix.getArithmeticType(left,right).name(), left, right));
+                                                                                    }
+    | ID '=' CTE                                                                    {
+
+                                                                                        Token tokenLeft = (Token) $1.obj;
+                                                                                        Token tokenRight = (Token) $3.obj;
+
+                                                                                        Leaf left = new Leaf(SymbolTable.resolveScopedEntry(tokenLeft,scope));
+                                                                                        Leaf right = new Leaf(SymbolTable.getEntry(tokenRight.getLexeme()));
+
+                                                                                        checkTypes($2.obj,left,right);
+                                                                                        $$ = new ParserVal(new Operation("Asignacion en expresion", CompatibilityMatrix.getArithmeticType(left,right).name(), left, right));
+                                                                                    }
+    | ID '=' '-' CTE                                                                {
+                                                                                        Token tokenLeft = (Token) $1.obj;
+
+                                                                                        ParserVal tokenRight = negativeRangeCheck((Token) $4.obj);
+                                                                                        Token negativeToken = (Token) tokenRight.obj;
+
+                                                                                        Leaf left = new Leaf(SymbolTable.resolveScopedEntry(tokenLeft,scope));
+                                                                                        Leaf right = new Leaf(SymbolTable.getEntry(negativeToken.getLexeme()));
+
+                                                                                        $$ = new ParserVal(new Operation("Asignacion en expresion", CompatibilityMatrix.getArithmeticType(left,right).name(), left, right));
+                                                                                    }
+    | ID '=' inline_assig                                                           {
+                                                                                        Token tokenLeft = (Token) $1.obj;
+                                                                                        Node right = NodeCast($3.obj);
+
+                                                                                        Leaf left = new Leaf(SymbolTable.resolveScopedEntry(tokenLeft,scope));
+
+                                                                                        checkTypes($2.obj,left,right);
+                                                                                        $$ = new ParserVal(new Operation("Asignacion en expresion", CompatibilityMatrix.getArithmeticType(left,right).name(), left, right));
+                                                                                    }
     ;
 
 parameters_order /* --TEMA 20-- */
@@ -1305,7 +1342,7 @@ private DataType checkTypes(Object op, Node left, Node right) {
 
     // Decidimos qué matriz consultar según el operador
     DataType typeResult;
-    if (":=".equals(symbOp)) {
+    if (":=".equals(symbOp) || "=".equals(symbOp)) {
         typeResult = CompatibilityMatrix.getAssignmentType(left, right);
     } else {
         typeResult = CompatibilityMatrix.getArithmeticType(left, right);
