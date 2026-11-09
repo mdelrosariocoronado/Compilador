@@ -1366,11 +1366,11 @@ private void checkConditionTypes(Object op, Node left, Node right) {
 
 private Node checkConversion(Object op, Node expression) {
     Token opToken = (Token) op;
-    String type = expression.getType();
-    if (type == "USHORTINT") {
+    DataType type = DataType.of(expression.getType());
+    if (type == DataType.USHORTINT) {
         return expression;
     } else {
-        if (type == "DOUBLEF") {
+        if (type == DataType.DOUBLEF) {
             Node convertedNode = new UnaryOp("TOUS","USHORTINT", expression);
             return convertedNode;
         } else {
