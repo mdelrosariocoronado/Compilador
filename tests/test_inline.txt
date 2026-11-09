@@ -1,13 +1,13 @@
 inline_assig
 
-ushortint a, b;
+doublef df, df2;
+ushortint us,us2,a,b,c,d,e;
 
 begin
 
 
 
 POUT('casos validos');
-
 
 
 a:=b=2$us+d;
@@ -19,7 +19,7 @@ if(a=3$us==3$us)
 else
 
 
-    c := f(a=3.0);
+    c := a=10$us;
 
 end_if;
 
@@ -30,15 +30,38 @@ if(a=b!=3$us)
 
 else
 
-    if(a=b+c==3.1)
-        c := 3.0;
+    if(a=b+c==3$us)
+        c := 3$us;
     end_if;
 
 end_if;
 
 a:=b+c=4$us;
 
+a:=e=c/3$us;
 
+
+us:=us2=4$us; 
+df := df2 =3.0; 
+a:=b=c+d*e=c/3$us; 
+a:=b=2$us+d;
+
+if(a=3$us == 3$us)
+    BEGIN
+        pout('Dentro del if numero 1!');
+        if(a=b != 3$us)
+            BEGIN
+                pout('Dentro del if numero 2!');
+                if(df=df2+df == 3.1)
+                    pout('Dentro del if numero 3!');
+                end_if;
+            end;
+        end_if;
+    end;
+end_if;
+
+a:=b+c=4$us;
+e:=c=d;
 
 POUT('casos invalidos');
 
@@ -69,6 +92,5 @@ else
     end_if;
 
 end_if;
-
 
 end;
