@@ -370,6 +370,7 @@ assignation
                                                                                         model.SymbolTableEntry entry = SymbolTable.checkScope(idToken.getLexeme(), scope);
                                                                                         if (entry == null) {
                                                                                             entry = SymbolTable.getEntry(idToken.getLexeme());
+                                                                                            registerSemanticError("La variable '" + entry.getLexeme() + "' no ha sido declarada."); 
                                                                                         } else {
                                                                                             SymbolTable.releaseRawEntry(idToken.getLexeme());
                                                                                             entry.incrementRef();
