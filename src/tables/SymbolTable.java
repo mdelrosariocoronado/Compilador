@@ -7,6 +7,9 @@ import java.util.List;
 import java.util.Map;
 
 import lexer.Lexer;
+import model.ArrayStrings;
+import model.ArraySymbolTableEntry;
+import model.HashMapStringSymbolTableEntry;
 import model.SymbolTableEntry;
 import model.Token;
 
@@ -80,7 +83,7 @@ public class SymbolTable {
         if (classEntry == null) return null;
 
         // Busca en la lista de atributos propios de la clase
-        List<SymbolTableEntry> attrs = (List<SymbolTableEntry>) classEntry.getClassAttributes();
+        List<SymbolTableEntry> attrs = (ArraySymbolTableEntry) classEntry.getClassAttributes();
         if (attrs != null) {
             for (SymbolTableEntry attr : attrs) {
                 String baseName = attr.getLexeme().split(":", 2)[0];
@@ -91,7 +94,7 @@ public class SymbolTable {
         }
 
         // Si no está en la clase propia, busca en las clases de las que hereda en orden
-        List<String> parents = (List<String>) classEntry.getInheritsFrom();
+        List<String> parents = (ArrayStrings) classEntry.getInheritsFrom();
         if (parents != null) {
             for (String parentName : parents) {
                 SymbolTableEntry found = findAttribute(getEntry(parentName), attrName);
@@ -107,13 +110,13 @@ public class SymbolTable {
         if (classEntry == null) return null;
 
         // Busca en el mapa de métodos propios de la clase
-        Map<String, SymbolTableEntry> methods = (Map<String, SymbolTableEntry>) classEntry.getClassMethods();
+        Map<String, SymbolTableEntry> methods = (HashMapStringSymbolTableEntry) classEntry.getClassMethods();
         if (methods != null && methods.containsKey(methodName)) {
             return methods.get(methodName);
         }
 
         // Si no está en la clase propia, busca en las clases de las que hereda en orden
-        List<String> parents = (List<String>) classEntry.getInheritsFrom();
+        List<String> parents = (ArrayStrings) classEntry.getInheritsFrom();
         if (parents != null) {
             for (String parentName : parents) {
                 SymbolTableEntry found = findMethod(getEntry(parentName), methodName);
@@ -131,13 +134,13 @@ public class SymbolTable {
         if (classEntry == null) return result;
 
         // Atributos propios de la clase
-        List<SymbolTableEntry> ownAttributes = (List<SymbolTableEntry>) classEntry.getClassAttributes();
+        List<SymbolTableEntry> ownAttributes = (ArraySymbolTableEntry) classEntry.getClassAttributes();
         if (ownAttributes != null) {
             result.addAll(ownAttributes);
         }
 
         // Atributos heredados, recorriendo los padres en orden. Se evita repetir un atributo si una misma clase base se alcanza por dos caminos
-        List<String> parents = (List<String>) classEntry.getInheritsFrom();
+        List<String> parents = (ArrayStrings) classEntry.getInheritsFrom();
         if (parents != null) {
             for (String parentName : parents) {
                 for (SymbolTableEntry attr : getAllAttributes(getEntry(parentName))) {

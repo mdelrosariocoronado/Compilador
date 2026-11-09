@@ -4,6 +4,11 @@ import lexer.Lexer;
 import model.Token;
 import tables.SymbolTable;
 import model.SymbolTableEntry;
+import model.ArrayNode;
+import model.ArrayStrings;
+import model.ArraySymbolTableEntry;
+import model.ArrayToken;
+import model.HashMapStringSymbolTableEntry;
 import java.util.*;
 import ast.*;
 import semantic.*;
@@ -110,8 +115,7 @@ declarative_sentence
                                                                 typeName = classEntry.getLexeme();
                                                             }
 
-                                                            @SuppressWarnings("unchecked")
-                                                            List<SymbolTableEntry> varList = (List<SymbolTableEntry>) $2.obj;
+                                                            ArraySymbolTableEntry varList = (ArraySymbolTableEntry) $2.obj;
                                                             for (SymbolTableEntry entry : varList) {
                                                                 if (entry.getType() != null || scope.isLocal(entry.getLexeme())) { 
                                                                     registerSemanticError("La variable '" + entry.getLexeme() + "' ya ha sido declarada anteriormente."); 
@@ -120,7 +124,7 @@ declarative_sentence
                                                                     entry.setUse("variable");
                                                                     // Si la declaracion esta directamente dentro de una clase (no dentro de un metodo), es un atributo de esa clase
                                                                     if (currentClass != null && functionStack.isEmpty()) {
-                                                                        ((List<SymbolTableEntry>) currentClass.getClassAttributes()).add(entry);
+                                                                        ((ArraySymbolTableEntry) currentClass.getClassAttributes()).add(entry);
                                                                     }
 
                                                                 }
@@ -129,7 +133,7 @@ declarative_sentence
                                                         }
     | COMPTIME primitive_type variables_list ';'        {   printValidStructure($1.obj, "Declaracion de variable en tiempo de compilacion"); }
     | EXTENDS variables_list ';'                        {
-                                                            registerInheritance((Token) $1.obj, (List<SymbolTableEntry>) $2.obj);
+                                                            registerInheritance((Token) $1.obj, (ArraySymbolTableEntry) $2.obj);
                                                             printValidStructure($1.obj, "Declaracion de herencia (EXTENDS)");
                                                         }
     | func_declaration ';'                              {   printValidStructure($1.obj, "Declaracion de funcion"); }
@@ -157,8 +161,7 @@ type
 
 variables_list
     : variables_list ',' ID                             {
-                                                            @SuppressWarnings("unchecked")
-                                                            List<SymbolTableEntry> list = (List<SymbolTableEntry>) $1.obj;
+                                                            ArraySymbolTableEntry list = (ArraySymbolTableEntry) $1.obj;
                                                             
                                                             Token idTok = (Token) $3.obj;
                                                             SymbolTableEntry entry = SymbolTable.getEntry(idTok.getLexeme());
@@ -167,7 +170,7 @@ variables_list
                                                             $$ = new ParserVal(list);
                                                         }
     | ID                                                {
-                                                            List<SymbolTableEntry> list = new ArrayList<>();
+                                                            ArraySymbolTableEntry list = new ArraySymbolTableEntry();
                                                             
                                                             Token idTok = (Token) $1.obj;
                                                             SymbolTableEntry entry = SymbolTable.getEntry(idTok.getLexeme());
@@ -223,14 +226,14 @@ func_name
 
 formal_parameters
     : formal_parameters ',' formal_parameter            {
-                                                            List<SymbolTableEntry> list = (List<SymbolTableEntry>) $1.obj;
+                                                            ArraySymbolTableEntry list = (ArraySymbolTableEntry) $1.obj;
                                                             if (list != null && $3.obj instanceof SymbolTableEntry) {
                                                                 list.add((SymbolTableEntry) $3.obj);
                                                             }
                                                             $$ = new ParserVal(list);
                                                         }
     | formal_parameter                                  {
-                                                            List<SymbolTableEntry> list = new ArrayList<>();
+                                                            ArraySymbolTableEntry list = new ArraySymbolTableEntry();
                                                             if ($1.obj instanceof SymbolTableEntry) {
                                                                 list.add((SymbolTableEntry) $1.obj);
                                                             }
@@ -259,19 +262,19 @@ formal_parameter
 
 real_parameters
     : expression_list                                   { $$ = $1; }
-    |                                                   { $$ = new ParserVal(new ArrayList<Node>()); }
+    |                                                   { $$ = new ParserVal(new ArrayNode()); }
     ;
 
 expression_list
     : expression_list ',' expression                    {
-                                                            List<Node> list = (List<Node>) $1.obj;
+                                                            ArrayNode list = (ArrayNode) $1.obj;
                                                             if (list != null) {
                                                                 list.add(NodeCast($3.obj));
                                                             }
                                                             $$ = new ParserVal(list);
                                                         }
     | expression                                        {
-                                                            List<Node> list = new ArrayList<Node>();
+                                                            ArrayNode list = new ArrayNode();
                                                             list.add(NodeCast($1.obj));
                                                             $$ = new ParserVal(list);
                                                         }
@@ -370,7 +373,7 @@ assignation
                                                                                         model.SymbolTableEntry entry = SymbolTable.checkScope(idToken.getLexeme(), scope);
                                                                                         if (entry == null) {
                                                                                             entry = SymbolTable.getEntry(idToken.getLexeme());
-                                                                                            registerSemanticError("La variable '" + entry.getLexeme() + "' no ha sido declarada."); 
+                                                                                            //registerSemanticError("La variable '" + entry.getLexeme() + "' no ha sido declarada."); 
                                                                                         } else {
                                                                                             SymbolTable.releaseRawEntry(idToken.getLexeme());
                                                                                             entry.incrementRef();
@@ -507,10 +510,10 @@ factor
                                                                                         $$ = new ParserVal(attributeAccess((Token) $1.obj, (Token) $3.obj));
                                                                                     }
     | ID '.' ID '('real_parameters')' parameters_order                              {
-                                                                                        $$ = new ParserVal(invokeMethod((Token) $1.obj, (Token) $3.obj, (List<Node>) $5.obj, (List<Token>) $7.obj));
+                                                                                        $$ = new ParserVal(invokeMethod((Token) $1.obj, (Token) $3.obj, (ArrayNode) $5.obj, (ArrayToken) $7.obj));
                                                                                     }
     | ID '('real_parameters')' parameters_order                                     {
-                                                                                        $$ = new ParserVal(invokeFunction((Token) $1.obj, (List<Node>) $3.obj, (List<Token>) $5.obj));
+                                                                                        $$ = new ParserVal(invokeFunction((Token) $1.obj, (ArrayNode) $3.obj, (ArrayToken) $5.obj));
                                                                                     }
     | inline_assig /* --TEMA 18: asignacion de ID o CTE en expresion-- */           {   
                                                                                         int line = getLineToken($1.obj);
@@ -592,12 +595,12 @@ parameters_order /* --TEMA 20-- */
 
 constants_list
     : CTE                        {
-                                     List<Token> list = new ArrayList<Token>();
+                                     ArrayToken list = new ArrayToken();
                                      list.add((Token) $1.obj);
                                      $$ = new ParserVal(list);
                                  }
     | constants_list ',' CTE     {
-                                     List<Token> list = (List<Token>) $1.obj;
+                                     ArrayToken list = (ArrayToken) $1.obj;
                                      if (list != null) {
                                          list.add((Token) $3.obj);
                                      }
@@ -791,9 +794,9 @@ private ParserVal openClass(Token idToken) {
 }
 
 // TEMA 30: procesa la sentencia EXTENDS dentro de una clase (herencia multiple en orden de declaracion)
-private void registerInheritance(Token extendsToken, List<SymbolTableEntry> parentEntries) {
+private void registerInheritance(Token extendsToken, ArraySymbolTableEntry parentEntries) {
     if (currentClass != null) {
-        List<String> inherits = (List<String>) currentClass.getInheritsFrom();
+        ArrayStrings inherits = (ArrayStrings) currentClass.getInheritsFrom();
         // variables_list devuelve la lista de entradas crudas de las clases padres en orden de declaracion
         for (SymbolTableEntry rawParent : parentEntries) {
             String parentName = rawParent.getLexeme();
@@ -1016,7 +1019,7 @@ private ParserVal openFunction(Token typeToken, Token idToken) {
         SymbolTable.putEntry(mangledName, funcEntry);
         if (isMethod) {
             // registra el metodo en la lista de metodos de la clase actual
-            ((Map<String, SymbolTableEntry>) currentClass.getClassMethods()).put(funcName, funcEntry);
+            ((HashMapStringSymbolTableEntry) currentClass.getClassMethods()).put(funcName, funcEntry);
         }
     }
     SymbolTable.releaseRawEntry(funcName); // el lexema sin ambito que cargo el lexico ya no se usa
@@ -1082,7 +1085,7 @@ private void closeFunction() {
 }
 
 // Resuelve y valida una invocacion directa a funcion o metodo propio/heredado: ID(real_parameters) parameters_order
-private Node invokeFunction(Token funcToken, List<Node> realArgs, List<Token> orderTokens) {
+private Node invokeFunction(Token funcToken, ArrayNode realArgs, ArrayToken orderTokens) {
     SymbolTableEntry funcEntry = SymbolTable.checkScope(funcToken.getLexeme(), scope);
     if (funcEntry == null && currentClass != null) {
         funcEntry = SymbolTable.findMethod(currentClass, funcToken.getLexeme());
@@ -1099,7 +1102,7 @@ private Node invokeFunction(Token funcToken, List<Node> realArgs, List<Token> or
 }
 
 // Resuelve y valida una invocacion a metodo sobre una instancia: ID.ID(real_parameters) parameters_order
-private Node invokeMethod(Token objToken, Token methodToken, List<Node> realArgs, List<Token> orderTokens) {
+private Node invokeMethod(Token objToken, Token methodToken, ArrayNode realArgs, ArrayToken orderTokens) {
     SymbolTableEntry objEntry = SymbolTable.checkScope(objToken.getLexeme(), scope);
     if (objEntry == null) {
         objEntry = SymbolTable.getEntry(objToken.getLexeme());
@@ -1141,13 +1144,13 @@ private Node invokeMethod(Token objToken, Token methodToken, List<Node> realArgs
 // TEMA 20 e invocaciones: valida una llamada a funcion o metodo (cantidad y compatibilidad de parametros reales
 // respecto de los formales, y validez de la lista opcional de orden de evaluacion [c1, c2, ...]).
 // Genera los nodos de copia por valor (paramFormal := argReal) en el orden de evaluacion y devuelve el nodo FuncCall.
-private Node buildFunctionCall(Token callToken, SymbolTableEntry funcEntry, List<Node> realArgs, List<Token> orderTokens) {
-    List<SymbolTableEntry> formalParams = (List<SymbolTableEntry>) funcEntry.getParameters();
+private Node buildFunctionCall(Token callToken, SymbolTableEntry funcEntry, ArrayNode realArgs, ArrayToken orderTokens) {
+    ArraySymbolTableEntry formalParams = (ArraySymbolTableEntry) funcEntry.getParameters();
     if (formalParams == null) {
-        formalParams = new ArrayList<SymbolTableEntry>();
+        formalParams = new ArraySymbolTableEntry();
     }
     if (realArgs == null) {
-        realArgs = new ArrayList<Node>();
+        realArgs = new ArrayNode();
     }
 
     // Cantidad de parametros reales vs. formales
@@ -1228,7 +1231,7 @@ private Node buildFunctionCall(Token callToken, SymbolTableEntry funcEntry, List
     }
 
     // Generacion de nodos de copia (parametro formal := parametro real) en el orden de evaluacion correspondiente
-    List<Node> copyNodes = new ArrayList<Node>();
+    ArrayNode copyNodes = new ArrayNode();
     if (!evaluationOrder.isEmpty()) {
         for (int pos : evaluationOrder) {
             SymbolTableEntry formalParam = formalParams.get(pos - 1);
