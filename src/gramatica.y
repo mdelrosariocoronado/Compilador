@@ -781,9 +781,9 @@ private ParserVal openClass(Token idToken) {
 
     SymbolTableEntry classEntry = new SymbolTableEntry(mangledName, null);
     classEntry.setUse("nombre de clase");
-    classEntry.setClassAttributes(new ArrayList<SymbolTableEntry>());
-    classEntry.setClassMethods(new HashMap<String, SymbolTableEntry>());
-    classEntry.setInheritsFrom(new ArrayList<String>());
+    classEntry.setClassAttributes(new ArraySymbolTableEntry());
+    classEntry.setClassMethods(new HashMapStringSymbolTableEntry());
+    classEntry.setInheritsFrom(new ArrayStrings());
 
     SymbolTable.putEntry(mangledName, classEntry);
     SymbolTable.releaseRawEntry(className); // el lexema sin ambito que cargo el lexico ya no se usa
@@ -1002,7 +1002,7 @@ private ParserVal openFunction(Token typeToken, Token idToken) {
     boolean isMethod = (currentClass != null && functionStack.isEmpty());
 
     funcEntry.setReturnType(typeName);
-    funcEntry.setParameters(new ArrayList<SymbolTableEntry>());
+    funcEntry.setParameters(new ArraySymbolTableEntry());
     if (isMethod) {
         funcEntry.setUse("metodo");
     } else {
