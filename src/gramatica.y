@@ -102,7 +102,7 @@ declarative_sentence
                                                             Token typeToken = (Token) $1.obj;
                                                             String typeName = typeToken.getLexeme();
                                                             
-                                                            // Validar tipo de usuario (clase): si no es primitivo, debe estar declarado y visible como clase en el ambito actual
+                                                            // Validacion de tipo del usuario (clases): Si es que no es primitivo, DEBE estar declarado y visible como clase en el ambito actual
                                                             boolean isPrimitive = typeName.equals("USHORTINT") || typeName.equals("DOUBLEF");
                                                             if (!isPrimitive) {
                                                                 SymbolTableEntry classEntry = SymbolTable.checkScope(typeName, scope);
@@ -116,15 +116,24 @@ declarative_sentence
                                                             }
 
                                                             ArraySymbolTableEntry varList = (ArraySymbolTableEntry) $2.obj;
-                                                            for (SymbolTableEntry entry : varList) {
-                                                                if (entry.getType() != null || scope.isLocal(entry.getLexeme())) { 
-                                                                    registerSemanticError("La variable '" + entry.getLexeme() + "' ya ha sido declarada anteriormente."); 
+                                                            for (SymbolTableEntry originalEntry : varList) {
+                                                                
+                                                                String originalName = originalEntry.getLexeme();
+                                                            
+                                                                if (originalEntry.getType() != null || scope.isLocal(originalName)) { 
+                                                                    registerSemanticError("La variable '" + originalName + "' ya ha sido declarada anteriormente."); 
                                                                 } else { 
-                                                                    entry.setType(typeName);
-                                                                    entry.setUse("variable");
+                                                                    String ScopeName = scope.mangling(originalName);
+                                                                    
+                                                                    SymbolTableEntry scopedEntry = new SymbolTableEntry(ScopeName, typeName);
+                                                                    scopedEntry.setUse("variable");
+                                                                    
+                                                                    SymbolTable.putEntry(ScopeName, scopedEntry);
+                                                                    SymbolTable.releaseRawEntry(originalName);
+
                                                                     // Si la declaracion esta directamente dentro de una clase (no dentro de un metodo), es un atributo de esa clase
                                                                     if (currentClass != null && functionStack.isEmpty()) {
-                                                                        ((ArraySymbolTableEntry) currentClass.getClassAttributes()).add(entry);
+                                                                        ((ArraySymbolTableEntry) currentClass.getClassAttributes()).add(scopedEntry);
                                                                     }
 
                                                                 }
