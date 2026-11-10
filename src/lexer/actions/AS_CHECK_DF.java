@@ -40,7 +40,7 @@ public class AS_CHECK_DF implements SemanticAction {
         return null;
     }
 
-    private boolean esValido(BigDecimal x) {
+    public static boolean esValido(BigDecimal x) {
         return (x.compareTo(BigDecimal.ZERO) == 0)
             || (x.compareTo(minPos) > 0 && x.compareTo(maxPos) < 0)
             || (x.compareTo(minNeg) > 0 && x.compareTo(maxNeg) < 0);
