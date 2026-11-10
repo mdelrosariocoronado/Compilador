@@ -140,7 +140,34 @@ declarative_sentence
                                                             }
                                                             printValidStructure($1.obj, "Declaracion de variable/s"); 
                                                         }
-    | COMPTIME primitive_type variables_list ';'        {   printValidStructure($1.obj, "Declaracion de variable en tiempo de compilacion"); }
+    | COMPTIME primitive_type variables_list ';'        {
+                                                            Token typeToken = (Token) $2.obj;
+                                                            String typeName = typeToken.getLexeme();
+
+                                                            ArraySymbolTableEntry varList = (ArraySymbolTableEntry) $3.obj;
+                                                            for (SymbolTableEntry originalEntry : varList) {
+                                                                
+                                                                String originalName = originalEntry.getLexeme();
+                                                            
+                                                                if (originalEntry.getType() != null || scope.isLocal(originalName)) { 
+                                                                    registerSemanticError("La variable '" + originalName + "' ya ha sido declarada anteriormente."); 
+                                                                } else { 
+                                                                    String ScopeName = scope.mangling(originalName);
+                                                                    
+                                                                    SymbolTableEntry scopedEntry = new SymbolTableEntry(ScopeName, typeName);
+                                                                    scopedEntry.setUse("COMPTIME");
+                                                                    
+                                                                    SymbolTable.putEntry(ScopeName, scopedEntry);
+                                                                    SymbolTable.releaseRawEntry(originalName);
+
+                                                                    // Si la declaracion esta directamente dentro de una clase (no dentro de un metodo), es un atributo de esa clase
+                                                                    if (currentClass != null && functionStack.isEmpty()) {
+                                                                        ((ArraySymbolTableEntry) currentClass.getClassAttributes()).add(scopedEntry);
+                                                                    }
+                                                                }
+                                                            }
+                                                            printValidStructure($1.obj, "Declaracion de variable en tiempo de compilacion"); 
+                                                            }
     | EXTENDS variables_list ';'                        {
                                                             registerInheritance((Token) $1.obj, (ArraySymbolTableEntry) $2.obj);
                                                             printValidStructure($1.obj, "Declaracion de herencia (EXTENDS)");
@@ -391,7 +418,12 @@ assignation
                                                                                         Node left = new Leaf(entry);
                                                                                         Node right = NodeCast($3.obj);
 
-                                                                                        checkTypes($2.obj,left,right);
+                                                                                        DataType resultType = checkTypes($2.obj,left,right);
+
+                                                                                        // TEMA 22: Si la variable es COMPTIME, calculamos y guardamos su valor estático 
+                                                                                        if (entry != null && "COMPTIME".equals(entry.getUse())) {
+                                                                                            calculateStaticValue(idToken, entry, resultType, right);
+                                                                                        }
 
                                                                                         // TEMA 25: Chequeo de asignacion cuando interviene una clase o instancia de clase
                                                                                         checkClassAssignment(idToken, entry, left, right);
@@ -1341,7 +1373,7 @@ public void printFunctionASTs(java.io.PrintStream out) {
 
 
 /* =========================================================================
- * SECCIÓN D: SEMÁNTICA DE EXPRESIONES Y CONSTANTES (Temas 8, 34)
+ * SECCIÓN D: SEMÁNTICA DE EXPRESIONES Y CONSTANTES (Temas 8, 22, 34)
  * ========================================================================= */
 
 private DataType checkTypes(Object op, Node left, Node right) {
@@ -1389,6 +1421,18 @@ private Node checkConversion(Object op, Node expression) {
         } else {
             reportSemanticError(opToken, "Tipo incompatible dentro de la conversion TOUS().");
             return expression;
+        }
+    }
+}
+
+// Si la variable es COMPTIME, calculamos y guardamos su valor estático
+private void calculateStaticValue(Token idToken, SymbolTableEntry entry, DataType resultType, Node right){
+    if (resultType != DataType.ERROR) {
+        Number staticValue = StaticEvaluator.evaluate(right);
+        if (staticValue != null) {
+            entry.setValue(staticValue);
+        } else {
+            reportSemanticError(idToken, "La expresión asignada a la variable COMPTIME '" + idToken.getLexeme() + "' no puede determinarse en tiempo de compilación.");
         }
     }
 }
