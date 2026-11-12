@@ -6,10 +6,16 @@ import ast.*;
 public class AssemblerGenVisitor implements AstVisitorPattern {
     //usamos ASTvisitor aca para recorrer el arbol ast, generando las instrucciones que van a AsmFinal
 
-    private RegisterManagement regManager = new RegisterManagement();
-    private JumpLabels labelManager = new JumpLabels();
+    private RegisterManagement regManager;
+    private JumpLabels labelManager;
 
-    private AsmFinal asm = new AsmFinal();
+    private AsmFinal asm;
+
+    public AssemblerGenVisitor (AsmFinal asm){
+        this.asm = asm;
+        this.regManager = new RegisterManagement();
+        this.labelManager = new JumpLabels();
+    }
 
     public String getAsm (){
         return asm.toString();
