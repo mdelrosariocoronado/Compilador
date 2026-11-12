@@ -1,6 +1,7 @@
 estructura_if
-ushortint x, a, b;
+ushortint  a, b, c, suma;
 
+doublef x,y;
 
 begin
 
@@ -13,20 +14,19 @@ else
 end_if;
 
 
-x := 10$us;
-y := 20$us;
+x := 1.0;
+y := 2.50d5;
+
 pout('Hola');
 
-if (x == 1$us)
-    a := -1.0;
+if (x == 1.0)
+    y := -1.0;
 end_if;
 
 
-
-
 REPEAT 
-    x:= 2$us;
-WHILE ( a == b )   ;
+    x:= 2.50d5;
+WHILE ( x != y )   ;
 
 
 REPEAT 

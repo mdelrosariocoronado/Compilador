@@ -131,17 +131,17 @@
  105         | CTE
  106         | '-' CTE
  107         | ID '.' ID
- 108         | ID '[' index ']'
- 109         | ID '[' ']'
- 110         | ID '[' error ']'
- 111         | ID '(' real_parameters ')' parameters_order
- 112         | ID '.' ID '(' real_parameters ')' parameters_order
+ 108         | ID '.' ID '(' real_parameters ')' parameters_order
+ 109         | ID '(' real_parameters ')' parameters_order
+ 110         | inline_assig
+ 111         | ID '[' index ']'
+ 112         | TOUS '(' expression ')'
  113         | '(' expression ')'
- 114         | inline_assig
- 115         | ID ASSIG ID
- 116         | ID ASSIG CTE
- 117         | ID ASSIG '-' CTE
- 118         | TOUS '(' expression ')'
+ 114         | ID ASSIG ID
+ 115         | ID ASSIG CTE
+ 116         | ID ASSIG '-' CTE
+ 117         | ID '[' ']'
+ 118         | ID '[' error ']'
  119         | TOUS '(' ')'
  120         | TOUS '(' expression error
 
@@ -928,7 +928,7 @@ state 55
 
 
 state 56
-	factor : TOUS . '(' expression ')'  (118)
+	factor : TOUS . '(' expression ')'  (112)
 	factor : TOUS . '(' ')'  (119)
 	factor : TOUS . '(' expression error  (120)
 
@@ -939,14 +939,14 @@ state 56
 state 57
 	factor : ID .  (104)
 	factor : ID . '.' ID  (107)
-	factor : ID . '[' index ']'  (108)
-	factor : ID . '[' ']'  (109)
-	factor : ID . '[' error ']'  (110)
-	factor : ID . '(' real_parameters ')' parameters_order  (111)
-	factor : ID . '.' ID '(' real_parameters ')' parameters_order  (112)
-	factor : ID . ASSIG ID  (115)
-	factor : ID . ASSIG CTE  (116)
-	factor : ID . ASSIG '-' CTE  (117)
+	factor : ID . '.' ID '(' real_parameters ')' parameters_order  (108)
+	factor : ID . '(' real_parameters ')' parameters_order  (109)
+	factor : ID . '[' index ']'  (111)
+	factor : ID . ASSIG ID  (114)
+	factor : ID . ASSIG CTE  (115)
+	factor : ID . ASSIG '-' CTE  (116)
+	factor : ID . '[' ']'  (117)
+	factor : ID . '[' error ']'  (118)
 	inline_assig : ID . '=' ID  (121)
 	inline_assig : ID . '=' CTE  (122)
 	inline_assig : ID . '=' '-' CTE  (123)
@@ -1185,9 +1185,9 @@ state 67
 
 
 state 68
-	factor : inline_assig .  (114)
+	factor : inline_assig .  (110)
 
-	.  reduce 114
+	.  reduce 110
 
 
 state 69
@@ -1660,7 +1660,7 @@ state 109
 
 
 state 110
-	factor : TOUS '(' . expression ')'  (118)
+	factor : TOUS '(' . expression ')'  (112)
 	factor : TOUS '(' . ')'  (119)
 	factor : TOUS '(' . expression error  (120)
 
@@ -1683,9 +1683,9 @@ state 110
 
 
 state 111
-	factor : ID ASSIG . ID  (115)
-	factor : ID ASSIG . CTE  (116)
-	factor : ID ASSIG . '-' CTE  (117)
+	factor : ID ASSIG . ID  (114)
+	factor : ID ASSIG . CTE  (115)
+	factor : ID ASSIG . '-' CTE  (116)
 
 	ID  shift 176
 	CTE  shift 177
@@ -1708,7 +1708,7 @@ state 112
 
 
 state 113
-	factor : ID '(' . real_parameters ')' parameters_order  (111)
+	factor : ID '(' . real_parameters ')' parameters_order  (109)
 	real_parameters : .  (50)
 
 	TOUS  shift 56
@@ -1731,9 +1731,9 @@ state 113
 
 
 state 114
-	factor : ID '[' . index ']'  (108)
-	factor : ID '[' . ']'  (109)
-	factor : ID '[' . error ']'  (110)
+	factor : ID '[' . index ']'  (111)
+	factor : ID '[' . ']'  (117)
+	factor : ID '[' . error ']'  (118)
 
 	error  shift 186
 	ID  shift 153
@@ -1746,7 +1746,7 @@ state 114
 
 state 115
 	factor : ID '.' . ID  (107)
-	factor : ID '.' . ID '(' real_parameters ')' parameters_order  (112)
+	factor : ID '.' . ID '(' real_parameters ')' parameters_order  (108)
 
 	ID  shift 189
 	.  error
@@ -2394,7 +2394,7 @@ state 174
 
 
 state 175
-	factor : TOUS '(' expression . ')'  (118)
+	factor : TOUS '(' expression . ')'  (112)
 	factor : TOUS '(' expression . error  (120)
 
 	error  shift 233
@@ -2403,19 +2403,19 @@ state 175
 
 
 state 176
-	factor : ID ASSIG ID .  (115)
+	factor : ID ASSIG ID .  (114)
+
+	.  reduce 114
+
+
+state 177
+	factor : ID ASSIG CTE .  (115)
 
 	.  reduce 115
 
 
-state 177
-	factor : ID ASSIG CTE .  (116)
-
-	.  reduce 116
-
-
 state 178
-	factor : ID ASSIG '-' . CTE  (117)
+	factor : ID ASSIG '-' . CTE  (116)
 
 	CTE  shift 235
 	.  error
@@ -2477,7 +2477,7 @@ state 182
 
 
 state 183
-	factor : ID '(' real_parameters . ')' parameters_order  (111)
+	factor : ID '(' real_parameters . ')' parameters_order  (109)
 
 	')'  shift 237
 	.  error
@@ -2500,20 +2500,20 @@ state 185
 
 
 state 186
-	factor : ID '[' error . ']'  (110)
+	factor : ID '[' error . ']'  (118)
 
 	']'  shift 240
 	.  error
 
 
 state 187
-	factor : ID '[' ']' .  (109)
+	factor : ID '[' ']' .  (117)
 
-	.  reduce 109
+	.  reduce 117
 
 
 state 188
-	factor : ID '[' index . ']'  (108)
+	factor : ID '[' index . ']'  (111)
 
 	']'  shift 241
 	.  error
@@ -2521,7 +2521,7 @@ state 188
 
 state 189
 	factor : ID '.' ID .  (107)
-	factor : ID '.' ID . '(' real_parameters ')' parameters_order  (112)
+	factor : ID '.' ID . '(' real_parameters ')' parameters_order  (108)
 
 	'('  shift 242
 	$end  reduce 107
@@ -3102,15 +3102,15 @@ state 233
 
 
 state 234
-	factor : TOUS '(' expression ')' .  (118)
+	factor : TOUS '(' expression ')' .  (112)
 
-	.  reduce 118
+	.  reduce 112
 
 
 state 235
-	factor : ID ASSIG '-' CTE .  (117)
+	factor : ID ASSIG '-' CTE .  (116)
 
-	.  reduce 117
+	.  reduce 116
 
 
 state 236
@@ -3120,7 +3120,7 @@ state 236
 
 
 state 237
-	factor : ID '(' real_parameters ')' . parameters_order  (111)
+	factor : ID '(' real_parameters ')' . parameters_order  (109)
 	parameters_order : .  (127)
 
 	'['  shift 268
@@ -3195,19 +3195,19 @@ state 239
 
 
 state 240
-	factor : ID '[' error ']' .  (110)
+	factor : ID '[' error ']' .  (118)
 
-	.  reduce 110
+	.  reduce 118
 
 
 state 241
-	factor : ID '[' index ']' .  (108)
+	factor : ID '[' index ']' .  (111)
 
-	.  reduce 108
+	.  reduce 111
 
 
 state 242
-	factor : ID '.' ID '(' . real_parameters ')' parameters_order  (112)
+	factor : ID '.' ID '(' . real_parameters ')' parameters_order  (108)
 	real_parameters : .  (50)
 
 	TOUS  shift 56
@@ -3610,9 +3610,9 @@ state 268
 
 
 state 269
-	factor : ID '(' real_parameters ')' parameters_order .  (111)
+	factor : ID '(' real_parameters ')' parameters_order .  (109)
 
-	.  reduce 111
+	.  reduce 109
 
 
 state 270
@@ -3628,7 +3628,7 @@ state 271
 
 
 state 272
-	factor : ID '.' ID '(' real_parameters . ')' parameters_order  (112)
+	factor : ID '.' ID '(' real_parameters . ')' parameters_order  (108)
 
 	')'  shift 295
 	.  error
@@ -3836,7 +3836,7 @@ state 294
 
 
 state 295
-	factor : ID '.' ID '(' real_parameters ')' . parameters_order  (112)
+	factor : ID '.' ID '(' real_parameters ')' . parameters_order  (108)
 	parameters_order : .  (127)
 
 	'['  shift 268
@@ -3977,9 +3977,9 @@ state 308
 
 
 state 309
-	factor : ID '.' ID '(' real_parameters ')' parameters_order .  (112)
+	factor : ID '.' ID '(' real_parameters ')' parameters_order .  (108)
 
-	.  reduce 112
+	.  reduce 108
 
 
 state 310
