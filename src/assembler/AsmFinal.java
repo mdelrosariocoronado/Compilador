@@ -14,15 +14,6 @@ public class AsmFinal {
         return this;
     }
 
-    public void enterLine(String line){
-        this.buffer.append(line).append("\n");
-    }
-
-    public void enterIndented (String instruction){
-        this.buffer.append("    ").append(instruction).append("\n");
-    }
-
-
     public void saveAsmFile( String path){
         File file = new File(path);
         try {
