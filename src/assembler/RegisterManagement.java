@@ -2,7 +2,7 @@ package assembler;
 
 public class RegisterManagement {
     private String[] regsNames = {"AX", "BX", "CX", "DX"};
-    private boolean[] registersUsed = new boolean[1];
+    private boolean[] registersUsed = new boolean[4];
     //[0]: AX
     //[1]: BX
     //[2]: CX
