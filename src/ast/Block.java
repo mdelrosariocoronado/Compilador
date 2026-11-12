@@ -30,4 +30,9 @@ public class Block extends Node {
             n.print(salida, indent + "  ├─ ");
         }
     }
+    @Override
+    public void accept(AstVisitorPattern visitor) {
+        visitor.visit(this);
+    }
+
 }

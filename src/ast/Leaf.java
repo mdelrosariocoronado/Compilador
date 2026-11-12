@@ -25,4 +25,10 @@ public class Leaf extends Node {
     public void print(PrintStream salida, String indent) {
         salida.println(indent + "Hoja: " + getLexeme() + (getType() != null ? " [" + getType() + "]" : ""));
     }
+
+    @Override
+    public void accept(AstVisitorPattern visitor) {
+        visitor.visit(this);
+    }
+
 }

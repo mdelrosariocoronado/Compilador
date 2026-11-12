@@ -23,4 +23,10 @@ public class UnaryOp extends Node {
         salida.println(indent + "Operacion Unaria (" + getLexeme() + ")" + (getType() != null ? " [" + getType() + "]" : ""));
         if (child != null) child.print(salida, indent + "  └─ ");
     }
+
+    @Override
+    public void accept(AstVisitorPattern visitor) {
+        visitor.visit(this);
+    }
+
 }

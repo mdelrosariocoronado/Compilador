@@ -34,4 +34,10 @@ public class FuncCall extends Node {
             }
         }
     }
+
+    @Override
+    public void accept(AstVisitorPattern visitor) {
+        visitor.visit(this);
+    }
+
 }

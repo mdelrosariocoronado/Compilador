@@ -34,4 +34,11 @@ public class Operation extends Node {
         if (left != null) left.print(salida, indent + "  ├─ Hijo izquierdo: ");
         if (right != null) right.print(salida, indent + "  └─ Hijo derecho: ");
     }
+
+
+    @Override
+    public void accept(AstVisitorPattern visitor) {
+        visitor.visit(this);
+    }
+
 }
