@@ -5,6 +5,9 @@ import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.PrintWriter;
 
+import assembler.AsmFinal;
+import assembler.AssemblerGenVisitor;
+import assembler.STData;
 import lexer.Lexer;
 import model.*;
 import tables.SymbolTable;
@@ -99,6 +102,42 @@ public class Main {
                 rootAST.print(""); //imprimir en consola
                 parser.printFunctionASTs(System.out); //subarboles independientes de cada funcion
                 parser.saveAST("salidas/arbol_sintactico.txt"); //cargar al txt
+
+                    
+                System.out.println("________________________________________________");
+                System.out.println("  GENERACION DE CODIGO ASSEMBLER (TP4) ");
+                System.out.println("________________________________________________");
+
+                System.out.println("[INFO] Generando código objeto en Assembler MASM32...");
+
+                
+                AsmFinal finalAsm = new AsmFinal(); //BUILDER que ira guardando el asm final
+
+                // encabezado estándar para MASM32 (directivas e inclusiones)
+                finalAsm.append(".386\n");
+                finalAsm.append(".MODEL flat, stdcall\n");
+                finalAsm.append("option casemap : none\n\n");
+                finalAsm.append("include \\masm32\\include\\masm32rt.inc\n");
+                finalAsm.append("includelib \\masm32\\lib\\kernel32.lib\n");
+                finalAsm.append("includelib \\masm32\\lib\\masm32.lib\n\n");
+
+                // .DATA desde la TS y .CODE
+                finalAsm.append(STData.generateData());
+                finalAsm.append("\n");
+                finalAsm.append(".CODE\n");
+                finalAsm.append("start:\n");
+
+                // Visitor y recorrer el AST 
+                AssemblerGenVisitor visitor = new AssemblerGenVisitor(finalAsm);
+                rootAST.accept(visitor);
+
+                // cierre 
+                finalAsm.append("\n    invoke ExitProcess, 0\n");
+                finalAsm.append("END start\n");
+
+                
+                finalAsm.saveAsmFile("salidas/programa.asm");
+
 
             } else {
                 System.out.println("\n[WARNING] No se pudo generar el AST");
