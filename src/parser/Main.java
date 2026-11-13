@@ -111,15 +111,19 @@ public class Main {
                 System.out.println("[INFO] Generando código objeto en Assembler MASM32...");
 
                 
-                AsmFinal finalAsm = new AsmFinal(); //BUILDER que ira guardando el asm final
+                AsmFinal finalAsm = new AsmFinal();
 
-                // encabezado estándar para MASM32 (directivas e inclusiones)
+                // encabezado estándar compatible con MASM32 y Wine:
                 finalAsm.append(".386\n");
-                finalAsm.append(".MODEL flat, stdcall\n");
+                finalAsm.append(".model flat, stdcall\n");
                 finalAsm.append("option casemap : none\n\n");
-                finalAsm.append("include \\masm32\\include\\masm32rt.inc\n");
-                finalAsm.append("includelib \\masm32\\lib\\kernel32.lib\n");
-                finalAsm.append("includelib \\masm32\\lib\\masm32.lib\n\n");
+
+                // inclusiones individuales sin masm32rt.inc:
+                finalAsm.append("include windows.inc\n");
+                finalAsm.append("include kernel32.inc\n");
+                finalAsm.append("include masm32.inc\n");
+                finalAsm.append("includelib kernel32.lib\n");
+                finalAsm.append("includelib masm32.lib\n\n");
 
                 // .DATA desde la TS y .CODE
                 finalAsm.append(STData.generateData());
@@ -127,7 +131,7 @@ public class Main {
                 finalAsm.append(".CODE\n");
                 finalAsm.append("start:\n");
 
-                // Visitor y recorrer el AST 
+                // visitor y recorrer el AST 
                 AssemblerGenVisitor visitor = new AssemblerGenVisitor(finalAsm);
                 rootAST.accept(visitor);
 
@@ -153,7 +157,7 @@ public class Main {
         } catch (Exception e) 
         {
             System.err.println("\n[ERROR CRÍTICO] Ocurrió una excepción no controlada en el compilador:");
-            e.printStackTrace(); // Esto es vital para ver la línea exacta si vuelve a fallar
+            e.printStackTrace(); 
         }
 
         // REPORTE DE TABLA DE SÍMBOLOS
