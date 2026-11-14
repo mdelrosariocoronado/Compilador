@@ -532,7 +532,27 @@ factor
                                                                                             SymbolTable.releaseRawEntry(t.getLexeme());
                                                                                             entry.incrementRef();
                                                                                         }
-                                                                                        $$ = new ParserVal(new Leaf(entry));
+                                                                                        // TEMA 22: Sustitución de variable COMPTIME por nodo constante con su valor computado
+                                                                                        if (entry != null && "COMPTIME".equals(entry.getUse())) {
+                                                                                            if (entry.getValue() != null) {
+                                                                                                String type = entry.getType();
+                                                                                                String constLexeme;
+                                                                                                if ("USHORTINT".equals(type)) {
+                                                                                                    String s = entry.getValue().toString();
+                                                                                                    constLexeme = s.endsWith("$us") ? s : (s + "$us");
+                                                                                                } else {
+                                                                                                    String s = entry.getValue().toString();
+                                                                                                    constLexeme =s.replace('E', 'd').replace('e', 'd');
+                                                                                                }
+                                                                                                SymbolTableEntry constEntry = SymbolTable.lookupOrInsert(constLexeme, type);
+                                                                                                $$ = new ParserVal(new Leaf(constEntry));
+                                                                                            } else {
+                                                                                                reportSemanticError(t, "La variable COMPTIME '" + t.getLexeme() + "' no posee un valor constante computado.");
+                                                                                                $$ = new ParserVal(new Leaf(entry));
+                                                                                            }
+                                                                                        } else {
+                                                                                            $$ = new ParserVal(new Leaf(entry));
+                                                                                        }
                                                                                     }
     | CTE                                                                           {
                                                                                         Token t = (Token) $1.obj;
@@ -935,7 +955,7 @@ private Node positionalAccess(Token objToken, Token indexToken) {
         reportSemanticError(indexToken, "El indice '" + indexToken.getLexeme() + "' no fue declarado o no es visible en este ambito.");
         return null;
     }
-    if (!indexIsConstant && !"variable".equals(indexEntry.getUse()) && !"parametro".equals(indexEntry.getUse())) {
+    if (!indexIsConstant && !"variable".equals(indexEntry.getUse()) && !"parametro".equals(indexEntry.getUse()) && !"COMPTIME".equals(indexEntry.getUse())) {
         reportSemanticError(indexToken, "El indice '" + indexToken.getLexeme() + "' debe ser una constante o una variable.");
         return null;
     }
@@ -1382,10 +1402,16 @@ private DataType checkTypes(Object op, Node left, Node right) {
         return DataType.ERROR;
     }
 
+    DataType leftType = DataType.of(left.getType());
+    DataType rightType = DataType.of(right.getType());
+    
+    if (leftType == DataType.ERROR || rightType == DataType.ERROR) {
+        return DataType.ERROR;
+    }
+
     Token opToken = (Token) op;
     String symbOp = (opToken != null) ? opToken.getLexeme() : "+";
 
-    // Decidimos qué matriz consultar según el operador
     DataType typeResult;
     if (":=".equals(symbOp) || "=".equals(symbOp)) {
         typeResult = CompatibilityMatrix.getAssignmentType(left, right);
@@ -1393,7 +1419,6 @@ private DataType checkTypes(Object op, Node left, Node right) {
         typeResult = CompatibilityMatrix.getArithmeticType(left, right);
     }
 
-    // Si hubo error de tipos, reportamos el error semántico
     if (typeResult == DataType.ERROR) {
         reportSemanticError(opToken, "Incompatibilidad de tipos en '" + symbOp + "'.");
     }
@@ -1402,6 +1427,8 @@ private DataType checkTypes(Object op, Node left, Node right) {
 }
 
 private void checkConditionTypes(Object op, Node left, Node right) {
+    if (left == null || right == null) return;
+
     Token opToken = (Token) op;
     String symbOp = opToken.getLexeme();
     if (!CompatibilityMatrix.isRelationalValid(left,right)) {
@@ -1425,7 +1452,7 @@ private Node checkConversion(Object op, Node expression) {
     }
 }
 
-// Si la variable es COMPTIME, calculamos y guardamos su valor estático
+// Si la variastaticValueble es COMPTIME, calculamos y guardamos su valor estático
 private void calculateStaticValue(Token idToken, SymbolTableEntry entry, DataType resultType, Node right){
     if (resultType != DataType.ERROR) {
         Number staticValue = StaticEvaluator.evaluate(right);
