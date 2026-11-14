@@ -1,0 +1,49 @@
+{{ Falta el nombre del programa }}
+USHORTINT x, y;
+
+{{ Falta de ',' en declaracion de variables }}
+USHORTINT a b;
+
+{{ Falta de tipo en COMPTIME }}
+COMPTIME c1, c2;
+
+CLASS mi_clase
+BEGIN
+    USHORTINT attr;
+    {{ Ausencia de nombre despues de EXTENDS }}
+    EXTENDS ;
+END;
+
+{{ Falta el nombre de la funcion }}
+USHORTINT FUNCTION (USHORTINT p)
+BEGIN
+    RET (p);
+END;
+
+{{ Falta del delimitador BEGIN de la funcion }}
+USHORTINT FUNCTION func_nobegin(USHORTINT q)
+    q := 1$us;
+    RET (q);
+END;
+
+BEGIN
+    {{ Falta de operando en expresion }}
+    x := 10$us + ;
+    y := * 5$us;
+
+    {{ Falta argumento en sentencia pout }}
+    POUT();
+
+    {{ Falta WHILE en REPEAT }}
+    REPEAT
+        x := 1$us;
+    (x > 0$us);
+
+    {{ Uso de ':=' donde debe usarse '=' }}
+    mi_clase[0$us] := 10$us;
+    a:=b:=2$us;
+
+    {{ Falta de ';' al final de la sentencia }}
+    x := 20$us
+    y := 30$us;
+END;
