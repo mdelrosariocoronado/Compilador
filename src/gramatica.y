@@ -409,10 +409,14 @@ assignation
                                                                                         model.SymbolTableEntry entry = SymbolTable.checkScope(idToken.getLexeme(), scope);
                                                                                         if (entry == null) {
                                                                                             entry = SymbolTable.getEntry(idToken.getLexeme());
-                                                                                            //registerSemanticError("La variable '" + entry.getLexeme() + "' no ha sido declarada."); 
                                                                                         } else {
                                                                                             SymbolTable.releaseRawEntry(idToken.getLexeme());
                                                                                             entry.incrementRef();
+                                                                                        }
+
+                                                                                        boolean isDeclared = (entry != null && entry.getUse() != null);
+                                                                                        if (!isDeclared) {
+                                                                                            reportSemanticError(idToken, "La variable '" + idToken.getLexeme() + "' no fue declarada o no es visible en este ambito.");
                                                                                         }
 
                                                                                         Node left = new Leaf(entry);
