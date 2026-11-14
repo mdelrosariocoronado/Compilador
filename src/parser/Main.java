@@ -118,12 +118,15 @@ public class Main {
                 finalAsm.append(".model flat, stdcall\n");
                 finalAsm.append("option casemap : none\n\n");
 
-                // inclusiones individuales sin masm32rt.inc:
-                finalAsm.append("include windows.inc\n");
-                finalAsm.append("include kernel32.inc\n");
-                finalAsm.append("include masm32.inc\n");
-                finalAsm.append("includelib kernel32.lib\n");
-                finalAsm.append("includelib masm32.lib\n\n");
+                // inclusiones individuales sin masm32rt.inc
+                finalAsm.append("include windows.inc\n"); 
+                finalAsm.append("include kernel32.inc\n"); 
+                finalAsm.append("include masm32.inc\n\n"); 
+                finalAsm.append("includelib kernel32.lib\n"); 
+                finalAsm.append("includelib masm32.lib\n"); 
+                finalAsm.append("includelib msvcrt.lib\n\n");
+
+                finalAsm.append("printf PROTO C : VARARG\n\n");
 
                 // .DATA desde la TS y .CODE
                 finalAsm.append(STData.generateData());

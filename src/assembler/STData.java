@@ -16,11 +16,14 @@ public class STData {
 
         Set<String> declaradas = new HashSet<>();
 
-        data.append("    @aux_int DW ?        ;\n");
+        data.append("    @aux_int DW ?        \n");
         declaradas.add("@aux_int");  //var del compilador inican con @
 
-        data.append("    @aux_double REAL8 ?   ; \n");
+        data.append("    @aux_double REAL8 ?    \n");
         declaradas.add("@aux_double");
+
+        data.append(" @fmt_u DB \"%u\", 10, 0\n"); 
+        data.append(" @fmt_f DB \"%f\", 10, 0\n");
         
 
 
@@ -28,28 +31,36 @@ public class STData {
             String type = entry.getType();
             String rawLexeme = entry.getLexeme();
 
+            boolean isLiteral = Character.isDigit(rawLexeme.charAt(0)) || rawLexeme.startsWith(".") || rawLexeme.contains("$");
+
+
             if ("USHORTINT".equalsIgnoreCase(type)) {
-                String cleanName = rawLexeme.replaceAll("[^a-zA-Z0-9_]", "_");
-                String mangled = "_" + cleanName; //var de usuario lleva _
+                String cleanLexeme = rawLexeme.replace("$us", "");
+                String mangled = mangleName(cleanLexeme); //var de usuario lleva _
                 
                 if (!declaradas.contains(mangled)) {
                     declaradas.add(mangled);
-                    data.append("    ").append(mangled).append(" DW ?\n");
+                    if (isLiteral){
+                        data.append("    "+ mangled +" DW "+ cleanLexeme +"\n");
+                    }else {
+                        data.append("    " + mangled +" DW ?\n");
+                    }
                 }
 
             } else if ("DOUBLEF".equalsIgnoreCase(type)) {
-                String cleanName = rawLexeme.replaceAll("[^a-zA-Z0-9_]", "_"); //var de usuario lleva _
-                String mangled = "_" + cleanName;
-                
+                String mangled = mangleName(rawLexeme); 
                 if (!declaradas.contains(mangled)) {
-                    declaradas.add(mangled);
-
-                    if (rawLexeme.matches("^[0-9].*")) {
-                        String realValue = rawLexeme.replace("$df", "").replace("$us", "");
-                        data.append("    " + mangled + " REAL8 " +realValue + "\n");
-                    } else {
-                        data.append("    " + mangled + " REAL8 ?\n");
-                    }
+                    declaradas.add(mangled); 
+                    if (isLiteral) { //  constante df (2.50d5 q es 2.50e5) 
+                        String realValue = rawLexeme.replace('d', 'e').replace('D', 'E');
+                        if (!realValue.contains(".") && !realValue.toLowerCase().contains("e")) { 
+                                realValue += ".0"; 
+                        } 
+                        data.append("   "+mangled +" REAL8 " + realValue +"\n"); 
+                    } else { 
+                        // df del usuario ( _x_main REAL8 ?) 
+                        data.append("   " + mangled+ " REAL8 ?\n"); 
+                    } 
                 }
 
             } else if ("CHAIN".equalsIgnoreCase(type)) {
@@ -69,5 +80,13 @@ public class STData {
         return data.toString();
     }
 
+
+    private static String mangleName(String lexeme) { 
+        if (lexeme == null || lexeme.isEmpty()) return ""; 
+        String clean = lexeme.replaceAll("[^a-zA-Z0-9_]", "_"); 
+        if (clean.startsWith("_") || clean.startsWith("@")) {
+             return clean; 
+        } 
+        return "_" + clean; }
 
 }

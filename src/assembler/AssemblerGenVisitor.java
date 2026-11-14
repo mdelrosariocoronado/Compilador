@@ -103,11 +103,15 @@ public class AssemblerGenVisitor implements AstVisitorPattern {
     }
 
     public String getMangledName(Node node) {
-        String lexeme = node.getLexeme();
-        if (lexeme == null) return "";
+        if (node == null || node.getLexeme() == null) return "";
+        String lexeme = node.getLexeme().trim();
         
+        lexeme = lexeme.replace("$us", "");
         
         String clean = lexeme.replaceAll("[^a-zA-Z0-9_]", "_");
+        if (clean.startsWith("_") || clean.startsWith("@")) { 
+            return clean; 
+        }
         return "_" + clean;
     }
 
@@ -242,14 +246,42 @@ public class AssemblerGenVisitor implements AstVisitorPattern {
             }
         } else if ( "POUT".equalsIgnoreCase(op)){
             if (node.getChild()!= null){
-                String childLexeme = node.getChild().getLexeme();
+                Node child = node.getChild();
+                String childLexeme = child.getLexeme();
+                
                 SymbolTableEntry entry = SymbolTable.getEntry(childLexeme);
 
-                if (entry != null && "CHAIN".equalsIgnoreCase(entry.getType())) {
-                    String label = (String) entry.getAttribute("asmLabel"); //devuelve @cadena1 ..2 .. 3
-                    asm.append("    invoke StdOut, addr "+ label +"\n");
-                } else {
-                    node.getChild().accept(this);
+                //buscar en ts
+                if (entry == null && childLexeme !=null) {
+                    for (SymbolTableEntry i : SymbolTable.getAllEntries().values()) {
+                        if (childLexeme.equals(i.getLexeme())) {
+                            entry = i; //devuelve la entrada real de ts
+                            break;
+                        }
+                        
+                    }
+                    
+                }
+
+                String type = (entry != null) ? entry.getType() : child.getType();
+
+                if ("CHAIN".equalsIgnoreCase(type)) {
+                    if (entry != null) {
+                        String label = (String) entry.getAttribute("asmLabel"); //devuelve @cadena1 ..2 .. 3
+                        if (label != null && !label.isEmpty()){
+                            asm.append("    invoke StdOut, addr "+ label +"\n");
+                        }
+                        
+                    }
+                   
+                } else if ("USHORTINT".equalsIgnoreCase(type)){
+                    child.accept(this);
+                    asm.append("    MOVZX EAX, AX\n");
+                    asm.append("    invoke printf, addr @fmt_u, EAX\n");
+                } else if ("DOUBLEF".equalsIgnoreCase(type)) {
+                    child.accept(this);
+                    asm.append("    FSTP @aux_double\n");
+                    asm.append("    invoke printf,  addr @fmt_f, @aux_double\n");
                 }
             }
         }
