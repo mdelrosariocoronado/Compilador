@@ -532,6 +532,7 @@ factor
                                                                                         model.SymbolTableEntry entry = SymbolTable.checkScope(t.getLexeme(), scope);
                                                                                         if (entry == null) {
                                                                                             entry = SymbolTable.getEntry(t.getLexeme());
+                                                                                            reportSemanticError(t, "La variable '" + t.getLexeme() + "' no fue declarada o no es visible en este ambito.");
                                                                                         } else {
                                                                                             SymbolTable.releaseRawEntry(t.getLexeme());
                                                                                             entry.incrementRef();
