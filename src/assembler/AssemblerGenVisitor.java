@@ -1,7 +1,11 @@
 package assembler;
 
 
+import java.util.List;
+
 import ast.*;
+import model.SymbolTableEntry;
+import tables.SymbolTable;
 
 public class AssemblerGenVisitor implements AstVisitorPattern {
     //usamos ASTvisitor aca para recorrer el arbol ast, generando las instrucciones que van a AsmFinal
@@ -74,7 +78,7 @@ public class AssemblerGenVisitor implements AstVisitorPattern {
             node.getRight().accept(this);
         }
 
-        asm.append("    JMP"+ endLabel +":\n");
+        asm.append("    JMP "+ endLabel +"\n");
 
         asm.append(elseLabel + ":\n");
 
@@ -85,17 +89,26 @@ public class AssemblerGenVisitor implements AstVisitorPattern {
         if( node.getRight() != null){
             node.getRight().accept(this);
         }
+
         String target = getMangledName(node.getLeft());
 
-        asm.append("    MOV"+ target +"AX\n");
-
+        if (target != null && !target.trim().isEmpty()){
+            if ("DOUBLEF".equalsIgnoreCase(node.getLeft().getType())) {
+                asm.append("    FSTP "+ target + "\n");
+            } else {
+                asm.append("    MOV "+ target+ ", AX\n");
+            }
+        }
+        
     }
 
-    private String getMangledName(Node node){
-        if (node instanceof Leaf){
-            return "_" + node.getLexeme().replace(":","_").replace("$", "_");
-        }
-        return node.getLexeme();
+    public String getMangledName(Node node) {
+        String lexeme = node.getLexeme();
+        if (lexeme == null) return "";
+        
+        
+        String clean = lexeme.replaceAll("[^a-zA-Z0-9_]", "_");
+        return "_" + clean;
     }
 
 
@@ -131,9 +144,7 @@ public class AssemblerGenVisitor implements AstVisitorPattern {
                 break;
 
             case "*":
-
-                asm.append("    IMUL AX, "+ regLeft+ ", AX\n");
-                asm.append("    MOV AX, "+ regLeft+ "\n");
+                asm.append("    IMUL "+ regLeft+ "\n");
                 break;
 
             case "<":
@@ -143,7 +154,7 @@ public class AssemblerGenVisitor implements AstVisitorPattern {
             case "<=":
             case "!=":
                 
-                asm.append("    CMP AX, "+ regLeft+ ", AX\n");
+                asm.append("    CMP "+ regLeft+ ", AX\n");
                 break;
 
         }
@@ -154,32 +165,72 @@ public class AssemblerGenVisitor implements AstVisitorPattern {
 
      @Override 
     public void visit(FuncCall node){
+        if (node == null) return;
+
         
+        String funcName = getMangledName(node);
+        if (funcName == null || funcName.trim().isEmpty()) {
+            funcName = "_" + node.getLexeme();
+        }
+
+        List<Node> arguments = node.getArguments();
+        List<Integer> evaluationOrder = node.getEvaluationOrder();
+
+        if (arguments != null && !arguments.isEmpty()) {
+            int numArgs = arguments.size();
+
+            // orden parametros reales (Tema 20)
+            
+            List<Integer> orderIndices = new java.util.ArrayList<>();
+            if (evaluationOrder != null && evaluationOrder.size() == numArgs) { // hay corchetes -> ese orden
+                for (Integer pos : evaluationOrder) {
+                    orderIndices.add(pos - 1); // Pasa de 1-based a 0-based (ajuste indice por java)
+                }
+            } else {
+                for (int i = 0; i < numArgs; i++) { // Sin corchetes,  orden secuencial 
+            
+                    orderIndices.add(i);
+                }
+            }
+            
+            for (int idx : orderIndices) {
+                if (idx >= 0 && idx < numArgs) {
+                    Node arg = arguments.get(idx);
+                    if (arg != null) {
+                        arg.accept(this); // deja el valor en AX
+                        asm.append("    PUSH AX\n"); // apila el parame
+                    }
+                }
+            }
+        }
+
+        asm.append("    CALL "+ funcName +"\n");
+            
     }
 
      @Override 
     public void visit(Leaf node){
-        String lexeme = node.getLexeme();
+        String mangled = getMangledName(node);
+        String type = node.getType();
 
-        if (isNumericConstant(lexeme)){
-            String value = extractNumericValue(lexeme);
-            asm.append("    MOV AX," +value + "\n");
+        if ("DOUBLEF".equalsIgnoreCase(type)) {
+            asm.append("    FLD "+ mangled + " \n");
         } else {
-            String varName = getMangledName(node);
-            asm.append("    MOV AX," +varName + "\n");
+            //es ushortint
+            String lexeme = node.getLexeme();
+            if (isNumericConstant(lexeme)){
+                String value = lexeme.replaceAll("[^0-9]", ""); //lexema sin $ y us
+                asm.append("    MOV AX, " + value  + "\n");
+            } else {
+                asm.append("    MOV AX, " + mangled + "\n");
+            }
         }
     }
 
     private boolean isNumericConstant(String lexeme) {
-        if (lexeme == null || lexeme.isEmpty()) return false;
-        return lexeme.matches("^\\d+.*");
+        if (lexeme == null) return false;
+        return lexeme.matches("^\\d+.*$");
     }
-
-    private String extractNumericValue(String lexeme) {
-        if (lexeme == null) return "";
-        return lexeme.split("\\$")[0];
-    }
-
 
      @Override 
     public void visit(UnaryOp node){
@@ -191,7 +242,15 @@ public class AssemblerGenVisitor implements AstVisitorPattern {
             }
         } else if ( "POUT".equalsIgnoreCase(op)){
             if (node.getChild()!= null){
-                asm.append("    invoke Stdout, addr "+ node.getChild().getLexeme()+"\n");
+                String childLexeme = node.getChild().getLexeme();
+                SymbolTableEntry entry = SymbolTable.getEntry(childLexeme);
+
+                if (entry != null && "CHAIN".equalsIgnoreCase(entry.getType())) {
+                    String label = (String) entry.getAttribute("asmLabel"); //devuelve @cadena1 ..2 .. 3
+                    asm.append("    invoke StdOut, addr "+ label +"\n");
+                } else {
+                    node.getChild().accept(this);
+                }
             }
         }
     }

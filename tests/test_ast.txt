@@ -39,11 +39,15 @@ WHILE ( a < b )   ;
 
 
 if (x != -300.0d-10)
-    a := 10$us;
-    
+    begin
+        a := 10$us;
+        POUT(a);
+    end;
 else
-     a := 20$us;
-     
+    begin
+        a := 20$us;
+        POUT(a);
+    end;
 end_if;
 
 end;
