@@ -141,13 +141,22 @@ public class AssemblerGenVisitor implements AstVisitorPattern {
         if (node == null || node.getLexeme() == null) return "";
         String lexeme = node.getLexeme().trim();
         
-        lexeme = lexeme.replace("$us", "");
+        if (lexeme == null) return "";
+        String name = lexeme.trim();
+
         
-        String clean = lexeme.replaceAll("[^a-zA-Z0-9_]", "_");
-        if (clean.startsWith("_") || clean.startsWith("@")) { 
-            return clean; 
+        if (name.startsWith("-")) {
+            name = "_neg_" + name.substring(1);
+        } else if (!name.startsWith("_") && !name.startsWith("@")) {
+            name = "_" + name;
         }
-        return "_" + clean;
+
+        
+        return name.replace(".", "_")
+                .replace("+", "_")
+                .replace("-", "_")
+                .replace(":", "_")
+                .replace("$", "_");
     }
 
 
@@ -382,7 +391,42 @@ public class AssemblerGenVisitor implements AstVisitorPattern {
                     asm.append("    invoke printf,  addr @fmt_f, @aux_double\n");
                 }
             }
+        } else if ("TOUS".equalsIgnoreCase(op)){
+            generateTous(node);
+        } else if ("-".equals(node.getLexeme())){
+            if ("DOUBLEF".equalsIgnoreCase(node.getType())) {
+                if (node.getChild() != null) {
+                    node.getChild().accept(this); 
+                }
+                asm.append("    FCHS\n"); 
+            }
+
         }
     }
 
+    public void generateTous(UnaryOp node){
+        if (node.getChild() != null) {
+            node.getChild().accept(this);
+        }  
+        asm.append("    FLD ST(0)\n"); //copia del float original
+        asm.append("    FISTP @aux_int\n"); // convertimos ST(0) a entero en aux
+        asm.append("    FILD @aux_int\n"); //cargamos nuevo entero a FPU como flotante 
+        //comparamos 
+        asm.append("    FCOMPP\n");
+        asm.append("    FSTSW AX\n");
+        asm.append("    SAHF\n");
+
+        //si son iguales, no hay perdida decimal
+        asm.append("    JNE _error_tous_decimal\n");
+        
+        //chequear rango del us
+        asm.append("    MOV AX, @aux_int\n");
+        asm.append("    CMP AX, 0\n");
+        asm.append("    JL _error_tous_negative\n");  //para los neg
+        asm.append("    CMP AX, 255\n");
+        asm.append("    JA _error_tous_overflow\n");  //fuera de rango
+
+    }
+
 }
+
