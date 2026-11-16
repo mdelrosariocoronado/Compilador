@@ -42,6 +42,7 @@ public class Main {
         try {
             Lexer myLexer = new Lexer(pathFile, TS); 
             Parser parser = new Parser(myLexer);
+            parser.yydebug = true; 
 
             int resultSintacticAnalyse= parser.yyparse();
             
