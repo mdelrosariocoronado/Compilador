@@ -34,7 +34,8 @@ public class Main {
         System.out.println("\n> CODIGO FUENTE NUMERADO (" + pathFile + ")");
         System.out.println("________________________________________________");
         numberedFileGenerator(pathFile, "salidas/fuente_numerado.txt");
-        System.out.println("________________________________________________\n");
+        
+        System.out.println("\n/////////////////////////////////////////////////////////////////////////////////////////////////////// ");
 
 
         //lectura de tokens del parser e impresion de errores lexicos
@@ -85,12 +86,14 @@ public class Main {
                     System.err.println(err);
                 }
             }
+
+            System.out.println("\n/////////////////////////////////////////////////////////////////////////////////////////////////////// ");
             // manejo de errores semanticos
             parser.saveSemanticErrors("salidas/errores_semanticos.txt");
                 
             System.out.println("________________________________________________");
             System.out.println("  CÓDIGO INTERMEDIO: ARBOL SINTACTICO (AST)");
-            System.out.println("________________________________________________");
+            System.out.println("________________________________________________\n");
 
             
             // TP 3 - NODOS
@@ -103,8 +106,9 @@ public class Main {
                 parser.printFunctionASTs(System.out); //subarboles independientes de cada funcion
                 parser.saveAST("salidas/arbol_sintactico.txt"); //cargar al txt
 
+                System.out.println("\n/////////////////////////////////////////////////////////////////////////////////////////////////////// ");
                     
-                System.out.println("________________________________________________");
+                System.out.println("\n________________________________________________");
                 System.out.println("  GENERACION DE CODIGO ASSEMBLER (TP4) ");
                 System.out.println("________________________________________________");
 
@@ -140,6 +144,7 @@ public class Main {
 
                 // cierre sin errores
                 finalAsm.append("\n    invoke ExitProcess, 0\n");
+
                 //cierre con rutinas de error
                 finalAsm.append("_error_overflow_float:\n");
                 finalAsm.append("   invoke StdOut, addr @msg_overflow_float\n");
@@ -153,11 +158,33 @@ public class Main {
                 finalAsm.append("    invoke StdOut, addr @msg_overflow_int\n");
                 finalAsm.append("    invoke ExitProcess, 1\n\n");
 
-                //cierre assembler
-                finalAsm.append("END start\n");
+                finalAsm.append("_error_loss_info:\n");
+                finalAsm.append("    invoke StdOut, addr @msg_loss_info\n");
+                finalAsm.append("    invoke ExitProcess, 1\n\n");
+
+               
+                finalAsm.append("_error_tous_decimal:\n");
+                finalAsm.append("    invoke StdOut, addr @msg_tous_decimal\n");
+                finalAsm.append("    invoke ExitProcess, 1\n\n");
 
                 
+                finalAsm.append("_error_tous_negative:\n");
+                finalAsm.append("    invoke StdOut, addr @msg_tous_negative\n");
+                finalAsm.append("    invoke ExitProcess, 1\n\n");
+
+                
+                finalAsm.append("_error_tous_overflow:\n");
+                finalAsm.append("    invoke StdOut, addr @msg_tous_overflow\n");
+                finalAsm.append("    invoke ExitProcess, 1\n\n");
+
+                //cierre assembler
+                finalAsm.append("END start\n");
+                
+                System.out.println("\n/////////////////////////////////////////////////////////////////////////////////////////////////////// ");
+                
                 finalAsm.saveAsmFile("salidas/programa.asm");
+                System.out.println("   CODIGO ASSEMBLER GENERADO (.ASM)   ");
+                System.out.println(finalAsm);
 
 
             } else {
@@ -176,7 +203,9 @@ public class Main {
             System.err.println("\n[ERROR CRÍTICO] Ocurrió una excepción no controlada en el compilador:");
             e.printStackTrace(); 
         }
-
+        
+        System.out.println("\n/////////////////////////////////////////////////////////////////////////////////////////////////////// ");
+        
         // REPORTE DE TABLA DE SÍMBOLOS
         System.out.println("\n________________________________________________");
         System.out.println("  REPORTE FINAL: TABLA DE SÍMBOLOS");
