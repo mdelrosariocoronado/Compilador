@@ -172,6 +172,8 @@ public class AssemblerGenVisitor implements AstVisitorPattern {
         switch (operator){ 
             case "+":
                 asm.append("    ADD AX, BX\n");
+                asm.append("    CMP AX, 255\n");
+                asm.append("    JA _error_overflow_int\n"); 
                 break;
 
             case "-":

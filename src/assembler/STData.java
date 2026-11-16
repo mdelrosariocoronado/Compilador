@@ -27,7 +27,7 @@ public class STData {
 
         data.append("   @msg_overflow_float DB \"Error en tiempo de ejecucion: Se pordujo un Overflow en el producto de puntos flotantes.\", 10, 0\n");
         data.append("   @msg_div_zero DB \"Error en tiempo de ejecucion: Division por cero.\", 10, 0\n");
-
+        data.append("   @msg_overflow_int DB \"Error en tiempo de ejecucion: Overflow en enteros USHORTINT.\", 10, 0\n");
         for (SymbolTableEntry entry : SymbolTable.getAllEntries().values()) {
             String rawLexeme = entry.getLexeme();
             String type = entry.getType();

@@ -149,6 +149,10 @@ public class Main {
                 finalAsm.append("   invoke StdOut, addr @msg_div_zero\n");
                 finalAsm.append("   invoke ExitProcess, 1\n\n");
 
+                finalAsm.append("_error_overflow_int:\n");
+                finalAsm.append("    invoke StdOut, addr @msg_overflow_int\n");
+                finalAsm.append("    invoke ExitProcess, 1\n\n");
+
                 //cierre assembler
                 finalAsm.append("END start\n");
 
