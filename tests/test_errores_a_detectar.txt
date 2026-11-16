@@ -4,13 +4,13 @@ USHORTINT x, y;
 {{ Falta de ',' en declaracion de variables }}
 USHORTINT a b;
 
-{{ Falta de tipo en COMPTIME }}
+{{ Falta de tipo en COMPTIME --> TEMA 22 }}
 COMPTIME c1, c2;
 
 CLASS mi_clase
 BEGIN
     USHORTINT attr;
-    {{ Ausencia de nombre despues de EXTENDS }}
+    {{ Ausencia de nombre despues de EXTENDS --> TEMA 30 }}
     EXTENDS ;
 END;
 
@@ -34,14 +34,14 @@ BEGIN
     {{ Falta argumento en sentencia pout }}
     POUT();
 
-    {{ Falta WHILE en REPEAT }}
+    {{ Falta WHILE en REPEAT --> TEMA 13 }}
     REPEAT
         x := 1$us;
     (x > 0$us);
 
-    {{ Uso de ':=' donde debe usarse '=' }}
-    mi_clase[0$us] := 10$us;
+    {{ Uso de ':=' donde debe usarse '=' --> TEMA 18 }}
     a:=b:=2$us;
+    mi_clase[0$us] := 10$us; {{TEMA 29}}
 
     {{ Falta de ';' al final de la sentencia }}
     x := 20$us

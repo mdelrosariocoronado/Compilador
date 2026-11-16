@@ -23,6 +23,13 @@ begin
     ret (sin_func_nombre);
 end;
 
+{{  [ERROR SINTACTICO]: Falta de parametros }}
+ushortint function f2(ushortint)
+begin
+    ret (1$us);
+end;
+
+
 {{  [ERROR SINTACTICO]: Falta tipo de parametro }}
 ushortint function f3(param1)
 begin
