@@ -25,6 +25,12 @@ public class Main {
                 return; //cortar ejecucion
         }
         String pathFile = args[0];
+        boolean debugMode = false;
+        if (args.length > 1) {
+            if ("-d".equals(args[1]) || "--debug".equals(args[1]) || "yydebug".equals(args[1])) {
+                debugMode = true;
+            }
+        }
 
         System.out.println("________________________________________________");
         System.out.println(" COMPILACION (TP1 - LEXICO / TP2 - SINTACTICO)");
@@ -41,6 +47,9 @@ public class Main {
         try {
             Lexer myLexer = new Lexer(pathFile, TS); 
             Parser parser = new Parser(myLexer);
+            if (debugMode) {
+                parser.yydebug = true;
+            }
 
             int resultSintacticAnalyse= parser.yyparse();
             

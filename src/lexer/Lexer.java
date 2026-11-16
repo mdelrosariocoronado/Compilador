@@ -118,6 +118,7 @@ public class Lexer{
             Token t = getNextToken(); //solo entrega tokens validos
 
             if (t == null){
+                this.yylval = new ParserVal();
                 return 0;  // 0 o negativo indica Fin de Archivo (EOF) para Yacc
             }
 
