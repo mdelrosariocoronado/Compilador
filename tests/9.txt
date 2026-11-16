@@ -9,7 +9,9 @@ pout();
 pout(' Mensaje de prueba ');
 pout(a + 5$us);
 
-{{ [ERROR SINTACTICO]: Uso de ':=' en expresion (Tema 18) }}
+pout(a);
+
+{{ [ERROR SINTACTICO]: Uso de '=' en expresion (Tema 18) }}
 a = 2$us;
 
 pout( '');

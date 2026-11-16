@@ -32,7 +32,7 @@ BEGIN
     {{ ESTADO 7: Leyo 'd' de exponente DOUBLEF. Espera digito o '+' / '-'. 
     Letras, fin de sentencia o delimitadores no tienen arco de salida.     }}
     
-     y := 1.5da;
+    y := 1.5da;
     y := 2.0d * ;
     pout('Error detectado, camino invalido')
     y := 3.14d;
