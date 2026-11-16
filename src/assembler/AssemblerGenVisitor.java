@@ -42,9 +42,16 @@ public class AssemblerGenVisitor implements AstVisitorPattern {
             generateIf(node);
         } else if (":=".equalsIgnoreCase(op)){
             generateAssig(node);
-        } else {
-            generateBinaryOp(node);
-        }
+        } else if (op.equals("+") || op.equals("-") || op.equals("*") || op.equals("/") ||
+               op.equals("==") || op.equals("!=") || op.equals("<") || op.equals("<=") || 
+               op.equals(">")  || op.equals(">="))
+        {       
+            if("DOUBLEF".equalsIgnoreCase(node.getType())){
+                generateBinaryOpDF(node);
+            } else {
+                generateBinaryOp(node);
+            }
+        }   
         
     }
 
@@ -57,11 +64,39 @@ public class AssemblerGenVisitor implements AstVisitorPattern {
 
 
         if (node.getLeft() != null ) node.getLeft().accept(this);
-        if (node.getRight() != null ) node.getRight().accept(this);
+            
+        if (node.getRight() != null ) {
+            Node condReal = node.getRight();
+            if (condReal instanceof UnaryOp && "condicion".equalsIgnoreCase(condReal.getLexeme())) {
+                condReal = ((UnaryOp) condReal).getChild(); // O .getChild() / .getRight() según el método de tu UnaryOp
+            }
 
-        asm.append("    JNE " + startLabel + "\n");
+            if (condReal != null) {
+                condReal.accept(this);
+
+                String op = condReal.getLexeme();
+                
+                String jumpInst = getJumpTrue(op);
+
+                asm.append("    " + jumpInst +" " +startLabel +"\n");
+            }
+        }
+
         asm.append(endLabel + ":\n");
 
+    }
+
+    private String getJumpTrue(String op) {
+        switch (op.toUpperCase()) {
+            
+        case "==": return "JE";
+        case "!=": return "JNE";
+        case "<":  return "JB";   
+        case "<=": return "JBE";  
+        case ">":  return "JA";   
+        case ">=": return "JAE";  
+        default:   return "JNE";
+        }
     }
 
     public void generateIf(Operation node){
@@ -76,13 +111,13 @@ public class AssemblerGenVisitor implements AstVisitorPattern {
 
         if (node.getRight()!= null ){
             node.getRight().accept(this);
+        
+            asm.append("    JMP "+ endLabel +"\n");
+
+            asm.append(elseLabel + ":\n");
+
+            asm.append(endLabel+ ":\n");
         }
-
-        asm.append("    JMP "+ endLabel +"\n");
-
-        asm.append(elseLabel + ":\n");
-
-        asm.append(endLabel+ ":\n");
     }
 
     public void generateAssig( Operation node){
@@ -91,7 +126,7 @@ public class AssemblerGenVisitor implements AstVisitorPattern {
         }
 
         String target = getMangledName(node.getLeft());
-
+;
         if (target != null && !target.trim().isEmpty()){
             if ("DOUBLEF".equalsIgnoreCase(node.getLeft().getType())) {
                 asm.append("    FSTP "+ target + "\n");
@@ -117,38 +152,43 @@ public class AssemblerGenVisitor implements AstVisitorPattern {
 
 
     public void generateBinaryOp(Operation node){
-        String operator = node.getLexeme();
+        //maneja los ushortint que usan AX,BX, ...
+        String operator = node.getLexeme();        
 
         if (node.getLeft() != null){
             node.getLeft().accept(this);
         }
 
-        String regLeft = regManager.getFreeRegs();
-        asm.append("    MOV " + regLeft + ", AX\n");
+        // guarda el resultado del lado izquierdo en la pila de la CPU
+        asm.append("    PUSH AX\n");
 
         if (node.getRight() != null){
-            node.getRight().accept(this);
+            node.getRight().accept(this); //result queda en AX
         }
+
+        asm.append("    MOV BX, AX\n"); // Mover resultado del lado derecho a BX
+        asm.append("    POP AX\n");     // Recuperar resultado del lado izquierdo a AX
 
         switch (operator){ 
             case "+":
-                asm.append("    ADD "+ regLeft + ", AX\n");
-                asm.append("    MOV AX, "+ regLeft+ "\n");
+                asm.append("    ADD AX, BX\n");
                 break;
 
             case "-":
-                asm.append("    SUB "+ regLeft + ", AX\n");
-                asm.append("    MOV AX, "+ regLeft+ "\n");
+                asm.append("    SUB AX, BX\n");
                 break;
             case "/":
+                asm.append("    CMP BX, 0\n"); //se lee el divisor despues del dividendo
+                asm.append("    JE _error_div_zero\n"); // CHEQUEO div por 0  CONSIGNA E
+
                 asm.append("    MOV CX, AX \n"); //mover divisor a cx
-                asm.append("    MOV AX, "+ regLeft+ "\n"); //dividendo a AX
-                asm.append("    CWD\n"); //extender signo de ax a dx:ax
-                asm.append("    IDIV CX\n"); //result en AX
+                asm.append("    XOR DX, DX\n");
+                asm.append("    CWD\n"); 
+                asm.append("    DIV BX\n");     // AX = DX:AX / BX
                 break;
 
             case "*":
-                asm.append("    IMUL "+ regLeft+ "\n");
+                asm.append("    MUL BX\n"); //
                 break;
 
             case "<":
@@ -158,12 +198,68 @@ public class AssemblerGenVisitor implements AstVisitorPattern {
             case "<=":
             case "!=":
                 
-                asm.append("    CMP "+ regLeft+ ", AX\n");
+                asm.append("    CMP AX, BX\n"); 
                 break;
 
         }
 
-        regManager.freeRegs(regLeft);
+    }
+
+    public void generateBinaryOpDF(Operation node){
+        //maneja los doublef que usan st(0), 1, FMUL, FDIV porque usan el coprocesador matematico
+
+        String operator = node.getLexeme();     
+
+        if (node.getLeft() != null) {
+            node.getLeft().accept(this);
+        }
+        
+        
+        if (node.getRight() != null) {
+            node.getRight().accept(this);
+        }
+
+        switch (operator){ 
+            case "+":
+                 asm.append("    FADDP ST(1), ST(0)\n"); //st(0) = st(1)+st(0)
+                break;
+
+            case "-":
+                asm.append("    FSUBP ST(1), ST(0)\n"); //st(0) = st(1)-st(0)
+                break;
+            case "/":
+                asm.append("    FLDZ\n"); //0 en el tope para comparar conel divior
+                asm.append("    FCOMPP\n"); 
+                asm.append("    FSTSW AX\n");
+                asm.append("    FDIV\n"); //st(0) = st(1) / st(0)
+                asm.append("    SAHF\n");
+                //asm.append("    TEST AL, 04h\n"); // Bit 2 = excepcion de div por 0  CONSIGNA E
+                asm.append("    JE _error_div_zero\n");
+                asm.append("    FDIVP ST(1), ST(0)\n"); // ST(1) / ST(0) y desapila
+                break;
+
+            case "*":
+                asm.append("    FMULP ST(1), ST(0)\n"); // st(0) = st(1) * st(0)
+                asm.append("    FST @aux_double\n"); // copia con 64 bits para forzar el chequeo de overflow (FPU internam es de 80 bits, no de 64)
+                asm.append("    FSTSW AX\n"); //palabra de stado al reg ax
+                asm.append("    TEST AL, 08h\n"); //el bit 3 (overflow exception) ((mascara 08h))
+                asm.append("    JNZ _error_overflow_float\n"); // bit activo (!=0) salta a rutina de error
+                break;
+
+            case "<":
+            case ">":
+            case "==":
+            case ">=":
+            case "<=":
+            case "!=":
+                
+                asm.append("    FCOMPP\n");    
+                asm.append("    FSTSW AX\n");  
+                asm.append("    SAHF\n");
+                break;
+
+        }
+
 
     }
 

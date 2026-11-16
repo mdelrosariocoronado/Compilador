@@ -16,27 +16,36 @@ public class STData {
 
         Set<String> declaradas = new HashSet<>();
 
-        data.append("    @aux_int DW ?        \n");
-        declaradas.add("@aux_int");  //var del compilador inican con @
+        data.append("   @aux_int DW ?        \n");
+        declaradas.add("    @aux_int");  //var del compilador inican con @
 
-        data.append("    @aux_double REAL8 ?    \n");
-        declaradas.add("@aux_double");
+        data.append("   @aux_double REAL8 ?    \n");
+        declaradas.add("    @aux_double");
 
-        data.append(" @fmt_u DB \"%u\", 10, 0\n"); 
-        data.append(" @fmt_f DB \"%f\", 10, 0\n");
-        
+        data.append("   @fmt_u DB \"%u\", 10, 0\n"); 
+        data.append("   @fmt_f DB \"%f\", 10, 0\n");
 
+        data.append("   @msg_overflow_float DB \"Error en tiempo de ejecucion: Se pordujo un Overflow en el producto de puntos flotantes.\", 10, 0\n");
+        data.append("   @msg_div_zero DB \"Error en tiempo de ejecucion: Division por cero.\", 10, 0\n");
 
         for (SymbolTableEntry entry : SymbolTable.getAllEntries().values()) {
-            String type = entry.getType();
             String rawLexeme = entry.getLexeme();
+            String type = entry.getType();
 
-            boolean isLiteral = Character.isDigit(rawLexeme.charAt(0)) || rawLexeme.startsWith(".") || rawLexeme.contains("$");
+            if (type == null || rawLexeme == null) continue;
+            
+            String cleanLexeme = rawLexeme.replace("$us", "").replace("$US", "").trim();
 
+            boolean isLiteral = Character.isDigit(cleanLexeme.charAt(0)) 
+                                || cleanLexeme.startsWith(".") 
+                                || (cleanLexeme.startsWith("-") && cleanLexeme.length() > 1 
+                                && (Character.isDigit(cleanLexeme.charAt(1)) || cleanLexeme.charAt(1) == '.'));
+
+            String mangled = mangleName(cleanLexeme); //var de usuario lleva _
+            entry.setAttribute("asmLabel", mangled); //guardar nombre para assembler
+                
 
             if ("USHORTINT".equalsIgnoreCase(type)) {
-                String cleanLexeme = rawLexeme.replace("$us", "");
-                String mangled = mangleName(cleanLexeme); //var de usuario lleva _
                 
                 if (!declaradas.contains(mangled)) {
                     declaradas.add(mangled);
@@ -48,9 +57,9 @@ public class STData {
                 }
 
             } else if ("DOUBLEF".equalsIgnoreCase(type)) {
-                String mangled = mangleName(rawLexeme); 
                 if (!declaradas.contains(mangled)) {
                     declaradas.add(mangled); 
+
                     if (isLiteral) { //  constante df (2.50d5 q es 2.50e5) 
                         String realValue = rawLexeme.replace('d', 'e').replace('D', 'E');
                         if (!realValue.contains(".") && !realValue.toLowerCase().contains("e")) { 
@@ -71,8 +80,7 @@ public class STData {
                 if (!declaradas.contains(label)) {
                     declaradas.add(label);
                     
-                    data.append("    ").append(label)
-                        .append(" DB \"").append(rawLexeme).append("\", 10, 0\n");
+                    data.append("    " + label+" DB \""+ rawLexeme +"\", 10, 0\n");
                 }
             }
         }
@@ -83,10 +91,23 @@ public class STData {
 
     private static String mangleName(String lexeme) { 
         if (lexeme == null || lexeme.isEmpty()) return ""; 
-        String clean = lexeme.replaceAll("[^a-zA-Z0-9_]", "_"); 
-        if (clean.startsWith("_") || clean.startsWith("@")) {
-             return clean; 
+        
+        if (lexeme.startsWith("@")) {
+            return lexeme; 
         } 
-        return "_" + clean; }
+        String clean = lexeme;
+        if (clean.startsWith("-")){
+            clean= "neg_" + clean.substring(1);
+        } 
+        
+        clean = clean.replaceAll("[^a-zA-Z0-9_]", "_");
+
+        if (clean.startsWith("_")) {
+            return clean; 
+        } 
+
+        return "_" + clean; 
+    }
+
 
 }

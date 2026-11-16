@@ -138,8 +138,18 @@ public class Main {
                 AssemblerGenVisitor visitor = new AssemblerGenVisitor(finalAsm);
                 rootAST.accept(visitor);
 
-                // cierre 
+                // cierre sin errores
                 finalAsm.append("\n    invoke ExitProcess, 0\n");
+                //cierre con rutinas de error
+                finalAsm.append("_error_overflow_float:\n");
+                finalAsm.append("   invoke StdOut, addr @msg_overflow_float\n");
+                finalAsm.append("   invoke ExitProcess, 1\n\n");
+
+                finalAsm.append("_error_div_zero:\n");
+                finalAsm.append("   invoke StdOut, addr @msg_div_zero\n");
+                finalAsm.append("   invoke ExitProcess, 1\n\n");
+
+                //cierre assembler
                 finalAsm.append("END start\n");
 
                 
