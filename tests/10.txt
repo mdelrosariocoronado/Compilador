@@ -1,5 +1,8 @@
 test_errores_estados
 
+ushortint x;
+doublef y;
+
 BEGIN
     {{ CASOS DE PRUEBA: ERRORES LEXICOS EN LA MATRIZ DE TRANSICION (ESTADOS SIN ARCO) }}
     
