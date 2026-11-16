@@ -1,0 +1,13 @@
+pruebas_assembler
+
+ushortint  numero, a, b, c, suma;
+
+doublef x,y, z;
+
+begin
+
+x := 1.0d200;
+y := 1.0d200;
+z := x * y; {{} La FPU activa el bit 3 (OE) y salta a _error_overflow_float }}
+
+end;

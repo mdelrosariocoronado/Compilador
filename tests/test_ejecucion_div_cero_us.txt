@@ -1,0 +1,14 @@
+pruebas_assembler
+
+ushortint  numero, a, b, c, suma;
+
+doublef x,y;
+
+begin
+
+a := 10$us;
+b := 0$us;
+c := a / b; {{} Debe saltar a _error_div_zero e imprimir mensaje y se corta el programa}}
+
+
+end;

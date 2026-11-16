@@ -1,0 +1,12 @@
+pruebas_assembler
+
+ushortint  numero, a, b, c, suma;
+
+doublef x,y, z;
+
+begin
+
+x := 5.0d0;
+y := 0.0d0;
+z := x / y; {{ La FPU activa el bit 2 (ZE) y salta a _error_div_zero }}
+end;
