@@ -1662,16 +1662,12 @@ private void checkConditionTypes(Object op, Node left, Node right) {
 private Node checkConversion(Object op, Node expression) {
     Token opToken = (Token) op;
     DataType type = DataType.of(expression.getType());
-    if (type == DataType.USHORTINT) {
-        return expression;
+    if (type == DataType.DOUBLEF) {
+        Node convertedNode = new UnaryOp("TOUS","USHORTINT", expression);
+        return convertedNode;
     } else {
-        if (type == DataType.DOUBLEF) {
-            Node convertedNode = new UnaryOp("TOUS","USHORTINT", expression);
-            return convertedNode;
-        } else {
-            reportSemanticError(opToken, "Tipo incompatible dentro de la conversion TOUS().");
-            return expression;
-        }
+        reportSemanticError(opToken, "Tipo incompatible dentro de la conversion TOUS().");
+        return expression;
     }
 }
 
@@ -1972,7 +1968,7 @@ public void saveSemanticErrors(String path) {
         System.err.println("Error al escribir errores semánticos: " + e.getMessage());
     }
 }
-//#line 1903 "Parser.java"
+//#line 1899 "Parser.java"
 //###############################################################
 // method: yylexdebug : check lexer state
 //###############################################################
@@ -3236,7 +3232,7 @@ case 195:
 //#line 813 "src/gramatica.y"
 { reportErrorInLine( val_peek(0).obj," Falta de ';' luego de la palabra 'END' en el bloque de sentencias.");}
 break;
-//#line 3162 "Parser.java"
+//#line 3158 "Parser.java"
 //########## END OF USER-SUPPLIED ACTIONS ##########
     }//switch
     //#### Now let's reduce... ####

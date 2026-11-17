@@ -18,7 +18,7 @@ Begin
 {{}} {{ Comentario vacio valido }}
 
 {{ --- Cadenas bien escritas (delimitadas por comillas simples) --- }}
-POUT('Hola mundo desde el compilador');  
+POUT(' cadena de pout');  
 POUT('');                               
 POUT('Cadena con numeros 1234 y simbolos: + - / * ! =');
 
@@ -33,4 +33,4 @@ y tiene un salto de linea');
 {{ --- Comentario mal escrito: Sin llave de cierre antes del fin de archivo --- }}
 {{ Este comentario abre aqui pero nunca se cierra con doble llave...
 
-End
+End;
