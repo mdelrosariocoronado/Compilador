@@ -1,0 +1,52 @@
+asig_tipos_semantica
+
+{{ Declaracion valida de clase e instanciacion de objetos }}
+
+CLASS clase_ok
+BEGIN
+    USHORTINT atributo1;
+END;
+
+mi_clase a1,a2;
+
+{{  El identificador nombre de clase ya esta en uso por una variable }}
+
+USHORTINT clase_colision;
+
+CLASS clase_colision
+BEGIN
+    USHORTINT atributo1;
+END;
+
+mi_clase a1,a2;
+
+{{  Tipo de clase inexistente (nunca se declara) }}
+
+clase_inexistente a1,a2;
+
+
+{{  Instanciacion antes de la definicion de la clase }}
+
+clase_tardia a1,a2;
+
+CLASS clase_tardia
+BEGIN
+    USHORTINT atributo1;
+END;
+
+
+{{  Redeclaracion de variable que ya es de tipo clase }}
+
+CLASS clase_redef
+BEGIN
+    USHORTINT atributo1;
+END;
+
+clase_redef a1,a2;
+clase_redef a1;
+
+
+BEGIN
+    obj_ok1.atributo1 := 1$us;
+
+END;

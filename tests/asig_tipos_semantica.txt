@@ -1,56 +1,52 @@
-programa_1
+asig_tipos_semantica
 
-{{_______CADA OPCION DEBERIA DE ESTAR SEPARADA EN DISTINTOS PROGRAMAS_______}}
+{{ Declaracion valida de clase e instanciacion de objetos }}
 
-{{______________________________________________________Opcion0: Caso valido_______}}
-
-CLASS mi_clase
+CLASS clase_ok
 BEGIN
     USHORTINT atributo1;
 END;
 
 mi_clase a1,a2;
 
+{{  El identificador nombre de clase ya esta en uso por una variable }}
 
-{{______________________________________________________Opcion1: El identificador nombre de clase ya se esta en uso_______}}
+USHORTINT clase_colision;
 
-USHORTINT mi_clase;
-
-CLASS mi_clase
+CLASS clase_colision
 BEGIN
     USHORTINT atributo1;
 END;
 
 mi_clase a1,a2;
 
+{{  Tipo de clase inexistente (nunca se declara) }}
 
-{{______________________________________________________Opcion2: No esta definida la clase antes de la asignacion_______}}
-
-mi_clase a1,a2;
+clase_inexistente a1,a2;
 
 
-{{______________________________________________________Opcion3: Asignacion y luego definicion de la clase_______}}
+{{  Instanciacion antes de la definicion de la clase }}
 
-mi_clase a1,a2;
+clase_tardia a1,a2;
 
-CLASS mi_clase
+CLASS clase_tardia
 BEGIN
     USHORTINT atributo1;
 END;
 
 
-{{______________________________________________________Opcion4: Redefinicion de variable que ya es de tipo clase_______}}
+{{  Redeclaracion de variable que ya es de tipo clase }}
 
-CLASS mi_clase
+CLASS clase_redef
 BEGIN
     USHORTINT atributo1;
 END;
 
-mi_clase a1,a2;
-mi_clase a1;
+clase_redef a1,a2;
+clase_redef a1;
 
 
 BEGIN
-    POUT(' Hola mundo desde el compilador ');
+    obj_ok1.atributo1 := 1$us;
 
 END;
