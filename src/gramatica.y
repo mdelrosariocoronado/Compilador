@@ -1203,6 +1203,10 @@ private void finishFunction(Node functionBody) {
     closeFunction(); // sale del ambito de la funcion
 }
 
+public Map<String, Node> getFunctionASTs() {
+    return this.functionASTs;
+}
+
 // Cierra la funcion que se estaba declarando: la saca de la pila y vuelve al ambito que la contiene
 private void closeFunction() {
     if (!functionStack.isEmpty()) {
