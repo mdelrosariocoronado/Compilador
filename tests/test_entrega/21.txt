@@ -1,0 +1,80 @@
+test_ast
+
+ushortint  a, b, c, suma;
+
+doublef x,y;
+
+COMPTIME USHORTINT k;
+
+CLASS caja
+BEGIN
+    USHORTINT val;
+END;
+
+caja obj;
+
+USHORTINT FUNCTION sumar_orden(USHORTINT p1, USHORTINT p2)
+    USHORTINT res;
+BEGIN
+    pout ('funcion ejecutable funciona con ast');
+    res := p1 + p2 * 2$us;
+    RET (res);
+END;
+
+begin
+
+
+a:= 1$us;
+pout(a);
+
+if (a-b> c+1$us)
+    a := b + c;
+    
+else
+     a := b - c;
+     
+end_if;
+
+
+x := 1.0;
+y := 2.50d5;
+
+pout('Hola');
+
+if (x == 1.0)
+    y := -1.0;
+end_if;
+
+
+REPEAT 
+    BEGIN
+        POUT('eSTO ES Un mensaje');
+        suma := a = b = 204$us;
+    END;
+WHILE ( a < b )   ;
+
+
+
+if (x != -300.0d-10)
+    begin
+        a := 10$us;
+        POUT(a);
+    end;
+else
+    begin
+        a := 20$us;
+        POUT(a);
+    end;
+end_if;
+
+
+y := 2.0;
+
+k := 2$us + 3$us;
+a := k * 4$us / 2$us;
+c := tous(x * 2.0 / y);
+c := sumar_orden(a, b) [2$us, 1$us];
+obj[0$us] = 15$us;
+a := obj[0$us];
+
+end;
