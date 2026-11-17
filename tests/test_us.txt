@@ -1,0 +1,14 @@
+programa_1
+
+USHORTINT x;
+
+begin
+
+x:= 5$us + 3$us;
+
+if (x <= 8$us)
+    pout ('x es igual a 8us');
+    end_if;
+    
+
+end;

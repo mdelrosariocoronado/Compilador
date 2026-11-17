@@ -68,7 +68,7 @@ public class AssemblerGenVisitor implements AstVisitorPattern {
         if (node.getRight() != null ) {
             Node condReal = node.getRight();
             if (condReal instanceof UnaryOp && "condicion".equalsIgnoreCase(condReal.getLexeme())) {
-                condReal = ((UnaryOp) condReal).getChild(); // O .getChild() / .getRight() según el método de tu UnaryOp
+                condReal = ((UnaryOp) condReal).getChild(); // O .getChild() / .getRight() segun el metodo del UnaryOp
             }
 
             if (condReal != null) {
@@ -98,27 +98,83 @@ public class AssemblerGenVisitor implements AstVisitorPattern {
         default:   return "JNE";
         }
     }
+public void generateIf(Operation node) {
+    String elseLabel = labelManager.newLabel();
+    String endLabel = labelManager.newLabel();
 
-    public void generateIf(Operation node){
-        String elseLabel = labelManager.newLabel();
-        String endLabel = labelManager.newLabel();
 
-        if (node.getLeft() != null){
-            node .getLeft().accept(this);
+    Node condReal = node.getLeft();
+    if (condReal instanceof UnaryOp && "condicion".equalsIgnoreCase(condReal.getLexeme())) {
+        condReal = ((UnaryOp) condReal).getChild();
+    }
+
+    if (condReal != null) {
+        condReal.accept(this); 
+    }
+
+    
+    String op = (condReal instanceof Operation) ? condReal.getLexeme() : "==";
+    String jumpFalse = getJumpFalse(op);
+
+   
+    asm.append("    ").append(jumpFalse).append(" ").append(elseLabel).append("\n");
+
+    Node bodyNode = node.getRight(); 
+    Node thenNode = null;
+    Node elseNode = null;
+
+    if (bodyNode instanceof Operation && "cuerpo".equalsIgnoreCase(bodyNode.getLexeme())) {
+        thenNode = ((Operation) bodyNode).getLeft(); 
+        elseNode = ((Operation) bodyNode).getRight();
+    } else {
+        thenNode = bodyNode;
+    }
+
+   
+    Node blockThenReal = thenNode;
+    if (thenNode instanceof UnaryOp && "then".equalsIgnoreCase(thenNode.getLexeme())) {
+        blockThenReal = ((UnaryOp) thenNode).getChild();
+    }
+
+    
+    if (blockThenReal != null) {
+        blockThenReal.accept(this);
+    }
+
+    // 5. Salto al final para no ejecutar el ELSE
+    asm.append("    JMP ").append(endLabel).append("\n");
+
+    // 6. Etiqueta ELSE
+    asm.append(elseLabel).append(":\n");
+
+    // Si hubiera un bloque ELSE:
+    if (elseNode != null) {
+        Node blockElseReal = elseNode;
+        if (elseNode instanceof UnaryOp && "else".equalsIgnoreCase(elseNode.getLexeme())) {
+            blockElseReal = ((UnaryOp) elseNode).getChild();
         }
-
-        asm.append("    JE "+ elseLabel +"\n");
-
-        if (node.getRight()!= null ){
-            node.getRight().accept(this);
-        
-            asm.append("    JMP "+ endLabel +"\n");
-
-            asm.append(elseLabel + ":\n");
-
-            asm.append(endLabel+ ":\n");
+        if (blockElseReal != null) {
+            blockElseReal.accept(this);
         }
     }
+
+    // 7. Etiqueta END
+    asm.append(endLabel).append(":\n");
+}   
+
+
+    private String getJumpFalse(String op) {
+        switch (op.toUpperCase()) {
+            case "==": return "JNE";  
+            case "!=": return "JE";   
+            case "<":  return "JAE";  
+            case "<=": return "JA";   
+            case ">":  return "JBE"; 
+            case ">=": return "JB";   
+            default:   return "JNE";
+        }
+    }
+
 
     public void generateAssig( Operation node){
         if( node.getRight() != null){

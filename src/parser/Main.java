@@ -257,11 +257,11 @@ public class Main {
                     String nombreFuncion = entry.getKey();   // son nombes de func "sumar_orden:main"
                     Node cuerpoFuncion = entry.getValue();   // nodo que contiene las sent ejecutables de la función
 
-                    // etiqueta de assembler
+                    
                     String etiquetaAsm = "_" + nombreFuncion.replace(":", "_");
                     finalAsm.append(etiquetaAsm).append(":\n");
 
-                    // Recorrer el subárbol de la función
+                   
                     if (cuerpoFuncion != null) {
                         cuerpoFuncion.accept(visitor);
                     }
