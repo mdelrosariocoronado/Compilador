@@ -1,6 +1,9 @@
 prog_mangling
 
-{{ Caso valido: Prueba de coexistencia de variables sin colisiones (Nivel global, atributos de clase, metodos de clase, funciones y funciones anidadas) }}
+{{ Caso valido: Prueba de coexistencia de variables sin colisiones
+ (Nivel global, atributos de clase, metodos de clase, funciones 
+ y funciones anidadas) }}
+ 
 USHORTINT g;
 DOUBLEF val;
 

@@ -28,7 +28,7 @@ BEGIN
     d := obj1[1$us];
     obj1[0$us] = 5$us;
     obj2[0$us] = 1$us;
-    d := obj2[1$us];
+    d := obj2[2$us];
     obj2[2$us] = 3$us;
     res := obj1[2$us];
     obj2[3$us] = 3$us;
@@ -37,4 +37,9 @@ BEGIN
     res := obj3[0$us];
     res := noexiste[0$us];
     res := n[0$us];
+
+    res := obj1[0$us] + 2$us; 
+    
+    obj1[0$us] = 2.5; 
+    res := obj1[1$us];
 END;

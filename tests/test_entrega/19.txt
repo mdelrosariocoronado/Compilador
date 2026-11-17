@@ -1,0 +1,71 @@
+prog_mangling
+
+{{ Caso valido: Prueba de coexistencia de variables sin colisiones
+ (Nivel global, atributos de clase, metodos de clase, funciones 
+ y funciones anidadas) }}
+ 
+USHORTINT g;
+DOUBLEF val;
+
+CLASS clase_a
+BEGIN
+    USHORTINT g;
+    DOUBLEF val;
+    USHORTINT FUNCTION metodo(USHORTINT p)
+        USHORTINT val;
+    BEGIN
+        val := p;
+        RET (val);
+    END;
+END;
+
+USHORTINT FUNCTION func(USHORTINT g)
+    DOUBLEF val;
+    USHORTINT FUNCTION anidada(USHORTINT g)
+        USHORTINT val;
+    BEGIN
+        val := 1$us;
+        RET (val);
+    END;
+BEGIN
+    val := 2.0;
+    IF (g > 0$us)
+        val := 3.0;
+    END_IF;
+    RET (g);
+END;
+
+{{ Caso invalido 
+    - Variable redeclarada en el ambito global (g).
+    - Atributo duplicado en la misma clase (attr).
+    - Parametro formal duplicado en una misma funcion (a).
+    - Variable local duplicada en una función (local_var).
+    - Intento de uso en el cuerpo principal de una variable local de función (local_var) o no declarada (no_declarada).
+}}
+
+USHORTINT g;
+
+CLASS clase_err
+BEGIN
+    USHORTINT attr;
+    DOUBLEF attr;
+END;
+
+USHORTINT FUNCTION func_err(USHORTINT a, DOUBLEF a)
+    USHORTINT local_var;
+    DOUBLEF local_var;
+BEGIN
+    RET (a);
+END;
+
+BEGIN
+    g := 10$us;
+    IF (g > 5$us)
+        val := 1.0;
+    END_IF;
+    REPEAT
+        g := g - 1$us;
+    WHILE (g > 0$us);
+    local_var := 1$us;
+    no_declarada := 2$us;
+END;

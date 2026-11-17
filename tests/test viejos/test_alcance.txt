@@ -25,12 +25,21 @@ BEGIN
     RET (local2);
 END;
 
+
+DOUBLEF FUNCTION funcion3(DOUBLEF p1)
+    DOUBLEF x_global; {{oculta a la x_global global (USHORTINT)}}
+BEGIN
+    local1 := p1;
+    
+    RET (3.0d0);
+END;
+
 BEGIN
     x_global := 10$us;
 
     {{ Variable no declarada en ningun lado }}
     variable_inexistente := 20$us; 
 
-    {{Acceso a variable local de una funcion desde main (ambito hijo) }}
+    {{Acceso a variable local de una funcion2 (ambito hijo) desde main  }}
     x_global := local2; 
 END;

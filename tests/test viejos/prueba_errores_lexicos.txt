@@ -1,0 +1,62 @@
+
+{{  PRUEBAS IDENTIFICADORES  }}
+iden_Mayus2                 {{Identificador invalido (Mayuscula)}}
+__iden                       {{Identificador invalido (arranca con guion)}}
+aaaaaaaaaaaaaaaaaaaaabc     {{Identificador muy largo (21 a's)}}
+identificador_val           {{Identificador correcto}}
+ushortint x;
+doubleF y;
+
+{{  COMENTARIOS MULTILINEA  }}
+{{
+    Prueba de los comentarios
+    multilinea
+
+}}
+
+{{
+    La idea es probar que el contador de lineas funcione correctamente
+}}
+
+
+
+{
+    Falta un par de llaves
+}
+begin
+{{Comentario {{Con otro comentario?}} es valido? }}
+
+{{Comentario Con otro comentario roto} es valido? }}
+
+
+
+{{                CADENAS DE 1 LINEA                }}
+pout('¡cadenas de ¿1? linea!')    {{Caso valido}}
+
+pout('cadena QueClaramente 
+no es de una lineal ')       {{Cadena de 1, multilinea}}
+
+
+{{                USHORTINT                }}
+x: = 12$US     ;                  {{Caso invalido}}
+x: = 12$uS;                      {{Caso invalido}}
+x: = 999999999999999999999999999999$us;
+
+{{                DOUBLEF                }}
+y := 12.5d;
+y :=12.5d+ ;
+y :=.5d-;
+y :=1.0d+500;
+y :=1.0d-500;
+
+
+{{                OTROS                }}
+
+variable1.metodo1 ;          {{el punto sin la clase}}
+
+
+{{ Comentario multilinea sin
+   cerrar
+
+end
+
