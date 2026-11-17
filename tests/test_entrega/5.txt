@@ -1,0 +1,27 @@
+sentencias_ejecutables
+
+ushortint a, b, x, val;
+mi_clase mi_obj;
+
+begin
+
+{{ [ERROR SINTACTICO]: Anidamiento de parentesis }}
+x := ((a + b));
+{{ [ERROR SINTACTICO]: Falta operando }}
+x := a + ;
+x :=  + b;
+x :=  2$us - + b;
+{{ [ERROR SINTACTICO]: Falta operador }}
+x := a b;
+
+{{[ERROR SINTACTICO]: Falta ';' al final de ejecutable }}
+x := a + b
+{{  [VALIDO]: Asignacion de expresion aritmetica }}
+x := a + b;
+{{  [VALIDO]: Expresion con constantes }}
+x := 10$us + 20$us;
+{{ [VALIDO]: Expresion con atributos y metodos }}
+val := mi_obj.atributo_1 + mi_obj.ejecutar_metodo();
+
+
+end;

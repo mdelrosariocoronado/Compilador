@@ -1,0 +1,45 @@
+palabras_reservadas
+
+
+{{ TEST: Palabras Reservadas (Mayusculas y Minusculas permitidas)
+   Deben reconocerse como tokens de Palabra Reservada (no van a la TS).
+    }}
+
+
+
+{{  asignaciones con palabras reservadas  }}
+USHORTINT u1;
+ushortint u2;
+DOUBLEF d1;
+doublef d2;
+comptime USHORTINT c;
+
+
+
+BEGIN
+
+
+{{ combinaciones 
+mixtas }}
+
+IF (x < 10$us) 
+    POUT('x es menor');
+ELSE 
+    POUT('x es mayor');
+END_IF;
+
+{{ minusculas }}
+if (x == 0$us) 
+    Begin
+        pout('cero');
+        y:= tous(20.6d-8);
+    end;
+else 
+    ret (x);
+end_if;
+
+
+
+
+
+END;

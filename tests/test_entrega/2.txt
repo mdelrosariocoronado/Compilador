@@ -1,0 +1,62 @@
+
+sentencias_declarativas
+
+{{ [VALIDO]: Declaracion USHORTINT }}
+
+ushortint a, b;
+
+doublef r, o;
+
+{{ [ERROR SINTACTICO]: Falta ';' en declarativa }}
+ushortint x, y
+
+
+{{ [ERROR SINTACTICO]: Falta ',' en lista de variables }}
+doublef m n;
+
+x := a + b;
+
+x := 10$us + 20$us;
+
+
+x := ((a + b));
+
+
+{{[VALIDO]: Declaracion de clase }}
+class mi_clase
+begin
+    ushortint atributo_1;
+    ushortint ejecutar_metodo()
+    begin
+        ret (1$us);
+    end;
+end;
+
+
+{{[ERROR SINTACTICO]: Falta nombre de la clase }}
+class 
+begin
+    
+        ret (1$us);
+    end;
+end
+
+
+{{[ERROR SINTACTICO]: Falta END en sentencias ejecutables de la clase }}
+
+class mi_clase
+begin
+    begin
+        ret (1$us);
+        ret (4$us);
+
+end;
+
+
+{{[VALIDO]: sentencias ejecutables de programa }}
+begin
+
+
+    val[atributo_1] := mi_obj.ejecutar_metodo();
+    x := 1$us;
+END
