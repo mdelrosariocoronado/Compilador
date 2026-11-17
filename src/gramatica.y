@@ -65,7 +65,7 @@ import semantic.*;
  * ========================================================================= */
 
 program
-    : ID declarative_sentences BEGIN exe_sentences END ';'          {   
+    : ID declarative_sentences exe_block                            {   
                                                                         Token programToken = (Token) $1.obj;
                                                                         String programName = programToken.getLexeme();
                                                                         SymbolTableEntry entry = SymbolTable.getEntry(programName);
@@ -73,39 +73,35 @@ program
                                                                         entry.setUse("nombre de programa");
                                                                         
                                                                         //tomamos el exe_sentences que es el cuerpo inicial del programa
-                                                                        this.rootAST = NodeCast($4.obj);
+                                                                        this.rootAST = NodeCast($3.obj);
 
                                                                     }
-                                                                    
     /*Errores*/
-    | error declarative_sentences BEGIN exe_sentences END ';'       {
-                                                                        if (!firstTokenWasId) {
-                                                                            reportErrorInLine( $1.obj," Falta el nombre del programa.");
-                                                                        }
-                                                                    }
-    | error declarative_sentences BEGIN exe_sentences END           {
-                                                                        if (!firstTokenWasId) {
-                                                                            reportErrorInLine( $1.obj," Falta el nombre del programa.");
-                                                                        } else {
-                                                                            reportErrorInLine( $5.obj," Falta de ';' luego de la palabra 'END'.");
-                                                                        }
-                                                                    }
+    | error declarative_sentences exe_block                         { reportMissingProgramName($1.obj); }
+    | ID declarative_sentences                                      { reportErrorInLine( $1.obj," Falta el bloque de sentencias ejecutables ('BEGIN ... END;') del programa.");}
     | error declarative_sentences                                   {
-                                                                        if (syntaxErrors.size() <= 1) {
-                                                                            reportErrorInLine( $1.obj," El programa no posee un bloque de ejecucion ('BEGIN ... END;') ni estructura valida.");
+                                                                        if (!firstTokenWasId) {
+                                                                            reportMissingProgramName($1.obj);
+                                                                            reportErrorInLine( $1.obj," Falta el bloque de sentencias ejecutables ('BEGIN ... END;') del programa.");
+                                                                        } else if (syntaxErrors.size() <= 1) {
+                                                                            reportErrorInLine( $1.obj," Falta el bloque de sentencias ejecutables ('BEGIN ... END;') del programa.");
                                                                         } else {
                                                                             removeLastGenericSyntaxError();
                                                                         }
                                                                     }
-    | ID declarative_sentences exe_sentences END ';'                { reportErrorInLine( $1.obj," Falta del delimitador 'BEGIN'.");}
-    | ID declarative_sentences exe_sentences END                    { reportErrorInLine( $1.obj," Falta del delimitador 'BEGIN'.");}
-    | ID declarative_sentences BEGIN exe_sentences                  { reportErrorInLine( $3.obj," Falta del delimitador 'END'.");}
-    | ID declarative_sentences BEGIN exe_sentences END              { reportErrorInLine( $5.obj," Falta de ';' luego de la palabra 'END'.");}
-    | ID declarative_sentences BEGIN END ';'                        { reportErrorInLine( $3.obj," Falta de sentencias ejecutables dentro del bloque del programa.");}
-    | ID declarative_sentences BEGIN END                            { reportErrorInLine( $3.obj," Falta de sentencias ejecutables dentro del bloque del programa.");}
-    | ID declarative_sentences                                      { reportErrorInLine( $1.obj," Falta el bloque de sentencias ejecutables ('BEGIN ... END;') del programa.");}
-    | ID declarative_sentences BEGIN exe_sentences END error        { reportErrorInLine( $5.obj,"Sentencias definidas fuera del bloque de programa"); }
-    | ID declarative_sentences BEGIN exe_sentences END ';' error    { reportErrorInLine( $5.obj,"Sentencias definidas fuera del bloque de programa"); }
+    ;
+
+exe_block
+    : BEGIN exe_sentences END ';'                                   { $$ = $2; }
+    /*Errores*/
+    | exe_sentences END ';'                                         { reportErrorInLine( $2.obj," Falta del delimitador 'BEGIN'."); }
+    | exe_sentences END                                             { reportErrorInLine( $2.obj," Falta del delimitador 'BEGIN'."); reportErrorInLine( $2.obj," Falta de ';' luego de la palabra 'END'."); }
+    | BEGIN exe_sentences                                           { reportErrorInLine( $1.obj," Falta del delimitador 'END'."); }
+    | BEGIN exe_sentences END                                       { reportErrorInLine( $3.obj," Falta de ';' luego de la palabra 'END'."); }
+    | BEGIN END ';'                                                 { reportErrorInLine( $1.obj," Falta de sentencias ejecutables dentro del bloque del programa."); }
+    | BEGIN END                                                     { reportErrorInLine( $1.obj," Falta de sentencias ejecutables dentro del bloque del programa."); reportErrorInLine( $2.obj," Falta de ';' luego de la palabra 'END'."); }
+    | BEGIN exe_sentences END error                                 { reportErrorInLine( $3.obj,"Sentencias definidas fuera del bloque de programa"); }
+    | BEGIN exe_sentences END ';' error                             { reportErrorInLine( $3.obj,"Sentencias definidas fuera del bloque de programa"); }
     ;
 
 
@@ -1666,6 +1662,16 @@ private void reportMissingOpOrStructError(Object symbolObj) {
         }
     }
     reportErrorInLine(symbolObj, " Se encontro un error estructural en la asignacion.");
+}
+
+private void reportMissingProgramName(Object symbolObj) {
+    if (!firstTokenWasId) {
+        removeLastGenericSyntaxError();
+        int startLine = getLineToken(symbolObj);
+        customErrorMade = true;
+        currentSentenceHasError = true;
+        syntaxErrors.add(0, String.format("[ERROR SINTÁCTICO] Línea %d: %s", startLine, " Falta el nombre del programa."));
+    }
 }
 
 private void reportErrorInLine(Object symbolObj, String msg){
