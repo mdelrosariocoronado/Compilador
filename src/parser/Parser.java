@@ -1356,6 +1356,10 @@ private void finishFunction(Node functionBody) {
     closeFunction(); // sale del ambito de la funcion
 }
 
+public Map<String, Node> getFunctionASTs() {
+    return this.functionASTs;
+}
+
 // Cierra la funcion que se estaba declarando: la saca de la pila y vuelve al ambito que la contiene
 private void closeFunction() {
     if (!functionStack.isEmpty()) {
@@ -1968,7 +1972,7 @@ public void saveSemanticErrors(String path) {
         System.err.println("Error al escribir errores semánticos: " + e.getMessage());
     }
 }
-//#line 1899 "Parser.java"
+//#line 1903 "Parser.java"
 //###############################################################
 // method: yylexdebug : check lexer state
 //###############################################################
@@ -3232,7 +3236,7 @@ case 195:
 //#line 813 "src/gramatica.y"
 { reportErrorInLine( val_peek(0).obj," Falta de ';' luego de la palabra 'END' en el bloque de sentencias.");}
 break;
-//#line 3158 "Parser.java"
+//#line 3162 "Parser.java"
 //########## END OF USER-SUPPLIED ACTIONS ##########
     }//switch
     //#### Now let's reduce... ####

@@ -240,9 +240,8 @@ public class AssemblerGenVisitor implements AstVisitorPattern {
                 break;
             case "/":
                 asm.append("    FLDZ\n"); //0 en el tope para comparar conel divior
-                asm.append("    FCOMPP\n"); 
+                asm.append("    FCOMP\n"); 
                 asm.append("    FSTSW AX\n");
-                asm.append("    FDIV\n"); //st(0) = st(1) / st(0)
                 asm.append("    SAHF\n");
                 //asm.append("    TEST AL, 04h\n"); // Bit 2 = excepcion de div por 0  CONSIGNA E
                 asm.append("    JE _error_div_zero\n");

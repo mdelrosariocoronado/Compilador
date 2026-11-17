@@ -4,6 +4,7 @@ import java.io.BufferedReader;
 import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.PrintWriter;
+import java.util.Map;
 
 import assembler.AsmFinal;
 import assembler.AssemblerGenVisitor;
@@ -145,10 +146,14 @@ public class Main {
                 finalAsm.append(STData.generateData());
                 finalAsm.append("\n");
                 finalAsm.append(".CODE\n");
-                finalAsm.append("start:\n");
 
                 // visitor y recorrer el AST 
                 AssemblerGenVisitor visitor = new AssemblerGenVisitor(finalAsm);
+                
+
+                getFuncAst(parser, visitor, finalAsm);
+
+                finalAsm.append("start:\n");
                 rootAST.accept(visitor);
 
                 // cierre sin errores
@@ -244,6 +249,25 @@ public class Main {
         } catch (Exception e) {
             System.err.println("Error al generar archivo fuente numerado: " + e.getMessage());
         }
+    }
+
+    public static void getFuncAst (Parser parser, AssemblerGenVisitor visitor, AsmFinal finalAsm){
+
+                for (Map.Entry<String, Node> entry : parser.getFunctionASTs().entrySet()) {
+                    String nombreFuncion = entry.getKey();   // son nombes de func "sumar_orden:main"
+                    Node cuerpoFuncion = entry.getValue();   // nodo que contiene las sent ejecutables de la función
+
+                    // etiqueta de assembler
+                    String etiquetaAsm = "_" + nombreFuncion.replace(":", "_");
+                    finalAsm.append(etiquetaAsm).append(":\n");
+
+                    // Recorrer el subárbol de la función
+                    if (cuerpoFuncion != null) {
+                        cuerpoFuncion.accept(visitor);
+                    }
+
+                    finalAsm.append("    RET\n\n");
+                }
     }
 
 }
