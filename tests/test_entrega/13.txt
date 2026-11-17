@@ -16,7 +16,7 @@ BEGIN
 
 us := tous(df) + 10$us;
 
-us := tous(10$us) + 10$us * 2$us;
+us := tous(10.0 + 2.0) + 10$us * 2$us;
 
 us := tous(0.0) + 4$us / 2$us;
 
@@ -29,6 +29,7 @@ End_if;
 
 {{ Casos invalidos(TOUS)}}
 
+us := tous(10$us);
 us := tous(juan);
 us := tous();
 

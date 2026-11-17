@@ -1509,16 +1509,12 @@ private void checkConditionTypes(Object op, Node left, Node right) {
 private Node checkConversion(Object op, Node expression) {
     Token opToken = (Token) op;
     DataType type = DataType.of(expression.getType());
-    if (type == DataType.USHORTINT) {
-        return expression;
+    if (type == DataType.DOUBLEF) {
+        Node convertedNode = new UnaryOp("TOUS","USHORTINT", expression);
+        return convertedNode;
     } else {
-        if (type == DataType.DOUBLEF) {
-            Node convertedNode = new UnaryOp("TOUS","USHORTINT", expression);
-            return convertedNode;
-        } else {
-            reportSemanticError(opToken, "Tipo incompatible dentro de la conversion TOUS().");
-            return expression;
-        }
+        reportSemanticError(opToken, "Tipo incompatible dentro de la conversion TOUS().");
+        return expression;
     }
 }
 
