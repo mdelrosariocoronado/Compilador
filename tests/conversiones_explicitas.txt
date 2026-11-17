@@ -12,7 +12,7 @@ persona juan;
 
 BEGIN
 
-{{______________________________________________________Caso0: Casos validos(TOUS)_______}}
+{{Casos validos(TOUS)}}
 
 us := tous(df) + 10$us;
 
@@ -23,11 +23,11 @@ us := tous(0.0) + 4$us / 2$us;
 if (4$us+tous(1.2) <= 10$us)
     begin
     us := 12$us + 3$us * tous(1.0 + 2.3 / 4.0); 
-    pout('Muy lindo ver este arbol armado cuando sacamos los errores!');
+    pout('los casos validos de tous');
     end;
 End_if;
 
-{{______________________________________________________Caso1: Casos invalidos(TOUS)_______}}
+{{ Casos invalidos(TOUS)}}
 
 us := tous(juan);
 us := tous();

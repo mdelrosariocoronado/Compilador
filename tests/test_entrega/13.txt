@@ -1,0 +1,35 @@
+tous_program
+
+DOUBLEF df,df2;
+ushortint us;
+
+CLASS persona
+BEGIN
+    USHORTINT edad;
+END;
+
+persona juan;
+
+BEGIN
+
+{{Casos validos(TOUS)}}
+
+us := tous(df) + 10$us;
+
+us := tous(10$us) + 10$us * 2$us;
+
+us := tous(0.0) + 4$us / 2$us;
+
+if (4$us+tous(1.2) <= 10$us)
+    begin
+    us := 12$us + 3$us * tous(1.0 + 2.3 / 4.0); 
+    pout('los casos validos de tous');
+    end;
+End_if;
+
+{{ Casos invalidos(TOUS)}}
+
+us := tous(juan);
+us := tous();
+
+ENd;
