@@ -12,7 +12,7 @@ persona juan;
 
 BEGIN
 
-{{______________________________________________________Caso0: Casos validos(DOUBLEF)_______}}
+{{Casos validos(DOUBLEF)}}
 
 df := 1.0;
 
@@ -23,7 +23,7 @@ df := 1.0 / .2d34;
 
 df2 := 0.3d35 * 1.0 + .2d34 / 1.9;
 
-{{______________________________________________________Caso1: Casos validos(USHORTINT)_______}}
+{{ Casos validos(USHORTINT)}}
 
 us := 10$us;
 
@@ -36,19 +36,19 @@ us := 22$us * 2$us + 4$us / 2$us;
 
 us := tous(1.0 + 2.0) + 3$us;
 
-{{______________________________________________________Caso2: Casos invalidos(Errores Semanticos)_______}}
+{{Casos invalidos(Errores Semanticos)}}
 
 df := 25$us * 1.0 + .2d34 / 1.9;
 df := 1.0 + .2d34 / 10$us;
 us := 25$us + 1.0;
 
-{{______________________________________________________Caso3: Casos validos(Estructura de control IF)_______}}
+{{Casos validos(Estructura de control IF)}}
 
 if (1.2 == 1.22)
     pout('CaminoA');
 End_if;
 
-if (12+tous(1.2) != 10$us)
+if (12$us+tous(1.2) != 10$us)
     pout('CaminoA');
 End_if;
 
@@ -78,7 +78,7 @@ ELsE
 End_if;
 
 
-{{______________________________________________________Caso4: Casos invalidos(Estructura de control IF)_______}}
+{{ Casos invalidos(Estructura de control IF)}}
 if (1.2 == 12$us)
     pout('CaminoA');
 End_if;
@@ -109,7 +109,7 @@ ELsE
     pout('Caminob');
 End_if;
 
-{{______________________________________________________Caso5: Casos validos(Estructura de control REPEAT)_______}}
+{{ Casos validos(Estructura de control REPEAT)}}
 
 RepeAt
     begin
@@ -118,7 +118,7 @@ RepeAt
     enD;
 While (1.2 <= 12$us);
 
-{{______________________________________________________Caso6: Casos invalidos(Estructura de control REPEAT)_______}}
+{{ Casos invalidos(Estructura de control REPEAT)}}
 
 RepeAt 
     begin
@@ -128,7 +128,7 @@ RepeAt
     end;
 While (1.2 <= juan);
 
-{{______________________________________________________Caso7: Casos Invalidos(PROBAR)_______}}
+{{ Casos Invalidos(PROBAR)}}
 us := 10$us - 20$us;
 us:= 7$us / 4$us;
 

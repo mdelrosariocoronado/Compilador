@@ -1,0 +1,137 @@
+op_arit_y_rel
+
+DOUBLEF df,df2;
+ushortint us;
+
+CLASS persona
+BEGIN
+    USHORTINT edad;
+END;
+
+persona juan;
+
+BEGIN
+
+{{Casos validos(DOUBLEF)}}
+
+df := 1.0;
+
+df := 1.0 + .2d34;
+df := 1.0 - .2d34;
+df := 1.0 * .2d34;
+df := 1.0 / .2d34;
+
+df2 := 0.3d35 * 1.0 + .2d34 / 1.9;
+
+{{ Casos validos(USHORTINT)}}
+
+us := 10$us;
+
+us := 22$us + 45$us;
+us := 18$us - 4$us;
+us := 55$us * 2$us;
+us := 22$us / 2$us;
+
+us := 22$us * 2$us + 4$us / 2$us;
+
+us := tous(1.0 + 2.0) + 3$us;
+
+{{Casos invalidos(Errores Semanticos)}}
+
+df := 25$us * 1.0 + .2d34 / 1.9;
+df := 1.0 + .2d34 / 10$us;
+us := 25$us + 1.0;
+
+{{Casos validos(Estructura de control IF)}}
+
+if (1.2 == 1.22)
+    pout('CaminoA');
+End_if;
+
+if (12$us+tous(1.2) != 10$us)
+    pout('CaminoA');
+End_if;
+
+if (1.2 <= 1.5)
+    pout('CaminoA');
+End_if;
+
+if (1.2 >= 1.5)
+    pout('CaminoA');
+End_if;
+
+if (1.2 < 1.5)
+    pout('CaminoA');
+End_if;
+
+if (1.2 > 1.5)
+    pout('CaminoA');
+End_if;
+
+if (1.2 <= 1.5)
+    begin
+    pout('CaminoA');
+    pout('CaminoA2');
+    End;
+ELsE
+    pout('CaminoB');
+End_if;
+
+
+{{ Casos invalidos(Estructura de control IF)}}
+if (1.2 == 12$us)
+    pout('CaminoA');
+End_if;
+
+if (1.2 != 12$us)
+    pout('CaminoA');
+End_if;
+
+if (1.2 <= 12$us)
+    pout('CaminoA');
+End_if;
+
+if (1.2 >= 12$us)
+    pout('CaminoA');
+End_if;
+
+if (1.2 < 12$us)
+    pout('CaminoA');
+End_if;
+
+if (1.2 > 12$us)
+    pout('CaminoA');
+End_if;
+
+if (1.2 <= 12$us)
+    pout('CaminoA');
+ELsE
+    pout('Caminob');
+End_if;
+
+{{ Casos validos(Estructura de control REPEAT)}}
+
+RepeAt
+    begin
+    pout('hola');
+    pout('hola2');
+    enD;
+While (1.2 <= 12$us);
+
+{{ Casos invalidos(Estructura de control REPEAT)}}
+
+RepeAt 
+    begin
+    pout('hola1');
+    pout('hola1');
+    pout('hola1');
+    end;
+While (1.2 <= juan);
+
+{{ Casos Invalidos(PROBAR)}}
+us := 10$us - 20$us;
+us:= 7$us / 4$us;
+
+df := 10$us;
+
+END;
