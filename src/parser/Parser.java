@@ -1809,12 +1809,14 @@ private Node checkConversion(Object op, Node expression) {
     }
 }
 
-// Si la variastaticValueble es COMPTIME, calculamos y guardamos su valor estático
+// Si la variable es COMPTIME, calculamos y guardamos su valor estático
 private void calculateStaticValue(Token idToken, SymbolTableEntry entry, DataType resultType, Node right){
     if (resultType != DataType.ERROR) {
         Number staticValue = StaticEvaluator.evaluate(right);
         if (staticValue != null) {
             entry.setValue(staticValue);
+        } else if (StaticEvaluator.wasOutOfRange()) {
+            reportSemanticError(idToken, "El valor constante asignado a la variable COMPTIME '" + idToken.getLexeme() + "' está fuera de rango para el tipo '" + entry.getType() + "'.");
         } else {
             reportSemanticError(idToken, "La expresión asignada a la variable COMPTIME '" + idToken.getLexeme() + "' no puede determinarse en tiempo de compilación.");
         }
@@ -2106,7 +2108,7 @@ public void saveSemanticErrors(String path) {
         System.err.println("Error al escribir errores semánticos: " + e.getMessage());
     }
 }
-//#line 2037 "Parser.java"
+//#line 2039 "Parser.java"
 //###############################################################
 // method: yylexdebug : check lexer state
 //###############################################################
@@ -3368,7 +3370,7 @@ case 207:
 //#line 779 "src/gramatica.y"
 { reportErrorInLine( val_peek(0).obj," Falta de ';' luego de la palabra 'END' en el bloque de sentencias.");}
 break;
-//#line 3294 "Parser.java"
+//#line 3296 "Parser.java"
 //########## END OF USER-SUPPLIED ACTIONS ##########
     }//switch
     //#### Now let's reduce... ####

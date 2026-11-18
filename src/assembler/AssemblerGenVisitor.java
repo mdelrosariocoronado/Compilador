@@ -62,24 +62,32 @@ public class AssemblerGenVisitor implements AstVisitorPattern {
         Node offsetNode = node.getRight();
         String mangled_name = getMangledName(objLeaf);
 
-        if (offsetNode instanceof Leaf) {
-    
-            String lex = ((Leaf) offsetNode).getLexeme();
-            if (lex.contains("$")) {
-                lex = lex.substring(0, lex.indexOf('$')); 
+        int pos = parseOffsetValue(offsetNode);
+
+        String className = null;
+        if (objLeaf != null) {
+            if (objLeaf.getEntry() != null) {
+                className = objLeaf.getEntry().getType();
             }
-            int pos = Integer.parseInt(lex);
-
-            int bytesOffset = "DOUBLEF".equalsIgnoreCase(node.getType()) ? pos * 8 : pos * 2;
-
-            if ("DOUBLEF".equalsIgnoreCase(node.getType())) {
-                asm.append("    FLD qword ptr ["+ mangled_name +" + " + bytesOffset +"]\n");
-            } else {
-                asm.append("    MOV AX, word ptr [" + mangled_name + " + " + bytesOffset + "]\n");
+            if (className == null) {
+                className = objLeaf.getType();
             }
         }
-        return;
 
+        SymbolTableEntry classEntry = getClassEntry(className);
+        int bytesOffset = getAccumulatedOffset(classEntry, pos);
+        String attrType = getAttributeType(classEntry, pos);
+        if (attrType == null) {
+            attrType = node.getType();
+        }
+
+        boolean isDouble = "DOUBLEF".equalsIgnoreCase(attrType);
+
+        if (isDouble) {
+            asm.append("    FLD qword ptr [" + mangled_name + " + " + bytesOffset + "]\n");
+        } else {
+            asm.append("    MOV AX, word ptr [" + mangled_name + " + " + bytesOffset + "]\n");
+        }
     }
 
     public void generateMethodCall(Operation node){
@@ -224,67 +232,127 @@ public class AssemblerGenVisitor implements AstVisitorPattern {
         Node left = node.getLeft();
         Node right = node.getRight();
 
+        boolean isDouble = false;
+        String target = "";
+        int bytesOffset = 0;
+        boolean isPositional = false;
+        boolean isDotAccess = false;
+        boolean isSimpleVar = false;
 
+        if (left instanceof Operation && "[]".equals(((Operation) left).getLexeme())) {
+            isPositional = true;
+            Operation indexNode = (Operation) left;
+            Leaf objLeaf = (Leaf) indexNode.getLeft();
+            Node offsetNode = indexNode.getRight();
+            target = getMangledName(objLeaf);
+
+            int pos = parseOffsetValue(offsetNode);
+            String className = null;
+            if (objLeaf != null) {
+                if (objLeaf.getEntry() != null) {
+                    className = objLeaf.getEntry().getType();
+                }
+                if (className == null) {
+                    className = objLeaf.getType();
+                }
+            }
+            SymbolTableEntry classEntry = getClassEntry(className);
+            bytesOffset = getAccumulatedOffset(classEntry, pos);
+            String attrType = getAttributeType(classEntry, pos);
+            if (attrType == null) {
+                attrType = left.getType();
+            }
+            isDouble = "DOUBLEF".equalsIgnoreCase(attrType);
+        } else if (left instanceof Operation && ".".equals(((Operation) left).getLexeme())) {
+            isDotAccess = true;
+            Operation dotNode = (Operation) left;
+            Leaf objLeaf = (Leaf) dotNode.getLeft();
+            target = getMangledName(objLeaf);
+            bytesOffset = 0;
+            isDouble = "DOUBLEF".equalsIgnoreCase(left.getType());
+        } else if (left instanceof Leaf) {
+            isSimpleVar = true;
+            Leaf leftLeaf = (Leaf) left;
+            target = getMangledName(leftLeaf);
+            isDouble = "DOUBLEF".equalsIgnoreCase(leftLeaf.getType());
+            if (!isDouble && leftLeaf.getEntry() != null) {
+                isDouble = "DOUBLEF".equalsIgnoreCase(leftLeaf.getEntry().getType());
+            }
+        }
+
+        if (!isDouble && node.getType() != null) {
+            isDouble = "DOUBLEF".equalsIgnoreCase(node.getType());
+        }
+        if (!isDouble && right != null && "DOUBLEF".equalsIgnoreCase(right.getType())) {
+            isDouble = true;
+        }
+
+        // Evaluar lado derecho
         if (right instanceof Leaf) {
-            Leaf rightLeaf = (Leaf) right; // guardar en regs el result
-            String val = getMangledName(rightLeaf); 
+            Leaf rightLeaf = (Leaf) right;
+            String val = getMangledName(rightLeaf);
 
-            if ("DOUBLEF".equalsIgnoreCase(node.getType())) {
+            if (isDouble) {
                 asm.append("    FLD " + val + "\n");
             } else {
-                asm.append("    MOV AX, " + val +"\n");
+                asm.append("    MOV AX, " + val + "\n");
             }
         } else if (right != null) {
-            right.accept(this); //expresion y debe resolverse
+            right.accept(this);
         }
 
-        //guardado en memoria
-        
-        if (left instanceof Operation && "[]".equals(((Operation) left).getLexeme())) { 
-            // acceeso posicional
-            Operation indexNode = (Operation) left;
-            Leaf objLeaf = (Leaf) indexNode.getLeft(); 
-            Node offsetNode = indexNode.getRight();
-
-            String target = getMangledName(objLeaf); 
-
-            
-            int pos = parseOffsetValue(offsetNode);
-            int bytesOffset = "DOUBLEF".equalsIgnoreCase(node.getType()) ? pos * 8 : pos * 2;
-
-            if ("DOUBLEF".equalsIgnoreCase(node.getType())) {
-                asm.append("    FSTP qword ptr [" + target + " + " + bytesOffset +"]\n");
+        // Guardado en memoria
+        if (isPositional || isDotAccess) {
+            if (isDouble) {
+                asm.append("    FSTP qword ptr [" + target + " + " + bytesOffset + "]\n");
             } else {
-                asm.append("    MOV word ptr [" + target + " + " + bytesOffset +"], AX\n");
+                asm.append("    MOV word ptr [" + target + " + " + bytesOffset + "], AX\n");
             }
-            
-        }
-        // acceso por punto a metodos
-        else if (left instanceof Operation && ".".equals(((Operation) left).getLexeme())) {
-            Operation dotNode = (Operation) left;
-            Leaf objLeaf = (Leaf) dotNode.getLeft(); 
-
-            String target = getMangledName(objLeaf); 
-
-            
-            int bytesOffset = 0; 
-
-            if ("DOUBLEF".equalsIgnoreCase(node.getType())) {
-                asm.append("    FSTP qword ptr [" + target + " + " + bytesOffset +"]\n");
+        } else if (isSimpleVar) {
+            if (isDouble) {
+                asm.append("    FSTP " + target + "\n");
             } else {
-                asm.append("    MOV word ptr [" + target + " + " + bytesOffset +"], AX\n");
+                asm.append("    MOV " + target + ", AX\n");
             }
         }
-        // variable simple
-        else if (left instanceof Leaf) {
-            String varName = getMangledName((Leaf) left);
+    }
 
-            if ("DOUBLEF".equalsIgnoreCase(node.getType())) {
-                asm.append("    FSTP " + varName +"\n");
-            } else {
-                asm.append("    MOV " + varName + ", AX\n");
+    private SymbolTableEntry getClassEntry(String className) {
+        if (className == null || className.isEmpty()) return null;
+        SymbolTableEntry entry = SymbolTable.getEntry(className);
+        if (entry != null && "nombre de clase".equals(entry.getUse())) {
+            return entry;
+        }
+        for (SymbolTableEntry e : SymbolTable.getAllEntries().values()) {
+            if ("nombre de clase".equals(e.getUse())) {
+                String lex = e.getLexeme();
+                if (lex.equals(className) || lex.startsWith(className + ":") || className.startsWith(lex + ":")) {
+                    return e;
+                }
             }
         }
+        return entry;
+    }
+
+    private int getAccumulatedOffset(SymbolTableEntry classEntry, int targetIndex) {
+        if (classEntry == null) return targetIndex * 2;
+        List<SymbolTableEntry> attrs = SymbolTable.getAllAttributes(classEntry);
+        int offset = 0;
+        for (int i = 0; i < targetIndex && i < attrs.size(); i++) {
+            String attrType = attrs.get(i).getType();
+            offset += "DOUBLEF".equalsIgnoreCase(attrType) ? 8 : 2;
+        }
+        return offset;
+    }
+
+    private String getAttributeType(SymbolTableEntry classEntry, int targetIndex) {
+        if (classEntry != null) {
+            List<SymbolTableEntry> attrs = SymbolTable.getAllAttributes(classEntry);
+            if (targetIndex >= 0 && targetIndex < attrs.size()) {
+                return attrs.get(targetIndex).getType();
+            }
+        }
+        return null;
     }
 
     public String getMangledName(Node node) {
@@ -319,12 +387,25 @@ public class AssemblerGenVisitor implements AstVisitorPattern {
 
     private int parseOffsetValue(Node node) {
         if (node instanceof Leaf) {
-            String lex = ((Leaf) node).getLexeme();
+            Leaf leaf = (Leaf) node;
+            SymbolTableEntry entry = leaf.getEntry();
+            if (entry != null && entry.getValue() != null) {
+                String valStr = entry.getValue().toString();
+                if (valStr.contains("$")) {
+                    valStr = valStr.substring(0, valStr.indexOf('$'));
+                }
+                try {
+                    return Integer.parseInt(valStr.trim());
+                } catch (NumberFormatException ignored) {}
+            }
+            String lex = leaf.getLexeme();
             if (lex != null) {
                 if (lex.contains("$")) {
                     lex = lex.substring(0, lex.indexOf('$'));
                 }
-                return Integer.parseInt(lex.trim());
+                try {
+                    return Integer.parseInt(lex.trim());
+                } catch (NumberFormatException ignored) {}
             }
         }
         return 0;

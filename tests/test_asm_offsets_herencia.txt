@@ -1,0 +1,46 @@
+test_asm_offsets
+
+CLASS c_base1
+BEGIN
+    DOUBLEF b1_df;
+    USHORTINT b1_us;
+END;
+
+CLASS c_base2
+BEGIN
+    USHORTINT b2_us;
+    DOUBLEF b2_df;
+END;
+
+CLASS c_hija
+BEGIN
+    USHORTINT h_us;
+    DOUBLEF h_df;
+    EXTENDS c_base1, c_base2;
+END;
+
+c_hija obj;
+
+BEGIN
+    {{ Escritura en orden alternado para verificar que no se solapen offsets }}
+    obj[5$us] = 99.75;
+    obj[2$us] = 100.25;
+    obj[0$us] = 11$us;
+    obj[4$us] = 33$us;
+    obj[1$us] = 2.5;
+    obj[3$us] = 22$us;
+
+    POUT(' OFFSETS CON HERENCIA MULTIPLE ');
+    POUT('idx 0 propio USHORTINT (esperado 11):');
+    POUT(obj[0$us]);
+    POUT('idx 1 propio DOUBLEF (esperado 2.5):');
+    POUT(obj[1$us]);
+    POUT('idx 2 base1 DOUBLEF (esperado 100.25):');
+    POUT(obj[2$us]);
+    POUT('idx 3 base1 USHORTINT (esperado 22):');
+    POUT(obj[3$us]);
+    POUT('idx 4 base2 USHORTINT (esperado 33):');
+    POUT(obj[4$us]);
+    POUT('idx 5 base2 DOUBLEF (esperado 99.75):');
+    POUT(obj[5$us]);
+END;
