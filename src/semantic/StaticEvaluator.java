@@ -12,34 +12,38 @@ import model.SymbolTableEntry;
 
 public class StaticEvaluator {
 
-    /**
-     * Evaluador estatico para las variables de tipo "COMPTIME" 
-     * Chequea de manera recursiva los nodo nodo de expresión del AST.
-     * Retorna un numero (Integer o BigDecimal) si la expresión es computable en compilación,
-     * o null si no se puede determinar estáticamente o si hay incompatibilidad/error.
-     */
+    
+    private static boolean outOfRange = false;
+
+    public static boolean wasOutOfRange() {
+        return outOfRange;
+    }
+
+    
     public static Number evaluate(Node node) {
+        outOfRange = false;
+        return evaluateNode(node);
+    }
+
+    private static Number evaluateNode(Node node) {
         if (node == null) return null;
 
-        // 1. Chequeo de tipo no nulo y no ERROR
+        
         String nodeType = node.getType();
         if (nodeType == null || DataType.of(nodeType) == DataType.ERROR) {
             return null;
         }
 
         Number result = null;
-
-        // Caso A: Nodo Hoja (Constante literal o Variable COMPTIME)
+        
         if (node instanceof Leaf) {
             result = evaluateLeaf((Leaf) node);
         }
-
-        // Caso B: Operación Unaria (ej: '-' unario)
+        
         if (node instanceof UnaryOp) {
             result = evaluateUnary((UnaryOp) node);
         }
 
-        // Caso C: Operación Binaria (+, -, *, /)
         if (node instanceof Operation) {
             result = evaluateBinary((Operation) node);
         }
@@ -48,9 +52,9 @@ public class StaticEvaluator {
             return null; // Error sintáctico, división por cero o no computable
         }
 
-        // 2. CHEQUEO DE RANGO CENTRALIZADO AQUÍ
         if (!isInRange(result, nodeType)) {
-            return null; // Fuera de rango permitido para ese tipo de dato
+            outOfRange = true;
+            return null;
         }
         return result;
     }
@@ -100,7 +104,6 @@ public class StaticEvaluator {
 
         if (leftNode == null || rightNode == null) return null;
 
-        // Regla: Ambos operandos deben tener tipo válido y ser exactamente del MISMO tipo
         String leftType = leftNode.getType();
         String rightType = rightNode.getType();
 
@@ -110,9 +113,8 @@ public class StaticEvaluator {
             return null; // Tipos incompatibles / heterogéneos
         }
 
-        // Evaluamos estáticamente ambos hijos
-        Number leftVal = evaluate(leftNode);
-        Number rightVal = evaluate(rightNode);
+        Number leftVal = evaluateNode(leftNode);
+        Number rightVal = evaluateNode(rightNode);
 
         if (leftVal == null || rightVal == null) {
             return null; // Algún operando no se pudo determinar en compilación
@@ -120,7 +122,6 @@ public class StaticEvaluator {
 
         String operator = op.getLexeme();
 
-        // Cálculo para enteros (USHORTINT)
         if ("USHORTINT".equals(leftType)) {
             int a = leftVal.intValue();
             int b = rightVal.intValue();
@@ -136,7 +137,6 @@ public class StaticEvaluator {
             }
         }
 
-        // Cálculo para reales (DOUBLEF)
         if ("DOUBLEF".equals(leftType)) {
             BigDecimal a = (leftVal instanceof BigDecimal) ? (BigDecimal) leftVal : new BigDecimal(leftVal.toString());
             BigDecimal b = (rightVal instanceof BigDecimal) ? (BigDecimal) rightVal : new BigDecimal(rightVal.toString());
@@ -162,7 +162,7 @@ public class StaticEvaluator {
         Node child = uop.getChild();
         if (child == null) return null;
 
-        Number val = evaluate(child);
+        Number val = evaluateNode(child);
         if (val == null) return null;
 
         if ("-".equals(uop.getLexeme())) {
