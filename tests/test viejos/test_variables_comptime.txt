@@ -31,9 +31,12 @@ BEGIN
     comp_df_repeat := 0.0;
     REPEAT
         BEGIN
+            
             comp_df_repeat := comp_df_repeat + 1.0;
         END;
-    WHILE (comp_df_suma <= 5.0);
+    WHILE (camp_df_suma <= 5.0); 
+    
+    {{si ese bloque llega a compilar a .asm quedaria en un bucle infinito al ejecutar}}
 
     {{ Caso invalido }}
     comp_us_overflow := 200$us + 100$us;

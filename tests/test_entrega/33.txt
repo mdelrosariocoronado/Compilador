@@ -1,0 +1,50 @@
+prog_comptime
+
+COMPTIME USHORTINT comp_us_suma, comp_us_resta, comp_us_mul, comp_us_div, comp_us_calc_compuesto, comp_us_if;
+COMPTIME DOUBLEF comp_df_suma, comp_df_resta, comp_df_mul, comp_df_div, comp_df_calc_compuesto, comp_df_repeat;
+
+COMPTIME USHORTINT comp_us_overflow, comp_us_neg, comp_us_div_zero, comp_us_din;
+COMPTIME DOUBLEF comp_df_div_zero, comp_df_overflow, comp_df_mix;
+USHORTINT var_normal;
+
+BEGIN
+    {{ Caso valido }}
+    comp_us_suma := 10$us + 20$us;                          {{30}}
+    comp_us_resta := 50$us - 15$us;                         {{35}}
+    comp_us_mul := 6$us * 7$us;                             {{42}}
+    comp_us_div := 100$us / 4$us;                           {{25}}
+    comp_us_calc_compuesto := comp_us_suma + comp_us_mul;   {{72}}
+
+    var_normal := comp_us_suma;                             {{30}}
+
+    comp_df_suma := 1.5 + 2.5;                              {{4.0}}
+    comp_df_resta := 10.0 - 4.5;                            {{5.5}}
+    comp_df_mul := 3.0 * 2.0;                               {{6.0}}
+    comp_df_div := 9.0 / 2.0;                               {{4.5}}
+    comp_df_calc_compuesto := comp_df_suma * comp_df_resta; {{22.0}}
+
+    comp_us_if := 1$us;
+    IF (comp_us_if > 0$us)
+        pout('Es mayor a 0$us!');
+    END_IF;
+
+    comp_df_repeat := 0.0;
+    REPEAT
+        BEGIN
+            
+            comp_df_repeat := comp_df_repeat + 1.0;
+        END;
+    WHILE (camp_df_suma <= 5.0); 
+    
+    {{si ese bloque llega a compilar a .asm quedaria en un bucle infinito al ejecutar}}
+
+    {{ Caso invalido }}
+    comp_us_overflow := 200$us + 100$us;
+    comp_us_neg := 10$us - 20$us;
+    comp_us_div_zero := 10$us / 0$us;
+    comp_us_din := comp_us_suma + var_normal;
+
+    comp_df_div_zero := 5.0 / 0.0;
+    comp_df_overflow := 1.0d+300 * 1.0d+10;
+    comp_df_mix := 1.0 + 5$us;
+END;

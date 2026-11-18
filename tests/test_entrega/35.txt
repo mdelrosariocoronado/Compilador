@@ -1,0 +1,53 @@
+mi_programa
+USHORTINT x, y;  
+DOUBLEF z; 
+
+{{ Tema 22: Falta de tipo en COMPTIME }}
+COMPTIME c1, c2;
+
+{{ Tema 25 y 30: Ausencia de lista de clases despues de EXTENDS }}
+CLASS mi_clase
+BEGIN
+    USHORTINT attr;
+    EXTENDS ;
+END;
+
+{{ Funcion con falta de ';' tras END }}
+DOUBLEF FUNCTION calcular(DOUBLEF a, USHORTINT b)
+    USHORTINT res; 
+    BEGIN 
+        res := b;
+        RET (a);
+    END
+
+BEGIN 
+    {{ Falta de operando derecho e izquierdo }}
+    x := 10$us + ;
+    y := * x; 
+
+    {{ Falta de operador en expresion }}
+    x := x y;
+
+    {{ Tema 18: Uso de ':=' donde debe usarse '=' en expresion }}
+    x := y := 5$us;
+
+    {{ Tema 20: Orden de evaluacion vacio y falta de coma entre constantes }}
+    z := calcular(z, x)[];
+    z := calcular(z, x)[1$us 2$us];
+
+    {{ Tema 29: Uso de ':=' en acceso posicional e indice con expresion no permitida }}
+    mi_obj[0$us] := 10$us;
+    mi_obj[x + 1$us] = 10$us;
+
+    {{ Tema 34: TOUS sin argumento y sin parentesis de cierre }}
+    x := tous();
+
+    {{ Constante USHORTINT negativa }}
+    x := -50$us; 
+
+    {{ Tema 13: Falta WHILE en REPEAT }}
+    REPEAT
+        x := 1$us;
+    (x > 0$us);
+
+END;
