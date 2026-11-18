@@ -31,6 +31,10 @@ public class SymbolTableEntry {
         return this.attributes.get(key);
     }
 
+    public Map<String, Object> getAttributes() {
+        return this.attributes;
+    }
+
     public void incrementRef() {
          this.refCount++; 
     }
