@@ -227,8 +227,6 @@ public class AssemblerGenVisitor implements AstVisitorPattern {
         Node left = node.getLeft();
         Node right = node.getRight();
 
-        System.out.println("Asignacion -> Left Lexeme: '" + (left != null ? left.getLexeme() : "null") + "' Class: " + (left != null ? left.getClass().getSimpleName() : "null"));
-
 
         if (right instanceof Leaf) {
             Leaf rightLeaf = (Leaf) right; // guardar en regs el result
