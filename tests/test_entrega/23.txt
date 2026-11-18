@@ -1,0 +1,81 @@
+test_clases
+
+CLASS clase_padre
+BEGIN
+    USHORTINT attr_padre;
+
+    USHORTINT FUNCTION metodo_padre(USHORTINT v)
+    BEGIN
+        POUT('Metodo heredado de clase_padre ejecutado');
+        v := v * 2$us;
+        RET (v);
+    END;
+END;
+
+CLASS clase_hija
+BEGIN
+    DOUBLEF attr_hija;
+    EXTENDS clase_padre;
+
+    DOUBLEF FUNCTION sumar(DOUBLEF a, USHORTINT b)
+    BEGIN
+        POUT('Metodo sumar de clase_hija ejecutado');
+        a := a + 2.5;
+
+        {{ Lectura y escritura de atributo propio dentro del metodo }}
+        attr_hija := 10.0;
+        attr_hija := attr_hija + a;
+
+        if (b < 10$us)
+        begin
+            POUT('b es menor a 10');
+        end;
+        end_if;
+
+        {{ Retorno DOUBLEF en ST(0) }}
+        RET (a);
+    END;
+END;
+
+USHORTINT FUNCTION func_global(USHORTINT p)
+BEGIN
+    POUT('Funcion global ejecutada');
+    p := 2$us;
+    RET (p);
+END;
+
+clase_hija obj;
+USHORTINT x;
+DOUBLEF y;
+
+BEGIN
+    x := 1$us;
+    x := func_global(x);
+
+    x := 1$us + 3$us;
+    IF (x > 2$us)
+        y := 1.0;
+    END_IF;
+    x := x - 2$us;
+
+    {{Invocacion a metodo heredado de clase_padre sobre instancia de clase_hija }}
+    x := obj.metodo_padre(x);
+    POUT('Resultado metodo_padre (esperado 4):');
+    POUT(x);
+
+    {{ Retorno DOUBLEF en ST(0) usado dentro de una expresion aritmetica }}
+    y := obj.sumar(1.0, x) + 5.0;
+    POUT('Resultado obj.sumar(1.0, 4) + 5.0 (esperado 8.5):');
+    POUT(y);
+
+    {{Invocacion anidada (metodo heredado como argumento de otro metodo) }}
+    y := obj.sumar(2.0, obj.metodo_padre(x));
+    POUT('Resultado invocacion anidada (esperado 4.5):');
+    POUT(y);
+
+    {{ Verificacion de memoria entre attr_hija dentro del metodo y obj[0$us] }}
+    obj[0$us] = 20.0;
+    y := obj[0$us];
+    POUT('Valor de obj[0$us] (esperado 20.0):');
+    POUT(y);
+END;
