@@ -560,7 +560,7 @@ public class AssemblerGenVisitor implements AstVisitorPattern {
         
             expr.accept(this);
 
-            
+            //con RET(expresion)) iria a generateBinaryOpDF que ejecuta el codigo antes y deja en ST(0) el result para return
             if (expr instanceof Leaf) { //hoja directamente la agrega
                 String varName = getMangledName((Leaf) expr); // obtener el nombre en assmbler
                 
@@ -570,8 +570,17 @@ public class AssemblerGenVisitor implements AstVisitorPattern {
                     asm.append("    MOV AX, " + varName +"\n");
                 }
             }
-            //con RET(expresion)) iria a generateBinaryOpDF que ejecuta el codigo antes y deja en ST(0) el result para return
+            
+        } else { 
+            //valor por defecto (0 o 0.0)
+            if ("DOUBLEF".equalsIgnoreCase(node.getType())) {
+                asm.append(" FLDZ\\n");
+            } else {
+                asm.append(" MOV AX, 0\\n");
+            }
         }
+
+        
 
         asm.append("    RET\n\n");
     }

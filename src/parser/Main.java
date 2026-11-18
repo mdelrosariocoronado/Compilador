@@ -253,22 +253,52 @@ public class Main {
 
     public static void getFuncAst (Parser parser, AssemblerGenVisitor visitor, AsmFinal finalAsm){
 
-                for (Map.Entry<String, Node> entry : parser.getFunctionASTs().entrySet()) {
-                    String nombreFuncion = entry.getKey();   // son nombes de func "sumar_orden:main"
-                    Node cuerpoFuncion = entry.getValue();   // nodo que contiene las sent ejecutables de la función
+        for (Map.Entry<String, Node> entry : parser.getFunctionASTs().entrySet()) {
+            String nombreFuncion = entry.getKey();   // son nombes de func "sumar_orden:main"
+            Node cuerpoFuncion = entry.getValue();   // nodo que contiene las sent ejecutables de la función
 
-                    
-                    String etiquetaAsm = "_" + nombreFuncion.replace(":", "_");
-                    finalAsm.append(etiquetaAsm).append(":\n");
+            
+            String etiquetaAsm = "_" + nombreFuncion.replace(":", "_");
+            finalAsm.append(etiquetaAsm).append(":\n");
 
-                   
-                    if (cuerpoFuncion != null) {
-                        cuerpoFuncion.accept(visitor);
-                    }
+            
+            if (cuerpoFuncion != null) {
+                cuerpoFuncion.accept(visitor);
+            }
 
-                    finalAsm.append("    RET\n\n");
-                }
+            String nombreBase = nombreFuncion; 
+            if (nombreFuncion.contains(":")) { 
+                nombreBase = nombreFuncion.substring(0, nombreFuncion.indexOf(':')); 
+            }
+
+            SymbolTableEntry funcEntry = SymbolTable.getEntry(nombreFuncion);
+            if (funcEntry == null) {
+                funcEntry = SymbolTable.getEntry(nombreBase);
+            }
+
+            String returnType = "";
+            if (funcEntry != null) { 
+                if (funcEntry.getAttribute("tipo retorno") != null) {
+                     returnType = funcEntry.getAttribute("tipo retorno").toString();
+                } else if (funcEntry.getAttribute("tipo") != null) {
+                    returnType = funcEntry.getAttribute("tipo").toString(); 
+                } else if (funcEntry.getType() != null) { 
+                    returnType = funcEntry.getType();   
+                } 
+            }
+
+            boolean esDouble = returnType != null 
+            && ( returnType.toUpperCase().contains("DOUBLE") 
+            || returnType.toUpperCase().contains("DF") ); 
+            if (esDouble) { 
+                finalAsm.append(" FLDZ\n");
+            } else { 
+                finalAsm.append(" MOV AX, 0\n"); 
+            } 
+            
+            finalAsm.append(" RET\n\n");
+
+        }
     }
-
 }
 
