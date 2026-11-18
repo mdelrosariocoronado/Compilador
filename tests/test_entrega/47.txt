@@ -1,0 +1,51 @@
+test_ret_defecto
+
+CLASS c_servicio
+BEGIN
+    USHORTINT estado;
+
+    USHORTINT FUNCTION metodo_sin_ret(USHORTINT p)
+    BEGIN
+        p := p + 1$us;
+    END;
+END;
+
+USHORTINT FUNCTION func_us_sin_ret(USHORTINT a)
+    USHORTINT local_u;
+BEGIN
+    local_u := a + 5$us;
+    POUT('Ejecutando func_us_sin_ret');
+END;
+
+DOUBLEF FUNCTION func_df_sin_ret(DOUBLEF b)
+    DOUBLEF local_d;
+BEGIN
+    local_d := b * 2.0;
+    POUT('Ejecutando func_df_sin_ret');
+END;
+
+c_servicio srv;
+USHORTINT res_us;
+DOUBLEF res_df;
+
+BEGIN
+    res_us := func_us_sin_ret(10$us);
+    POUT('Retorno por defecto USHORTINT (esperado 0):');
+    POUT(res_us);
+
+    res_df := func_df_sin_ret(3.5);
+    POUT('Retorno por defecto DOUBLEF (esperado 0.0):');
+    POUT(res_df);
+
+    res_us := srv.metodo_sin_ret(4$us);
+    POUT('Retorno por defecto metodo USHORTINT (esperado 0):');
+    POUT(res_us);
+
+    res_us := func_us_sin_ret(1$us) + 7$us;
+    POUT('Uso en expresion USHORTINT (esperado 7):');
+    POUT(res_us);
+
+    res_df := func_df_sin_ret(2.0) + 2.5;
+    POUT('Uso en expresion DOUBLEF (esperado 2.5):');
+    POUT(res_df);
+END;

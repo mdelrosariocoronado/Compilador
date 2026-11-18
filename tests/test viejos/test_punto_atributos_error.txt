@@ -1,0 +1,32 @@
+test_punto_atributos
+
+CLASS c_pos
+BEGIN
+    USHORTINT attr1;
+    DOUBLEF attr2;
+
+    USHORTINT FUNCTION obtener_uno(USHORTINT p)
+    BEGIN
+        RET (1$us);
+    END;
+END;
+
+c_pos obj;
+USHORTINT x, p;
+DOUBLEF d;
+
+BEGIN
+    p:=1$us;
+    
+    {{ Casos validos: acceso posicional a atributos y punto solo para metodos }}
+    obj[0$us] = 10$us;
+    obj[1$us] = 2.5;
+    x := obj[0$us];
+    d := obj[1$us];
+    x := obj.obtener_uno(p);
+
+    {{ Casos invalidos: intento de acceso a atributos con notacion de punto }}
+    x := obj.attr1;
+    d := obj.attr2;
+    POUT(obj.attr1);
+END;

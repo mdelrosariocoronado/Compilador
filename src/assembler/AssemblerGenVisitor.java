@@ -9,15 +9,12 @@ import tables.SymbolTable;
 
 public class AssemblerGenVisitor implements AstVisitorPattern {
     //usamos ASTvisitor aca para recorrer el arbol ast, generando las instrucciones que van a AsmFinal
-
-    private RegisterManagement regManager;
+    
     private JumpLabels labelManager;
-
     private AsmFinal asm;
 
     public AssemblerGenVisitor (AsmFinal asm){
         this.asm = asm;
-        this.regManager = new RegisterManagement();
         this.labelManager = new JumpLabels();
     }
 
@@ -169,7 +166,7 @@ public class AssemblerGenVisitor implements AstVisitorPattern {
         String jumpFalse = getJumpFalse(op);
 
     
-        asm.append("    ").append(jumpFalse).append(" ").append(elseLabel).append("\n");
+        asm.append("    " + jumpFalse + " " + elseLabel + "\n");
 
         Node bodyNode = node.getRight(); 
         Node thenNode = null;
@@ -193,9 +190,9 @@ public class AssemblerGenVisitor implements AstVisitorPattern {
             blockThenReal.accept(this);
         }
 
-        asm.append("    JMP ").append(endLabel).append("\n");
+        asm.append("    JMP " + endLabel + "\n");
 
-        asm.append(elseLabel).append(":\n");
+        asm.append(elseLabel + ":\n");
 
         if (elseNode != null) {
             Node blockElseReal = elseNode;
@@ -207,7 +204,7 @@ public class AssemblerGenVisitor implements AstVisitorPattern {
             }
         }
 
-        asm.append(endLabel).append(":\n");
+        asm.append(endLabel + ":\n");
     }   
 
 
@@ -226,8 +223,6 @@ public class AssemblerGenVisitor implements AstVisitorPattern {
     public void generateAssig(Operation node) {
         Node left = node.getLeft();
         Node right = node.getRight();
-
-        System.out.println("Asignacion -> Left Lexeme: '" + (left != null ? left.getLexeme() : "null") + "' Class: " + (left != null ? left.getClass().getSimpleName() : "null"));
 
 
         if (right instanceof Leaf) {
@@ -562,7 +557,7 @@ public class AssemblerGenVisitor implements AstVisitorPattern {
         
             expr.accept(this);
 
-            
+            //con RET(expresion)) iria a generateBinaryOpDF que ejecuta el codigo antes y deja en ST(0) el result para return
             if (expr instanceof Leaf) { //hoja directamente la agrega
                 String varName = getMangledName((Leaf) expr); // obtener el nombre en assmbler
                 
@@ -572,8 +567,17 @@ public class AssemblerGenVisitor implements AstVisitorPattern {
                     asm.append("    MOV AX, " + varName +"\n");
                 }
             }
-            //con RET(expresion)) iria a generateBinaryOpDF que ejecuta el codigo antes y deja en ST(0) el result para return
+            
+        } else { 
+            //valor por defecto (0 o 0.0)
+            if ("DOUBLEF".equalsIgnoreCase(node.getType())) {
+                asm.append(" FLDZ\\n");
+            } else {
+                asm.append(" MOV AX, 0\\n");
+            }
         }
+
+        
 
         asm.append("    RET\n\n");
     }

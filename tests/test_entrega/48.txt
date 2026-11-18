@@ -1,0 +1,59 @@
+test_her_estruct
+
+CLASS c_base1
+BEGIN
+    USHORTINT a1;
+END;
+
+CLASS c_base2
+BEGIN
+    DOUBLEF a2;
+END;
+
+{{ Estructura consolidada: [USHORTINT propio, USHORTINT a1, DOUBLEF a2] }}
+CLASS c_hija
+BEGIN
+    USHORTINT propio;
+    EXTENDS c_base1, c_base2;
+END;
+
+{{ Estructura identica sin herencia: [USHORTINT x, USHORTINT y, DOUBLEF z] }}
+CLASS c_equivalente
+BEGIN
+    USHORTINT x;
+    USHORTINT y;
+    DOUBLEF z;
+END;
+
+{{ Orden invertido en EXTENDS -> estructura consolidada: [USHORTINT propio, DOUBLEF a2, USHORTINT a1] }}
+CLASS c_orden_inv
+BEGIN
+    USHORTINT propio;
+    EXTENDS c_base2, c_base1;
+END;
+
+{{ Distinta cantidad consolidada: [USHORTINT propio, USHORTINT a1] }}
+CLASS c_menos_attr
+BEGIN
+    USHORTINT propio;
+    EXTENDS c_base1;
+END;
+
+c_hija obj_hija;
+c_equivalente obj_eq;
+c_orden_inv obj_inv;
+c_menos_attr obj_menos;
+
+BEGIN
+    obj_hija[0$us] = 1$us;
+    obj_hija[1$us] = 2$us;
+    obj_hija[2$us] = 3.5;
+
+    {{ Casos validos: equivalencia estructural sobre lista consolidada con herencia multiple }}
+    obj_eq := obj_hija;
+    obj_hija := obj_eq;
+
+    {{ Casos invalidos: distinto orden por EXTENDS invertido y distinta cantidad de atributos }}
+    obj_eq := obj_inv;
+    obj_eq := obj_menos;
+END;
