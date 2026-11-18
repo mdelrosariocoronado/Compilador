@@ -41,7 +41,7 @@ USHORTINT res_u;
 DOUBLEF res_d;
 
 BEGIN
-    POUT('=== DEMOSTRACION TEMA 20: ORDEN DE EVALUACION DE PARAMETROS ===');
+    POUT(' DEMOSTRACION TEMA 20: ORDEN DE EVALUACION DE PARAMETROS ');
 
     {{ Caso 1: Orden temporal secuencial [1, 2] }}
     POUT('Llamada con orden [1, 2]:');
