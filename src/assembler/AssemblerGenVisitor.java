@@ -34,7 +34,7 @@ public class AssemblerGenVisitor implements AstVisitorPattern {
 
      @Override 
     public void visit(Operation node){
-        String op = node.getLexeme();
+        String op = node.getLexeme() != null ? node.getLexeme() : node.getLexeme();
 
         if ("REPEAT_WHILE".equalsIgnoreCase(op)){
             generateRepeatWhile(node);
@@ -42,9 +42,14 @@ public class AssemblerGenVisitor implements AstVisitorPattern {
             generateIf(node);
         } else if (":=".equalsIgnoreCase(op)){
             generateAssig(node);
-        } else if (op.equals("+") || op.equals("-") || op.equals("*") || op.equals("/") ||
-               op.equals("==") || op.equals("!=") || op.equals("<") || op.equals("<=") || 
-               op.equals(">")  || op.equals(">="))
+        } else if (".".equals(node.getLexeme())) { // llamar metodos de clases (obj.metodo)
+            if (node.getRight() != null) {
+                node.getRight().accept(this); 
+            }
+            return;
+        } else if ("+".equals(op) || "-".equals(op) || "*".equals(op) || "/".equals(op) ||
+            "==".equals(op) || "!=".equals(op) || "<".equals(op) || "<=".equals(op) || 
+            ">".equals(op)  || ">=".equals(op))
         {       
             if("DOUBLEF".equalsIgnoreCase(node.getType())){
                 generateBinaryOpDF(node);
@@ -141,13 +146,10 @@ public void generateIf(Operation node) {
         blockThenReal.accept(this);
     }
 
-    // 5. Salto al final para no ejecutar el ELSE
     asm.append("    JMP ").append(endLabel).append("\n");
 
-    // 6. Etiqueta ELSE
     asm.append(elseLabel).append(":\n");
 
-    // Si hubiera un bloque ELSE:
     if (elseNode != null) {
         Node blockElseReal = elseNode;
         if (elseNode instanceof UnaryOp && "else".equalsIgnoreCase(elseNode.getLexeme())) {
@@ -158,7 +160,6 @@ public void generateIf(Operation node) {
         }
     }
 
-    // 7. Etiqueta END
     asm.append(endLabel).append(":\n");
 }   
 
