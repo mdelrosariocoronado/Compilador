@@ -1,0 +1,108 @@
+test_de_comparaciones
+
+USHORTINT x, y, res_us, cont;
+DOUBLEF a, b, res_df, paso_df;
+
+BEGIN
+    POUT(' ARITMETICA USHORTINT ');
+    x := 5$us + 3$us;
+    y := 20$us - 6$us;
+    res_us := x * 4$us;
+    res_us := res_us / 2$us;
+    POUT('res_us tras * y / (esperado 16):');
+    POUT(res_us);
+
+    POUT('____');
+    res_us := x + y * 2$us - 10$us / 2$us;
+    POUT('Precedencia USHORTINT (esperado 31):');
+    POUT(res_us);
+
+    POUT('____');
+    POUT('  ARITMETICA DOUBLEF  ');
+    a := -2.5 + 12.5;
+    b := 25.0 - 5.5;
+    res_df := a * 1.5d+0;
+    res_df := res_df / 3.0;
+    POUT('res_df tras * y / (esperado 5.0):');
+    POUT(res_df);
+
+    POUT('____');
+
+    res_df := b - a * 1.5 + 5.0 / 2.0;
+    POUT('Precedencia DOUBLEF (esperado 7.0):');
+    POUT(res_df);
+
+    POUT('____');
+
+    POUT(' COMPARACIONES EN IF E IF-ELSE ');
+    IF (x <= 8$us)
+        POUT('OK <= : x es menor o igual a 8');
+    END_IF;
+
+    IF (res_us == 31$us)
+        POUT('OK == : res_us es igual a 31');
+    END_IF;
+
+    IF (x != 8$us)
+    BEGIN
+        POUT('ERROR: no debe entrar aqui');
+    END;
+    ELSE
+    BEGIN
+        POUT('OK != : entro al ELSE porque x es 8');
+    END;
+    END_IF;
+
+    IF (x + 2$us == y - 4$us)
+        POUT('OK expr : 10 == 10');
+    END_IF;
+
+    IF (b > a)
+        POUT('OK >  : 19.5 es mayor que 10.0');
+    END_IF;
+
+    IF (b < a)
+        POUT('ERROR: no debe entrar aqui');
+    ELSE
+        POUT('OK <  : entro al ELSE porque 19.5 no es menor que 10.0');
+    END_IF;
+
+    IF (res_df >= 7.0)
+        POUT('OK >= : res_df es mayor o igual a 7.0');
+    END_IF;
+
+    POUT('____');
+
+    POUT(' BUCLES REPEAT-WHILE ');
+    POUT('Bucle USHORTINT con < (esperado 1, 2, 3):');
+    cont := 1$us;
+    REPEAT
+    BEGIN
+        POUT(cont);
+        cont := cont + 1$us;
+    END;
+    WHILE (cont < 4$us);
+
+    POUT('____');
+
+    POUT('Bucle DOUBLEF con >= (esperado 3.0, 2.0, 1.0):');
+    paso_df := 3.0;
+    REPEAT
+    BEGIN
+        POUT(paso_df);
+        paso_df := paso_df - 1.0;
+    END;
+    WHILE (paso_df >= 1.0);
+
+    POUT('____');
+
+    POUT('Bucle USHORTINT con != y * (esperado 2, 4, 8):');
+    cont := 2$us;
+    REPEAT
+    BEGIN
+        POUT(cont);
+        cont := cont * 2$us;
+    END;
+    WHILE (cont != 16$us);
+
+END;
