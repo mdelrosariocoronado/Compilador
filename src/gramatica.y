@@ -1529,12 +1529,14 @@ private Node checkConversion(Object op, Node expression) {
     }
 }
 
-// Si la variastaticValueble es COMPTIME, calculamos y guardamos su valor estático
+// Si la variable es COMPTIME, calculamos y guardamos su valor estático
 private void calculateStaticValue(Token idToken, SymbolTableEntry entry, DataType resultType, Node right){
     if (resultType != DataType.ERROR) {
         Number staticValue = StaticEvaluator.evaluate(right);
         if (staticValue != null) {
             entry.setValue(staticValue);
+        } else if (StaticEvaluator.wasOutOfRange()) {
+            reportSemanticError(idToken, "El valor constante asignado a la variable COMPTIME '" + idToken.getLexeme() + "' está fuera de rango para el tipo '" + entry.getType() + "'.");
         } else {
             reportSemanticError(idToken, "La expresión asignada a la variable COMPTIME '" + idToken.getLexeme() + "' no puede determinarse en tiempo de compilación.");
         }

@@ -12,6 +12,13 @@ import model.SymbolTableEntry;
 
 public class StaticEvaluator {
 
+    // Flag que indica si el último evaluate() falló por rango (true) o por no ser computable (false)
+    private static boolean outOfRange = false;
+
+    public static boolean wasOutOfRange() {
+        return outOfRange;
+    }
+
     /**
      * Evaluador estatico para las variables de tipo "COMPTIME" 
      * Chequea de manera recursiva los nodo nodo de expresión del AST.
@@ -19,6 +26,11 @@ public class StaticEvaluator {
      * o null si no se puede determinar estáticamente o si hay incompatibilidad/error.
      */
     public static Number evaluate(Node node) {
+        outOfRange = false;
+        return evaluateNode(node);
+    }
+
+    private static Number evaluateNode(Node node) {
         if (node == null) return null;
 
         // 1. Chequeo de tipo no nulo y no ERROR
@@ -50,6 +62,7 @@ public class StaticEvaluator {
 
         // 2. CHEQUEO DE RANGO CENTRALIZADO AQUÍ
         if (!isInRange(result, nodeType)) {
+            outOfRange = true;
             return null; // Fuera de rango permitido para ese tipo de dato
         }
         return result;
@@ -111,8 +124,8 @@ public class StaticEvaluator {
         }
 
         // Evaluamos estáticamente ambos hijos
-        Number leftVal = evaluate(leftNode);
-        Number rightVal = evaluate(rightNode);
+        Number leftVal = evaluateNode(leftNode);
+        Number rightVal = evaluateNode(rightNode);
 
         if (leftVal == null || rightVal == null) {
             return null; // Algún operando no se pudo determinar en compilación
@@ -162,7 +175,7 @@ public class StaticEvaluator {
         Node child = uop.getChild();
         if (child == null) return null;
 
-        Number val = evaluate(child);
+        Number val = evaluateNode(child);
         if (val == null) return null;
 
         if ("-".equals(uop.getLexeme())) {
