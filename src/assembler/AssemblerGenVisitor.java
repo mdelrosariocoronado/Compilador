@@ -79,7 +79,8 @@ public class AssemblerGenVisitor implements AstVisitorPattern {
             if (condReal != null) {
                 condReal.accept(this);
 
-                String op = condReal.getLexeme();
+                String op = condReal.getLexeme()!= null ? node.getLexeme() : node.getLexeme();
+                
                 
                 String jumpInst = getJumpTrue(op);
 
@@ -219,7 +220,7 @@ public void generateIf(Operation node) {
 
     public void generateBinaryOp(Operation node){
         //maneja los ushortint que usan AX,BX, ...
-        String operator = node.getLexeme();        
+        String operator = node.getLexeme()!= null ? node.getLexeme() : node.getLexeme();        
 
         if (node.getLeft() != null){
             node.getLeft().accept(this);
@@ -276,7 +277,7 @@ public void generateIf(Operation node) {
     public void generateBinaryOpDF(Operation node){
         //maneja los doublef que usan st(0), 1, FMUL, FDIV porque usan el coprocesador matematico
 
-        String operator = node.getLexeme();     
+        String operator = node.getLexeme()!= null ? node.getLexeme() : node.getLexeme();     
 
         if (node.getLeft() != null) {
             node.getLeft().accept(this);
@@ -401,7 +402,7 @@ public void generateIf(Operation node) {
 
      @Override 
     public void visit(UnaryOp node){
-        String op = node.getLexeme();
+        String op = node.getLexeme()!= null ? node.getLexeme() : node.getLexeme();
 
         if ("cuerpo".equalsIgnoreCase(op) || "cond".equalsIgnoreCase(op) || "then".equalsIgnoreCase(op) || "else".equalsIgnoreCase(op)){
             if (node.getChild()!= null){
@@ -457,10 +458,36 @@ public void generateIf(Operation node) {
                 asm.append("    FCHS\n"); 
             }
 
+        } else if ("RET".equalsIgnoreCase(op)){
+            generateReturnUnary(node);
+            return;
         }
     }
 
-    public void generateTous(UnaryOp node){
+    private void generateReturnUnary(UnaryOp node){
+        Node expr = node.getChild();
+        
+            if (expr != null) {
+        
+            expr.accept(this);
+
+            
+            if (expr instanceof Leaf) { //hoja directamente la agrega
+                String varName = getMangledName((Leaf) expr); // obtener el nombre en assmbler
+                
+                if ("DOUBLEF".equalsIgnoreCase(expr.getType())) {
+                    asm.append("    FLD " + varName +"\n");
+                } else {
+                    asm.append("    MOV AX, " + varName +"\n");
+                }
+            }
+            //con RET(expresion)) iria a generateBinaryOpDF que ejecuta el codigo antes y deja en ST(0) el result para return
+        }
+
+        asm.append("    RET\n\n");
+    }
+
+    private void generateTous(UnaryOp node){
         if (node.getChild() != null) {
             node.getChild().accept(this);
         }  
