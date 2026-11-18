@@ -94,8 +94,8 @@ program
 exe_block
     : BEGIN exe_sentences END ';'                                   { $$ = $2; }
     /*Errores*/
-    | exe_sentences END ';'                                         { reportErrorInLine( $2.obj," Falta del delimitador 'BEGIN'."); }
-    | exe_sentences END                                             { reportErrorInLine( $2.obj," Falta del delimitador 'BEGIN'."); reportErrorInLine( $2.obj," Falta de ';' luego de la palabra 'END'."); }
+    | no_begin_exe_sentences END ';'                                { reportErrorInLine( $2.obj," Falta del delimitador 'BEGIN'."); }
+    | no_begin_exe_sentences END                                    { reportErrorInLine( $2.obj," Falta del delimitador 'BEGIN'."); reportErrorInLine( $2.obj," Falta de ';' luego de la palabra 'END'."); }
     | BEGIN exe_sentences                                           { reportErrorInLine( $1.obj," Falta del delimitador 'END'."); }
     | BEGIN exe_sentences END                                       { reportErrorInLine( $3.obj," Falta de ';' luego de la palabra 'END'."); }
     | BEGIN END ';'                                                 { reportErrorInLine( $1.obj," Falta de sentencias ejecutables dentro del bloque del programa."); }
@@ -116,75 +116,13 @@ declarative_sentences
 
 declarative_sentence
     : type variables_list ';'                           {   
-                                                            Token typeToken = (Token) $1.obj;
-                                                            String typeName = typeToken.getLexeme();
-                                                            
-                                                            // Validacion de tipo del usuario (clases): Si es que no es primitivo, DEBE estar declarado y visible como clase en el ambito actual
-                                                            boolean isPrimitive = typeName.equals("USHORTINT") || typeName.equals("DOUBLEF");
-                                                            if (!isPrimitive) {
-                                                                SymbolTableEntry classEntry = SymbolTable.checkScope(typeName, scope);
-                                                                SymbolTable.releaseRawEntry(typeName);
-                                                                if (classEntry == null || !"nombre de clase".equals(classEntry.getUse())) {
-                                                                    reportSemanticError($1.obj, "El tipo '" + typeName + "' no es un tipo válido o no está declarado.");
-                                                                    break;
-                                                                }
-                                                                classEntry.incrementRef();
-                                                                typeName = classEntry.getLexeme();
-                                                            }
-
-                                                            ArraySymbolTableEntry varList = (ArraySymbolTableEntry) $2.obj;
-                                                            for (SymbolTableEntry originalEntry : varList) {
-                                                                
-                                                                String originalName = originalEntry.getLexeme();
-                                                            
-                                                                if (originalEntry.getType() != null || scope.isLocal(originalName)) { 
-                                                                    registerSemanticError("La variable '" + originalName + "' ya ha sido declarada anteriormente."); 
-                                                                } else { 
-                                                                    String ScopeName = scope.mangling(originalName);
-                                                                    
-                                                                    SymbolTableEntry scopedEntry = new SymbolTableEntry(ScopeName, typeName);
-                                                                    scopedEntry.setUse("variable");
-                                                                    
-                                                                    SymbolTable.putEntry(ScopeName, scopedEntry);
-                                                                    SymbolTable.releaseRawEntry(originalName);
-
-                                                                    // Si la declaracion esta directamente dentro de una clase (no dentro de un metodo), es un atributo de esa clase
-                                                                    if (currentClass != null && functionStack.isEmpty()) {
-                                                                        ((ArraySymbolTableEntry) currentClass.getClassAttributes()).add(scopedEntry);
-                                                                    }
-
-                                                                }
-                                                            }
+                                                            registerDeclaredVariables((Token) $1.obj, (ArraySymbolTableEntry) $2.obj, "variable");
                                                             printValidStructure($1.obj, "Declaracion de variable/s"); 
                                                         }
     | COMPTIME primitive_type variables_list ';'        {
-                                                            Token typeToken = (Token) $2.obj;
-                                                            String typeName = typeToken.getLexeme();
-
-                                                            ArraySymbolTableEntry varList = (ArraySymbolTableEntry) $3.obj;
-                                                            for (SymbolTableEntry originalEntry : varList) {
-                                                                
-                                                                String originalName = originalEntry.getLexeme();
-                                                            
-                                                                if (originalEntry.getType() != null || scope.isLocal(originalName)) { 
-                                                                    registerSemanticError("La variable '" + originalName + "' ya ha sido declarada anteriormente."); 
-                                                                } else { 
-                                                                    String ScopeName = scope.mangling(originalName);
-                                                                    
-                                                                    SymbolTableEntry scopedEntry = new SymbolTableEntry(ScopeName, typeName);
-                                                                    scopedEntry.setUse("COMPTIME");
-                                                                    
-                                                                    SymbolTable.putEntry(ScopeName, scopedEntry);
-                                                                    SymbolTable.releaseRawEntry(originalName);
-
-                                                                    // Si la declaracion esta directamente dentro de una clase (no dentro de un metodo), es un atributo de esa clase
-                                                                    if (currentClass != null && functionStack.isEmpty()) {
-                                                                        ((ArraySymbolTableEntry) currentClass.getClassAttributes()).add(scopedEntry);
-                                                                    }
-                                                                }
-                                                            }
+                                                            registerDeclaredVariables((Token) $2.obj, (ArraySymbolTableEntry) $3.obj, "COMPTIME");
                                                             printValidStructure($1.obj, "Declaracion de variable en tiempo de compilacion"); 
-                                                            }
+                                                        }
     | EXTENDS variables_list ';'                        {
                                                             registerInheritance((Token) $1.obj, (ArraySymbolTableEntry) $2.obj);
                                                             printValidStructure($1.obj, "Declaracion de herencia (EXTENDS)");
@@ -192,9 +130,14 @@ declarative_sentence
     | func_declaration ';'                              {   blockEndMissing = false; printValidStructure($1.obj, "Declaracion de funcion"); }
     | class_declaration ';'                             {   blockEndMissing = false; printValidStructure($1.obj, "Declaracion de clase"); }
     /*Errores*/
-    | type variables_list error                         { reportErrorInLine( $1.obj," Falta de ';' al final de la sentencia."); }
+    | type variables_list error                         { registerDeclaredVariables((Token) $1.obj, (ArraySymbolTableEntry) $2.obj, "variable"); reportErrorInLine( $1.obj," Falta de ';' al final de la sentencia."); }
+    | type variables_list '=' expression ';'            { registerDeclaredVariables((Token) $1.obj, (ArraySymbolTableEntry) $2.obj, "variable"); reportErrorInLine( $1.obj," No se permite inicializar variables en su declaracion."); }
+    | type variables_list '=' error ';'                 { registerDeclaredVariables((Token) $1.obj, (ArraySymbolTableEntry) $2.obj, "variable"); reportErrorInLine( $1.obj," No se permite inicializar variables en su declaracion."); yyerrflag = 0; }
+    | type variables_list ASSIG expression ';'          { registerDeclaredVariables((Token) $1.obj, (ArraySymbolTableEntry) $2.obj, "variable"); reportErrorInLine( $1.obj," No se permite inicializar variables en su declaracion."); }
+    | type variables_list ASSIG error ';'               { registerDeclaredVariables((Token) $1.obj, (ArraySymbolTableEntry) $2.obj, "variable"); reportErrorInLine( $1.obj," No se permite inicializar variables en su declaracion."); yyerrflag = 0; }
     | primitive_type ';'                                { reportErrorInLine( $1.obj," Falta de variables en la declaracion."); }
-    | COMPTIME primitive_type variables_list error      { reportErrorInLine( $1.obj," Falta de ';' al final de la sentencia."); }
+    | primitive_type error ';'                          { reportErrorInLine( $1.obj," Identificador invalido en la declaracion de variables."); yyerrflag = 0; }
+    | COMPTIME primitive_type variables_list error      { registerDeclaredVariables((Token) $2.obj, (ArraySymbolTableEntry) $3.obj, "COMPTIME"); reportErrorInLine( $1.obj," Falta de ';' al final de la sentencia."); }
     | COMPTIME primitive_type ';'                       { reportErrorInLine( $1.obj," Falta de variables en sentencia COMPTIME."); }
     | COMPTIME variables_list ';'                       { reportErrorInLine( $1.obj," Falta de tipo en la declaracion de variables en tiempo de compilacion (COMPTIME).");}
     | COMPTIME ';'                                      { reportErrorInLine( $1.obj," Falta de tipo y variables en sentencia COMPTIME.");}
@@ -259,7 +202,7 @@ func_declaration
     | func_name '(' ')' declarative_sentences BEGIN exe_sentences END                                   { reportErrorInLine( $1.obj," Falta de parametros formales en la declaracion de la funcion."); closeFunction(); }
     | func_name formal_parameters ')' declarative_sentences BEGIN exe_sentences END                     { reportErrorInLine( $1.obj," Falta el '(' en los parametros de la funcion."); closeFunction(); }
     | func_name '(' formal_parameters ';' declarative_sentences BEGIN exe_sentences END                 { reportErrorInLine( $1.obj," Falta el ')' en los parametros de la funcion."); closeFunction(); }
-    | func_header declarative_sentences exe_sentences END                                               { reportErrorInLine( $1.obj," Falta del delimitador 'BEGIN' de la funcion."); closeFunction(); }
+    | func_header declarative_sentences no_begin_exe_sentences END                                      { reportErrorInLine( $1.obj," Falta del delimitador 'BEGIN' de la funcion."); closeFunction(); }
     | func_header declarative_sentences BEGIN exe_sentences error                                       { reportErrorInLine( $1.obj," Falta del delimitador 'END' de la funcion."); blockEndMissing = true; closeFunction(); }
     ;
 
@@ -347,6 +290,28 @@ expression_list
 
 exe_sentences
     : exe_sentences exe_sentence                        {
+                                                            Block block_exe = (Block) $1.obj;
+                                                            Node sentence = NodeCast($2.obj);
+                                                            if (sentence != null) {
+                                                                block_exe.addSentence(sentence);
+                                                            }
+                                                            $$ = new ParserVal(block_exe);
+                                                        }
+    | exe_sentence                                      {
+                                                            Block block_exe = new Block();
+                                                            Node sentence = NodeCast($1.obj);
+                                                            if (sentence != null) {
+                                                                block_exe.addSentence(sentence);
+                                                            }
+                                                            $$ = new ParserVal(block_exe);
+                                                        }
+    /*Errores*/
+    | exe_sentences declarative_sentence                { reportErrorInLine( $2.obj," No se permiten sentencias declarativas dentro del bloque de sentencias ejecutables."); $$ = $1; }
+    | declarative_sentence                              { reportErrorInLine( $1.obj," No se permiten sentencias declarativas dentro del bloque de sentencias ejecutables."); $$ = new ParserVal(new Block()); }
+    ;
+
+no_begin_exe_sentences
+    : no_begin_exe_sentences exe_sentence               {
                                                             Block block_exe = (Block) $1.obj;
                                                             Node sentence = NodeCast($2.obj);
                                                             if (sentence != null) {
@@ -891,6 +856,51 @@ private void printValidStructure(Object symbolObj, String structureName) {
 /* =========================================================================
  * SECCIÓN B: SEMÁNTICA DE CLASES, HERENCIA Y OBJETOS (Temas 25, 29, 30)
  * ========================================================================= */
+
+// Registra en la TS las variables o atributos de clase declarados en una sentencia declarativa
+private void registerDeclaredVariables(Token typeToken, ArraySymbolTableEntry varList, String use) {
+    if (typeToken == null || varList == null) {
+        return;
+    }
+    String typeName = typeToken.getLexeme();
+
+    // Validacion de tipo del usuario (clases): Si no es primitivo, DEBE estar declarado y visible como clase en el ambito actual
+    boolean isPrimitive = typeName.equals("USHORTINT") || typeName.equals("DOUBLEF");
+    if (!isPrimitive) {
+        SymbolTableEntry classEntry = SymbolTable.checkScope(typeName, scope);
+        SymbolTable.releaseRawEntry(typeName);
+        if (classEntry == null || !"nombre de clase".equals(classEntry.getUse())) {
+            reportSemanticError(typeToken, "El tipo '" + typeName + "' no es un tipo válido o no está declarado.");
+            return;
+        }
+        classEntry.incrementRef();
+        typeName = classEntry.getLexeme();
+    }
+
+    for (SymbolTableEntry originalEntry : varList) {
+        if (originalEntry == null) {
+            continue;
+        }
+        String originalName = originalEntry.getLexeme();
+
+        if (originalEntry.getType() != null || scope.isLocal(originalName)) {
+            registerSemanticError("La variable '" + originalName + "' ya ha sido declarada anteriormente.");
+        } else {
+            String scopeName = scope.mangling(originalName);
+
+            SymbolTableEntry scopedEntry = new SymbolTableEntry(scopeName, typeName);
+            scopedEntry.setUse(use);
+
+            SymbolTable.putEntry(scopeName, scopedEntry);
+            SymbolTable.releaseRawEntry(originalName);
+
+            // Si la declaracion esta directamente dentro de una clase (no dentro de un metodo), es un atributo de esa clase
+            if (currentClass != null && functionStack.isEmpty()) {
+                ((ArraySymbolTableEntry) currentClass.getClassAttributes()).add(scopedEntry);
+            }
+        }
+    }
+}
 
 // Abre la declaracion de una clase, registra su entrada con name mangling en la TS y abre su propio ambito
 private ParserVal openClass(Token idToken) {
