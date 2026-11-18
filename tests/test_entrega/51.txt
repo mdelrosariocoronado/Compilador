@@ -1,0 +1,42 @@
+test_asm_fpu
+
+DOUBLEF FUNCTION f_doble(DOUBLEF a)
+BEGIN
+    RET (a * 2.0);
+END;
+
+DOUBLEF FUNCTION f_mitad(DOUBLEF b)
+BEGIN
+    RET (b / 2.0);
+END;
+
+CLASS c_mat
+BEGIN
+    DOUBLEF estado;
+
+    DOUBLEF FUNCTION combinar(DOUBLEF m1, DOUBLEF m2)
+    BEGIN
+        RET (m1 * 3.0 - m2);
+    END;
+END;
+
+c_mat obj;
+DOUBLEF res;
+
+BEGIN
+    POUT(' INVOCACIONES ANIDADAS EN FPU x87 ');
+
+    {{ f_doble(4.0)=8.0, f_mitad(10.0)=5.0 -> combinar(8.0, 5.0)=19.0 -> +5.0 = 24.0 }}
+    res := obj.combinar(f_doble(4.0), f_mitad(10.0)) + 5.0;
+    POUT('Expresion 1 (esperado 24.0):');
+    POUT(res);
+
+    {{ f_mitad(6.0)=3.0, f_doble(1.5)=3.0 -> combinar(3.0, 3.0)=6.0 -> f_doble(6.0)=12.0 -> -4.0 = 8.0 }}
+    res := f_doble(obj.combinar(f_mitad(6.0), f_doble(1.5))) - f_mitad(8.0);
+    POUT('Expresion 2 profundamente anidada (esperado 8.0):');
+    POUT(res);
+
+    IF (obj.combinar(f_doble(2.0), 2.0) == f_doble(5.0))
+        POUT('OK comparacion FPU anidada: 10.0 == 10.0');
+    END_IF;
+END;

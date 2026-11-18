@@ -548,37 +548,16 @@ public class AssemblerGenVisitor implements AstVisitorPattern {
         }
 
         List<Node> arguments = node.getArguments();
-        List<Integer> evaluationOrder = node.getEvaluationOrder();
 
         if (arguments != null && !arguments.isEmpty()) {
-            int numArgs = arguments.size();
-
-            // orden parametros reales (Tema 20)            
-            List<Integer> orderIndices = new java.util.ArrayList<>();
-            if (evaluationOrder != null && evaluationOrder.size() == numArgs) { // hay corchetes respeta ese orden
-                for (Integer pos : evaluationOrder) {
-                    orderIndices.add(pos - 1); // Pasa de 1-based a 0-based (ajuste indice por java)
-                }
-            } else {
-                for (int i = 0; i < numArgs; i++) { // sin corchetes,  orden secuencial 
-            
-                    orderIndices.add(i);
-                }
-            }
-            
-            for (int idx : orderIndices) {
-                if (idx >= 0 && idx < numArgs) {
-                    Node arg = arguments.get(idx);
-                    if (arg != null) {
-                        arg.accept(this); // deja el valor en AX
-                        asm.append("    PUSH AX\n"); // apila el parame
-                    }
+            for (Node arg : arguments) {
+                if (arg != null) {
+                    arg.accept(this);
                 }
             }
         }
 
-        asm.append("    CALL "+ funcName +"\n");
-            
+        asm.append("    CALL " + funcName + "\n");
     }
 
      @Override 

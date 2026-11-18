@@ -1,0 +1,29 @@
+test_asm_comptime
+
+COMPTIME USHORTINT comp_u1, comp_u2, comp_u3;
+COMPTIME DOUBLEF comp_d1, comp_d2, comp_d3;
+USHORTINT x, z;
+DOUBLEF y;
+
+BEGIN
+    comp_u1 := 5$us;
+    comp_u2 := 10$us;
+    comp_u3 := comp_u1 + comp_u2 * 2$us;
+
+    comp_d1 := 8.5;
+    comp_d2 := 4.0;
+    comp_d3 := comp_d1 + comp_d2 / 2.0;
+
+    {{ En .CODE solo debe haber carga directa de constantes (25, 10 y 6.25) sin ADD/MUL/FADD/FDIV }}
+    x := comp_u3;
+    z := comp_u1 * 3$us - 5$us;
+    y := comp_d3;
+
+    POUT(' VERIFICACION COMPTIME SIN CODIGO RUNTIME ');
+    POUT('x desde comp_u3 (esperado 25):');
+    POUT(x);
+    POUT('z desde expresion comptime (esperado 10):');
+    POUT(z);
+    POUT('y desde comp_d3 (esperado 10.5):');
+    POUT(y);
+END;

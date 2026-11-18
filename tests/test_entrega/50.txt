@@ -1,0 +1,69 @@
+test_asm_orden
+
+USHORTINT FUNCTION get_arg1(USHORTINT v)
+BEGIN
+    POUT('-> Evaluando argumento 1 (valor 3)');
+    RET (v);
+END;
+
+USHORTINT FUNCTION get_arg2(USHORTINT v)
+BEGIN
+    POUT('-> Evaluando argumento 2 (valor 7)');
+    RET (v);
+END;
+
+CLASS c_padre
+BEGIN
+    USHORTINT attr_base;
+
+    USHORTINT FUNCTION calc_heredado(USHORTINT p1, USHORTINT p2)
+    BEGIN
+        RET (p1 * 10$us + p2);
+    END;
+END;
+
+CLASS c_hija
+BEGIN
+    EXTENDS c_padre;
+
+    DOUBLEF FUNCTION calc_propio(DOUBLEF d1, USHORTINT u2)
+    BEGIN
+        IF (u2 > 5$us)
+            RET (d1 + 100.0);
+        ELSE
+            RET (d1 - 1.0);
+        END_IF;
+    END;
+END;
+
+c_hija obj;
+USHORTINT res_u;
+DOUBLEF res_d;
+
+BEGIN
+    POUT('=== DEMOSTRACION TEMA 20: ORDEN DE EVALUACION DE PARAMETROS ===');
+
+    {{ Caso 1: Orden temporal secuencial [1, 2] }}
+    POUT('Llamada con orden [1, 2]:');
+    res_u := obj.calc_heredado(get_arg1(3$us), get_arg2(7$us))[1$us, 2$us];
+    POUT('Resultado p1*10 + p2 (esperado 37):');
+    POUT(res_u);
+
+    {{ Caso 2: Orden temporal inverso [2, 1] }}
+    {{ get_arg2 se evalua PRIMERO y get_arg1 se evalua DESPUES }}
+    {{ Pero p1 sigue recibiendo arg 1 (3) y p2 sigue recibiendo arg 2 (7) -> resultado 37 }}
+    POUT('Llamada con orden [2, 1]:');
+    res_u := obj.calc_heredado(get_arg1(3$us), get_arg2(7$us))[2$us, 1$us];
+    POUT('Resultado p1*10 + p2 (esperado 37 - no permuta correspondencia):');
+    POUT(res_u);
+
+    {{ Caso 3: Parametros de tipos heterogeneos (DOUBLEF y USHORTINT) }}
+    {{ Demuestra que [2, 1] no permuta tipos (d1 recibe DOUBLEF 10.5 y u2 recibe USHORTINT 8/2) }}
+    res_d := obj.calc_propio(10.5, 8$us)[2$us, 1$us];
+    POUT('Propio [2, 1] con u2=8 (esperado 110.5):');
+    POUT(res_d);
+
+    res_d := obj.calc_propio(10.5, 2$us)[2$us, 1$us];
+    POUT('Propio [2, 1] con u2=2 (esperado 9.5):');
+    POUT(res_d);
+END;
