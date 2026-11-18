@@ -1,0 +1,34 @@
+test_pos_comptime
+
+CLASS c_datos
+BEGIN
+    USHORTINT attr_us;
+    DOUBLEF attr_df;
+END;
+
+c_datos obj;
+COMPTIME USHORTINT idx_cero, idx_uno, idx_fuera;
+USHORTINT idx_comun, res_us;
+DOUBLEF res_df;
+
+BEGIN
+    {{ Casos validos: indexacion posicional con variables COMPTIME }}
+    idx_cero := 0$us;
+    idx_uno := idx_cero + 1$us;
+
+    obj[idx_cero] = 25$us;
+    obj[idx_uno] = 4.5;
+
+    res_us := obj[idx_cero];
+    res_df := obj[idx_uno];
+
+    {{ Casos invalidos: variable comun como indice, incompatibilidad de tipo resuelto y fuera de rango }}
+    idx_comun := 0$us;
+    obj[idx_comun] = 10$us;
+    res_us := obj[idx_comun];
+
+    res_us := obj[idx_uno];
+
+    idx_fuera := 2$us;
+    res_us := obj[idx_fuera];
+END;
