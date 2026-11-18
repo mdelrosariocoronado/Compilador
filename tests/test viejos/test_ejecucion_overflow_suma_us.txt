@@ -17,10 +17,10 @@ y := 150$us;
 z := x + y; 
 POUT('Valor de z valido:');
 POUT( z );
-{{ }}
 
+POUT('Valor de no z valido que da overflow, supera los 255: ');
 y := 250$us;
 z := x + y; 
+POUT( z );
 
-POUT('Valor de no z valido que da overflow, supera los 255:');
 end;

@@ -1,0 +1,18 @@
+pruebas_assembler
+
+ushortint a;
+
+BEGIN
+
+
+    POUT('Prueba TOUS valido (3.0d0)');
+    a := tous(3.0d0);
+    POUT('Valor convertido de a:');
+    POUT(a);
+
+
+    POUT('TOUS negativo (-5.0d0) ERROR ');
+    a := tous(-5.0d0);
+
+
+END;

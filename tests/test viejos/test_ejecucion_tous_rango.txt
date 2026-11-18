@@ -1,0 +1,16 @@
+pruebas_assembler
+
+ushortint a;
+
+BEGIN
+
+{{descomentar para cada prueba individual }}
+
+    POUT('TOUS mayor a 255 (300.0d0) ');
+    
+        {{ Error en tiempo de ejecucion: Perdida de informacion en conversion de punto flotante a entero.}}
+
+    a := tous(300.0d0); 
+    
+
+END;

@@ -1,0 +1,121 @@
+pruebas_assembler
+
+ushortint  numero, a, b, c, d, suma;
+
+doublef w, x,y,z;
+
+begin
+
+a:= 0$us;
+b:= 1$us;
+c := 2$us;
+
+
+pout('Inicio de pruebas @#\n %');
+
+pout('Salida de USHORTINT');
+numero:= 1$us;
+pout(numero);
+
+
+pout('Salida de DOUBLEF');
+x := 3.1415d0;
+POUT(x);
+POUT(2.5d2);
+
+
+if (a-b> c+1$us)
+    begin
+        a := b + c;
+
+        pout('Salida de if-1 then con (a-b> c+1$us)');
+        pout(a);
+    end;
+else
+    begin
+        a := b - c;
+        pout('Salida de if-else-1:');
+        pout(a);
+    end;
+end_if;
+
+
+x := 1.0;
+y := 2.50d5;
+
+
+if (x == 1.0)
+    begin
+        y := -1.0;
+        pout('Salida de if-2 then con (x == 1.0)');
+        pout('x es: ');
+        pout(x);
+        pout('y ahora es: ');
+        pout(y);
+    end;
+end_if;
+
+a:= 1$us;
+
+REPEAT 
+    begin
+
+        pout('RepeatWhile-1: a == 5$us');
+        pout('a es: ');
+
+        pout(a);
+        a:= a + 1$us;
+        x:= 2.50d5;
+        pout('x es: ');
+        pout(x);
+        pout('y ahora es: ');
+        pout(y);
+    end;
+WHILE ( a <= 5$us )   ;
+
+
+REPEAT 
+    BEGIN
+        POUT('Mensaje dentro de repear-while');
+        suma := a = b = 204$us;
+    END;
+WHILE ( a < b )   ;
+
+
+
+if (x != -300.0d-10)
+    begin
+        a := 10$us;
+        POUT(a);
+    end;
+else
+    begin
+        a := 20$us;
+        POUT(a);
+    end;
+end_if;
+
+
+{{ Operaciones con USHORTINT (Registros CPU AX, BX...) }}
+a := 10$us + 5$us;
+b := a - 2$us;
+c := a * 2$us;
+d := a / 2$us;
+
+{{ Operaciones con DOUBLEF (Pila de la FPU ST(0), ST(1)...) }}
+x := 10.5d0 + 2.5d0;
+y := x - 1.0d0;
+z := x * 2.0d0;
+w := x / 2.0d0;
+
+{{ Conversión explícita TOUS (DOUBLEF a USHORTINT - Tema 34) }}
+a := tous(x);
+b := tous(10.8d0 + 2.2d0);
+
+{{ Asignación en expresiones (Tema 18) }}
+a := b = 5$us;
+
+
+
+pout(numero);
+end;

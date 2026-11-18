@@ -6,6 +6,10 @@ doublef w, x,y,z;
 
 begin
 
+a:= 0$us;
+b:= 1$us;
+c := 2$us;
+
 
 pout('Inicio de pruebas @#\n %');
 

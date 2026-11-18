@@ -1,0 +1,26 @@
+pruebas_assembler
+
+
+ushortint x,y, z, a,b;
+
+begin
+a:= 10$us;
+b:= 20$us;
+a:= a+b;
+
+
+POUT('Valor de a valido:');
+POUT( a );
+
+x := 100$us;
+y := 150$us;
+z := x + y; 
+POUT('Valor de z valido:');
+POUT( z );
+
+POUT('Valor de no z valido que da overflow, supera los 255: ');
+y := 250$us;
+z := x + y; 
+POUT( z );
+
+end;
