@@ -94,7 +94,7 @@ public class STData {
 
                     // total sumando los atributos de la clase (2 bytes por USHORTINT, 8 bytes por DOUBLEF)
                     int sizeInBytes = SymbolTable.getSizeBytesClass(type); //obtener bytes de clases
-                    data.append("    ").append(mangled).append(" DB ").append(sizeInBytes).append(" DUP(0)\n");
+                    data.append("    " + mangled + " DB " + sizeInBytes + " DUP(0)\n");
                 }
             }
         }
