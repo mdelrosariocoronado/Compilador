@@ -201,6 +201,83 @@ public class SymbolTable {
         return true;
     }
 
+    private static String formatEntryAttributes(SymbolTableEntry entry) {
+        if (!"nombre de clase".equals(entry.getUse())) {
+            return entry.toString().contains("Atributos: ") 
+                    ? entry.toString().split("Atributos: ", 2)[1] 
+                    : "{}";
+        }
+
+        String indent = String.format("%-25s | %-6s | ", "", "");
+        StringBuilder sb = new StringBuilder();
+
+        sb.append("{uso=nombre de clase, tipo=").append(entry.getType());
+        sb.append(", hereda de=").append(entry.getInheritsFrom() != null ? entry.getInheritsFrom().toString() : "[]");
+
+        // Métodos de clase
+        @SuppressWarnings("unchecked")
+        Map<String, SymbolTableEntry> methods = (Map<String, SymbolTableEntry>) entry.getClassMethods();
+        if (methods == null || methods.isEmpty()) {
+            sb.append("\n").append(indent).append("  metodos de clase={}");
+        } else {
+            sb.append("\n").append(indent).append("  metodos de clase={\n");
+            List<String> methodNames = new ArrayList<>(methods.keySet());
+            for (int i = 0; i < methodNames.size(); i++) {
+                boolean isLast = (i == methodNames.size() - 1);
+                String branch = isLast ? "└─ " : "├─ ";
+                sb.append(indent).append("    ").append(branch).append(methodNames.get(i));
+                if (isLast) {
+                    sb.append("}");
+                } else {
+                    sb.append("\n");
+                }
+            }
+        }
+
+        // Atributos de clase
+        @SuppressWarnings("unchecked")
+        List<SymbolTableEntry> attrs = (List<SymbolTableEntry>) entry.getClassAttributes();
+        if (attrs == null || attrs.isEmpty()) {
+            sb.append("\n").append(indent).append("  atributos de clase=[]}");
+        } else {
+            sb.append("\n").append(indent).append("  atributos de clase=[\n");
+            for (int i = 0; i < attrs.size(); i++) {
+                SymbolTableEntry attr = attrs.get(i);
+                boolean isLastAttr = (i == attrs.size() - 1);
+
+                String lexemeBranch = isLastAttr ? "└─ " : "├─ ";
+                sb.append(indent).append("    ").append(lexemeBranch).append("Lexema: '").append(attr.getLexeme().trim()).append("'\n");
+
+                String attrPrefix = isLastAttr ? "                 " : "    ├─          ";
+                sb.append(indent).append(attrPrefix).append("└─ Atributos: {\n");
+
+                String propPrefix = isLastAttr ? "                     " : "    ├─              ";
+
+                Map<String, Object> attrMap = attr.getAttributes();
+                if (attrMap != null && !attrMap.isEmpty()) {
+                    List<Map.Entry<String, Object>> entries = new ArrayList<>(attrMap.entrySet());
+                    for (int j = 0; j < entries.size(); j++) {
+                        Map.Entry<String, Object> e = entries.get(j);
+                        boolean isLastProp = (j == entries.size() - 1);
+                        String propBranch = isLastProp ? "└─ " : "├─ ";
+                        sb.append(indent).append(propPrefix).append(propBranch)
+                          .append(e.getKey()).append("=").append(e.getValue());
+                        if (isLastProp) {
+                            sb.append("}\n");
+                        } else {
+                            sb.append(",\n");
+                        }
+                    }
+                } else {
+                    sb.append(indent).append(propPrefix).append("└─ }\n");
+                }
+            }
+            sb.append(indent).append("]}");
+        }
+
+        return sb.toString();
+    }
+
     public static void printTableContents() {
         if (table.isEmpty()) {
             System.out.println("La Tabla de Símbolos está vacía.");
@@ -212,11 +289,10 @@ public class SymbolTable {
         System.out.println("--------------------------------------------------------------------------------------------------");
         
         for (SymbolTableEntry entry : table.values()) {
-            // Se usa límite 2 en split para cortar solo en el primer "Atributos: " y no truncar entradas anidadas (como métodos o parámetros)
             System.out.printf("%-25s | %-6d | %s%n", 
                     entry.getLexeme(), 
                     entry.getRefCount(), 
-                    (entry.toString().contains("Atributos: ") ? entry.toString().split("Atributos: ", 2)[1] : "{}"));
+                    formatEntryAttributes(entry));
         }
         System.out.println("--------------------------------------------------------------------------------------------------");
     }
