@@ -40,7 +40,7 @@ public class AssemblerGenVisitor implements AstVisitorPattern {
             generateRepeatWhile(node);
         } else if ("IF".equalsIgnoreCase(op)){
             generateIf(node);
-        } else if (":=".equalsIgnoreCase(op) || "=".equals(op)){
+        } else if (":=".equalsIgnoreCase(op) || "=".equals(op) || "Asignacion en expresion".equalsIgnoreCase(op)){
             generateAssig(node);
             return;
         } else if (".".equals(op)) {  // llamar metodos de clases (obj.metodo)
