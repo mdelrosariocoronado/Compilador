@@ -9,15 +9,12 @@ import tables.SymbolTable;
 
 public class AssemblerGenVisitor implements AstVisitorPattern {
     //usamos ASTvisitor aca para recorrer el arbol ast, generando las instrucciones que van a AsmFinal
-
-    private RegisterManagement regManager;
+    
     private JumpLabels labelManager;
-
     private AsmFinal asm;
 
     public AssemblerGenVisitor (AsmFinal asm){
         this.asm = asm;
-        this.regManager = new RegisterManagement();
         this.labelManager = new JumpLabels();
     }
 
@@ -169,7 +166,7 @@ public class AssemblerGenVisitor implements AstVisitorPattern {
         String jumpFalse = getJumpFalse(op);
 
     
-        asm.append("    ").append(jumpFalse).append(" ").append(elseLabel).append("\n");
+        asm.append("    " + jumpFalse + " " + elseLabel + "\n");
 
         Node bodyNode = node.getRight(); 
         Node thenNode = null;
@@ -193,9 +190,9 @@ public class AssemblerGenVisitor implements AstVisitorPattern {
             blockThenReal.accept(this);
         }
 
-        asm.append("    JMP ").append(endLabel).append("\n");
+        asm.append("    JMP " + endLabel + "\n");
 
-        asm.append(elseLabel).append(":\n");
+        asm.append(elseLabel + ":\n");
 
         if (elseNode != null) {
             Node blockElseReal = elseNode;
@@ -207,7 +204,7 @@ public class AssemblerGenVisitor implements AstVisitorPattern {
             }
         }
 
-        asm.append(endLabel).append(":\n");
+        asm.append(endLabel + ":\n");
     }   
 
 
