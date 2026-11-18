@@ -1,0 +1,43 @@
+test_ret
+
+CLASS ca
+BEGIN
+    USHORTINT a1;
+END;
+
+CLASS cb
+BEGIN
+    USHORTINT b1;
+END;
+
+CLASS cdif
+BEGIN
+    DOUBLEF d1;
+END;
+
+USHORTINT FUNCTION ok_entero(USHORTINT x)
+BEGIN
+    RET (x + 1$us);
+END;
+
+ca FUNCTION ok_clase(cb obj_b)
+BEGIN
+    RET (obj_b);
+END;
+
+USHORTINT FUNCTION err_tipo_primitivo(USHORTINT x)
+BEGIN
+    RET (2.5);
+END;
+
+ca FUNCTION err_tipo_clase(cdif obj_dif)
+BEGIN
+    RET (obj_dif);
+END;
+
+USHORTINT n;
+
+BEGIN
+    n := ok_entero(3$us);
+    RET (n);
+END;

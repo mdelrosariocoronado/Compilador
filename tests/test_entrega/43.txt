@@ -1,0 +1,21 @@
+tous_semantico
+
+USHORTINT a,b;
+
+doublef f;
+
+
+BEGIN
+    a := 10$us;
+    b := 20$us;
+    f := 3.14d0;
+
+    a := f;
+    a := b + f;
+    if (a == f)
+        POUT('Error con tous y tipos');
+    end_if;
+    
+
+    a := tous(f);
+END;

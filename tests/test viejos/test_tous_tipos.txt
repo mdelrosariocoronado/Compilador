@@ -12,9 +12,10 @@ BEGIN
 
     a := f;
     a := b + f;
-    if (a == f) {{
-        POUT('Error');
-    }}
+    if (a == f)
+        POUT('Error con tous y tipos');
+    end_if;
+    
 
     a := tous(f);
 END;
