@@ -40,13 +40,13 @@ public class AssemblerGenVisitor implements AstVisitorPattern {
             generateRepeatWhile(node);
         } else if ("IF".equalsIgnoreCase(op)){
             generateIf(node);
-        } else if (":=".equalsIgnoreCase(op)){
+        } else if (":=".equalsIgnoreCase(op) || "=".equals(op)){
             generateAssig(node);
-        } else if (".".equals(node.getLexeme())) { // llamar metodos de clases (obj.metodo)
-            if (node.getRight() != null) {
-                node.getRight().accept(this); 
-            }
             return;
+        } else if (".".equals(op)) {  // llamar metodos de clases (obj.metodo)
+            generateMethodCall(node);
+        } else if ("[]".equals(op)){
+            generateAttributes(node);
         } else if ("+".equals(op) || "-".equals(op) || "*".equals(op) || "/".equals(op) ||
             "==".equals(op) || "!=".equals(op) || "<".equals(op) || "<=".equals(op) || 
             ">".equals(op)  || ">=".equals(op))
@@ -58,6 +58,49 @@ public class AssemblerGenVisitor implements AstVisitorPattern {
             }
         }   
         
+    }
+
+    public void generateAttributes(Operation node){
+        Leaf objLeaf = (Leaf) node.getLeft();
+        Node offsetNode = node.getRight();
+        String mangled_name = getMangledName(objLeaf);
+
+        if (offsetNode instanceof Leaf) {
+    
+            String lex = ((Leaf) offsetNode).getLexeme();
+            if (lex.contains("$")) {
+                lex = lex.substring(0, lex.indexOf('$')); 
+            }
+            int pos = Integer.parseInt(lex);
+
+            int bytesOffset = "DOUBLEF".equalsIgnoreCase(node.getType()) ? pos * 8 : pos * 2;
+
+            if ("DOUBLEF".equalsIgnoreCase(node.getType())) {
+                asm.append("    FLD qword ptr ["+ mangled_name +" + " + bytesOffset +"]\n");
+            } else {
+                asm.append("    MOV AX, word ptr [" + mangled_name + " + " + bytesOffset + "]\n");
+            }
+        }
+        return;
+
+    }
+
+    public void generateMethodCall(Operation node){
+        //llamada a metodo 
+        if (node.getRight() instanceof FuncCall || node.getRight() instanceof Operation) {
+            node.getRight().accept(this);
+        } else if (node.getRight() instanceof Leaf) {
+            // acceso a atributo
+            Leaf objLeaf = (Leaf) node.getLeft();
+            String mangled_obj = getMangledName(objLeaf); 
+            
+            if ("DOUBLEF".equalsIgnoreCase(node.getType())) {
+                asm.append("    FLD qword ptr [" + mangled_obj + "]\n"); //coprocesador
+            } else {
+                asm.append("    MOV AX, word ptr [" + mangled_obj + "]\n"); //registros
+            }
+        }
+        return;
     }
 
 
@@ -103,66 +146,69 @@ public class AssemblerGenVisitor implements AstVisitorPattern {
         case ">=": return "JAE";  
         default:   return "JNE";
         }
-    }
-public void generateIf(Operation node) {
-    String elseLabel = labelManager.newLabel();
-    String endLabel = labelManager.newLabel();
 
-
-    Node condReal = node.getLeft();
-    if (condReal instanceof UnaryOp && "condicion".equalsIgnoreCase(condReal.getLexeme())) {
-        condReal = ((UnaryOp) condReal).getChild();
-    }
-
-    if (condReal != null) {
-        condReal.accept(this); 
     }
 
     
-    String op = (condReal instanceof Operation) ? condReal.getLexeme() : "==";
-    String jumpFalse = getJumpFalse(op);
+    public void generateIf(Operation node) {
+        String elseLabel = labelManager.newLabel();
+        String endLabel = labelManager.newLabel();
 
-   
-    asm.append("    ").append(jumpFalse).append(" ").append(elseLabel).append("\n");
 
-    Node bodyNode = node.getRight(); 
-    Node thenNode = null;
-    Node elseNode = null;
+        Node condReal = node.getLeft();
+        if (condReal instanceof UnaryOp && "condicion".equalsIgnoreCase(condReal.getLexeme())) {
+            condReal = ((UnaryOp) condReal).getChild();
+        }
 
-    if (bodyNode instanceof Operation && "cuerpo".equalsIgnoreCase(bodyNode.getLexeme())) {
-        thenNode = ((Operation) bodyNode).getLeft(); 
-        elseNode = ((Operation) bodyNode).getRight();
-    } else {
-        thenNode = bodyNode;
-    }
+        if (condReal != null) {
+            condReal.accept(this); 
+        }
 
-   
-    Node blockThenReal = thenNode;
-    if (thenNode instanceof UnaryOp && "then".equalsIgnoreCase(thenNode.getLexeme())) {
-        blockThenReal = ((UnaryOp) thenNode).getChild();
-    }
+        
+        String op = (condReal instanceof Operation) ? condReal.getLexeme() : "==";
+        String jumpFalse = getJumpFalse(op);
 
     
-    if (blockThenReal != null) {
-        blockThenReal.accept(this);
-    }
+        asm.append("    ").append(jumpFalse).append(" ").append(elseLabel).append("\n");
 
-    asm.append("    JMP ").append(endLabel).append("\n");
+        Node bodyNode = node.getRight(); 
+        Node thenNode = null;
+        Node elseNode = null;
 
-    asm.append(elseLabel).append(":\n");
-
-    if (elseNode != null) {
-        Node blockElseReal = elseNode;
-        if (elseNode instanceof UnaryOp && "else".equalsIgnoreCase(elseNode.getLexeme())) {
-            blockElseReal = ((UnaryOp) elseNode).getChild();
+        if (bodyNode instanceof Operation && "cuerpo".equalsIgnoreCase(bodyNode.getLexeme())) {
+            thenNode = ((Operation) bodyNode).getLeft(); 
+            elseNode = ((Operation) bodyNode).getRight();
+        } else {
+            thenNode = bodyNode;
         }
-        if (blockElseReal != null) {
-            blockElseReal.accept(this);
-        }
-    }
 
-    asm.append(endLabel).append(":\n");
-}   
+   
+        Node blockThenReal = thenNode;
+        if (thenNode instanceof UnaryOp && "then".equalsIgnoreCase(thenNode.getLexeme())) {
+            blockThenReal = ((UnaryOp) thenNode).getChild();
+        }
+
+        
+        if (blockThenReal != null) {
+            blockThenReal.accept(this);
+        }
+
+        asm.append("    JMP ").append(endLabel).append("\n");
+
+        asm.append(elseLabel).append(":\n");
+
+        if (elseNode != null) {
+            Node blockElseReal = elseNode;
+            if (elseNode instanceof UnaryOp && "else".equalsIgnoreCase(elseNode.getLexeme())) {
+                blockElseReal = ((UnaryOp) elseNode).getChild();
+            }
+            if (blockElseReal != null) {
+                blockElseReal.accept(this);
+            }
+        }
+
+        asm.append(endLabel).append(":\n");
+    }   
 
 
     private String getJumpFalse(String op) {
@@ -177,44 +223,116 @@ public void generateIf(Operation node) {
         }
     }
 
+    public void generateAssig(Operation node) {
+        Node left = node.getLeft();
+        Node right = node.getRight();
 
-    public void generateAssig( Operation node){
-        if( node.getRight() != null){
-            node.getRight().accept(this);
+        System.out.println("Asignacion -> Left Lexeme: '" + (left != null ? left.getLexeme() : "null") + "' Class: " + (left != null ? left.getClass().getSimpleName() : "null"));
+
+
+        if (right instanceof Leaf) {
+            Leaf rightLeaf = (Leaf) right; // guardar en regs el result
+            String val = getMangledName(rightLeaf); 
+
+            if ("DOUBLEF".equalsIgnoreCase(node.getType())) {
+                asm.append("    FLD " + val + "\n");
+            } else {
+                asm.append("    MOV AX, " + val +"\n");
+            }
+        } else if (right != null) {
+            right.accept(this); //expresion y debe resolverse
         }
 
-        String target = getMangledName(node.getLeft());
-;
-        if (target != null && !target.trim().isEmpty()){
-            if ("DOUBLEF".equalsIgnoreCase(node.getLeft().getType())) {
-                asm.append("    FSTP "+ target + "\n");
+        //guardado en memoria
+        
+        if (left instanceof Operation && "[]".equals(((Operation) left).getLexeme())) { 
+            // acceeso posicional
+            Operation indexNode = (Operation) left;
+            Leaf objLeaf = (Leaf) indexNode.getLeft(); 
+            Node offsetNode = indexNode.getRight();
+
+            String target = getMangledName(objLeaf); 
+
+            
+            int pos = parseOffsetValue(offsetNode);
+            int bytesOffset = "DOUBLEF".equalsIgnoreCase(node.getType()) ? pos * 8 : pos * 2;
+
+            if ("DOUBLEF".equalsIgnoreCase(node.getType())) {
+                asm.append("    FSTP qword ptr [" + target + " + " + bytesOffset +"]\n");
             } else {
-                asm.append("    MOV "+ target+ ", AX\n");
+                asm.append("    MOV word ptr [" + target + " + " + bytesOffset +"], AX\n");
+            }
+            
+        }
+        // acceso por punto a metodos
+        else if (left instanceof Operation && ".".equals(((Operation) left).getLexeme())) {
+            Operation dotNode = (Operation) left;
+            Leaf objLeaf = (Leaf) dotNode.getLeft(); 
+
+            String target = getMangledName(objLeaf); 
+
+            
+            int bytesOffset = 0; 
+
+            if ("DOUBLEF".equalsIgnoreCase(node.getType())) {
+                asm.append("    FSTP qword ptr [" + target + " + " + bytesOffset +"]\n");
+            } else {
+                asm.append("    MOV word ptr [" + target + " + " + bytesOffset +"], AX\n");
             }
         }
-        
+        // variable simple
+        else if (left instanceof Leaf) {
+            String varName = getMangledName((Leaf) left);
+
+            if ("DOUBLEF".equalsIgnoreCase(node.getType())) {
+                asm.append("    FSTP " + varName +"\n");
+            } else {
+                asm.append("    MOV " + varName + ", AX\n");
+            }
+        }
     }
 
     public String getMangledName(Node node) {
         if (node == null || node.getLexeme() == null) return "";
-        String lexeme = node.getLexeme().trim();
         
-        if (lexeme == null) return "";
-        String name = lexeme.trim();
+        String rawLexeme = node.getLexeme().trim();
+        if (rawLexeme.isEmpty()) return "";
 
-        
+        // si ya tiene etiqueta
+        SymbolTableEntry entry = SymbolTable.getEntry(rawLexeme);
+        if (entry != null && entry.getAttribute("asmLabel") != null) {
+            return (String) entry.getAttribute("asmLabel");
+        }
+
+        String cleanLexeme = rawLexeme.replace("$us", "").replace("$US", "")
+                                    .replace("$df", "").replace("$DF", "").trim();
+
+        String name = cleanLexeme;
+
         if (name.startsWith("-")) {
-            name = "_neg_" + name.substring(1);
-        } else if (!name.startsWith("_") && !name.startsWith("@")) {
+            name = "_neg_" + name.substring(1).replace('.', '_');
+        } else {
+            name = name.replace('.', '_');
+        }
+
+        if (!name.startsWith("_") && !name.startsWith("@")) {
             name = "_" + name;
         }
 
-        
-        return name.replace(".", "_")
-                .replace("+", "_")
-                .replace("-", "_")
-                .replace(":", "_")
-                .replace("$", "_");
+        return name;
+    }
+
+    private int parseOffsetValue(Node node) {
+        if (node instanceof Leaf) {
+            String lex = ((Leaf) node).getLexeme();
+            if (lex != null) {
+                if (lex.contains("$")) {
+                    lex = lex.substring(0, lex.indexOf('$'));
+                }
+                return Integer.parseInt(lex.trim());
+            }
+        }
+        return 0;
     }
 
 
@@ -335,10 +453,22 @@ public void generateIf(Operation node) {
     public void visit(FuncCall node){
         if (node == null) return;
 
+        SymbolTableEntry entry = SymbolTable.getEntry(node.getLexeme());
+        String funcName = "";
         
-        String funcName = getMangledName(node);
-        if (funcName == null || funcName.trim().isEmpty()) {
-            funcName = "_" + node.getLexeme();
+         if (entry != null && entry.getAttribute("asmLabel") != null) {
+            funcName = (String) entry.getAttribute("asmLabel");
+        } else {
+            funcName = getMangledName(node);
+            if (funcName == null || funcName.trim().isEmpty()) {
+                funcName = "_" + node.getLexeme();
+            }
+        }
+
+        funcName = funcName.replace(":", "_");
+        
+        if (!funcName.startsWith("_")) {
+            funcName = "_" + funcName;
         }
 
         List<Node> arguments = node.getArguments();
@@ -347,15 +477,14 @@ public void generateIf(Operation node) {
         if (arguments != null && !arguments.isEmpty()) {
             int numArgs = arguments.size();
 
-            // orden parametros reales (Tema 20)
-            
+            // orden parametros reales (Tema 20)            
             List<Integer> orderIndices = new java.util.ArrayList<>();
-            if (evaluationOrder != null && evaluationOrder.size() == numArgs) { // hay corchetes -> ese orden
+            if (evaluationOrder != null && evaluationOrder.size() == numArgs) { // hay corchetes respeta ese orden
                 for (Integer pos : evaluationOrder) {
                     orderIndices.add(pos - 1); // Pasa de 1-based a 0-based (ajuste indice por java)
                 }
             } else {
-                for (int i = 0; i < numArgs; i++) { // Sin corchetes,  orden secuencial 
+                for (int i = 0; i < numArgs; i++) { // sin corchetes,  orden secuencial 
             
                     orderIndices.add(i);
                 }
@@ -409,45 +538,7 @@ public void generateIf(Operation node) {
                 node.getChild().accept(this);
             }
         } else if ( "POUT".equalsIgnoreCase(op)){
-            if (node.getChild()!= null){
-                Node child = node.getChild();
-                String childLexeme = child.getLexeme();
-                
-                SymbolTableEntry entry = SymbolTable.getEntry(childLexeme);
-
-                //buscar en ts
-                if (entry == null && childLexeme !=null) {
-                    for (SymbolTableEntry i : SymbolTable.getAllEntries().values()) {
-                        if (childLexeme.equals(i.getLexeme())) {
-                            entry = i; //devuelve la entrada real de ts
-                            break;
-                        }
-                        
-                    }
-                    
-                }
-
-                String type = (entry != null) ? entry.getType() : child.getType();
-
-                if ("CHAIN".equalsIgnoreCase(type)) {
-                    if (entry != null) {
-                        String label = (String) entry.getAttribute("asmLabel"); //devuelve @cadena1 ..2 .. 3
-                        if (label != null && !label.isEmpty()){
-                            asm.append("    invoke StdOut, addr "+ label +"\n");
-                        }
-                        
-                    }
-                   
-                } else if ("USHORTINT".equalsIgnoreCase(type)){
-                    child.accept(this);
-                    asm.append("    MOVZX EAX, AX\n");
-                    asm.append("    invoke printf, addr @fmt_u, EAX\n");
-                } else if ("DOUBLEF".equalsIgnoreCase(type)) {
-                    child.accept(this);
-                    asm.append("    FSTP @aux_double\n");
-                    asm.append("    invoke printf,  addr @fmt_f, @aux_double\n");
-                }
-            }
+            generatePout(node);
         } else if ("TOUS".equalsIgnoreCase(op)){
             generateTous(node);
         } else if ("-".equals(node.getLexeme())){
@@ -509,6 +600,47 @@ public void generateIf(Operation node) {
         asm.append("    CMP AX, 255\n");
         asm.append("    JA _error_tous_overflow\n");  //fuera de rango
 
+    }
+
+    private void generatePout (UnaryOp node){
+        if (node.getChild()!= null){
+            Node child = node.getChild();
+            String childLexeme = child.getLexeme();
+            String type = child.getType();
+
+            if ("CHAIN".equalsIgnoreCase(type) || child instanceof Leaf) {
+                //buscar en ts si es cadena o nodo simple
+                SymbolTableEntry entry = SymbolTable.getEntry(childLexeme);
+                if (entry != null && "CHAIN".equalsIgnoreCase(entry.getType())) {
+                    String label = (String) entry.getAttribute("asmLabel");
+                    if (label != null && !label.isEmpty()) {
+                        asm.append("    invoke StdOut, addr " + label  + "\n");
+                        return;
+                    }
+                }
+            }
+                
+           if ("USHORTINT".equalsIgnoreCase(type)){
+                if (child instanceof Leaf) {
+                    String varName = getMangledName((Leaf) child);
+                    asm.append("    MOV AX, " + varName +"\n");
+                } else {
+                    child.accept(this); // emite call 
+                }
+                asm.append("    MOVZX EAX, AX\n");
+                asm.append("    invoke printf, addr @fmt_u, EAX\n");
+            } else if ("DOUBLEF".equalsIgnoreCase(type)) {
+                if (child instanceof Leaf) {
+                    String varName = getMangledName((Leaf) child);
+                    asm.append("    FLD " + varName +"\n");
+                } else {
+                    child.accept(this);
+                }
+                asm.append("    FSTP @aux_double\n");
+                asm.append("    invoke printf, addr @fmt_f, dword ptr [@aux_double], dword ptr [@aux_double + 4]\n");
+        
+                }
+        }
     }
 
 }

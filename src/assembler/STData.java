@@ -88,6 +88,14 @@ public class STData {
                     
                     data.append("    " + label+" DB \""+ rawLexeme +"\", 10, 0\n");
                 }
+            } else {
+                 if (!declaradas.contains(mangled) && !isLiteral) { //inst de clases
+                    declaradas.add(mangled);
+
+                    // total sumando los atributos de la clase (2 bytes por USHORTINT, 8 bytes por DOUBLEF)
+                    int sizeInBytes = SymbolTable.getSizeBytesClass(type); //obtener bytes de clases
+                    data.append("    ").append(mangled).append(" DB ").append(sizeInBytes).append(" DUP(0)\n");
+                }
             }
         }
 

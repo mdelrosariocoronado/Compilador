@@ -44,6 +44,8 @@ public class SymbolTable {
         return new Token(idToken, lexeme, lexer.getCurrentLine(), pointerST);
     }
 
+
+
     public static boolean contains(String lexeme) {
         return table.containsKey(lexeme);
     }
@@ -351,6 +353,42 @@ public class SymbolTable {
             entry.incrementRef();
         }
         return entry;
+    }
+
+    //metodo para obtener el tamanio de la clase para consultar en STDATA en la generacion del assembler.
+    public static int getSizeBytesClass(String className) {
+        SymbolTableEntry classEntry = SymbolTable.getEntry(className);
+        if (classEntry == null) return 0;
+
+        int totalBytes = 0;
+
+        // sumar atributos heredados (tiene extends)
+        @SuppressWarnings("unchecked")
+        List<String> parents = (List<String>) classEntry.getInheritsFrom();
+        if (parents != null) {
+            for (String parentName : parents) {
+                totalBytes += getSizeBytesClass(parentName);
+            }
+        }
+
+        //sumar atributos propios declarados en la clase
+        @SuppressWarnings("unchecked")
+        List<SymbolTableEntry> ownAttrs = (List<SymbolTableEntry>) classEntry.getClassAttributes();
+        if (ownAttrs != null) {
+            for (SymbolTableEntry attr : ownAttrs) {
+                String type = attr.getType();
+                if ("DOUBLEF".equalsIgnoreCase(type)) {
+                    totalBytes += 8;
+                } else if ("USHORTINT".equalsIgnoreCase(type)) {
+                    totalBytes += 2;
+                } else {
+                    // atributo es una instancia de otra clase
+                    totalBytes += getSizeBytesClass(type);
+                }
+            }
+        }
+
+        return totalBytes;
     }
 
 }
