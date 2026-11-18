@@ -1,0 +1,36 @@
+test_pout
+
+CLASS ca
+BEGIN
+    USHORTINT attr1;
+END;
+
+USHORTINT FUNCTION mostrar_y_devolver(USHORTINT p)
+BEGIN
+    POUT('Imprimiendo parametro + 1 (esperado 11):');
+    POUT(p + 1$us);
+    RET (p);
+END;
+
+ca obj;
+USHORTINT x;
+DOUBLEF d;
+
+BEGIN
+    x := 10$us;
+    d := 2.5;
+    obj[0$us] = 42$us;
+
+    POUT('Inicio del programa');
+    POUT('x + 5 (esperado 15):');
+    POUT(x + 5$us);
+    POUT('d (esperado 2.5):');
+    POUT(d);
+    POUT('obj.attr1 con punto (esperado 42):');
+    POUT(obj.attr1);
+    POUT('obj[0] posicional (esperado 42):');
+    POUT(obj[0$us]);
+    POUT('Retorno de funcion (esperado 10):');
+    POUT(mostrar_y_devolver(x));
+    
+END;

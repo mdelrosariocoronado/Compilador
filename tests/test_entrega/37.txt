@@ -1,0 +1,56 @@
+prog_funciones
+
+{{ Caso valido: funciones anidadas, mismo nombre en ambitos distintos, parametros y metodo dentro de una clase }}
+
+USHORTINT a;
+
+USHORTINT FUNCTION aa(USHORTINT x, DOUBLEF y)
+    USHORTINT FUNCTION aaa(USHORTINT w)
+    BEGIN
+        w := 1$us;
+        RET (w);
+    END;
+BEGIN
+    a := 2$us;
+    RET (x);
+END;
+
+USHORTINT FUNCTION bb(USHORTINT z)
+BEGIN
+    z := 3$us;
+    RET (z);
+END;
+
+{{ Mismo nombre 'aa' pero en otro ambito (dentro de bb no, dentro de cc si): es valido }}
+USHORTINT FUNCTION cc(USHORTINT x)
+    USHORTINT FUNCTION aa(USHORTINT q)
+    BEGIN
+        q := 4$us;
+        RET (q);
+    END;
+BEGIN
+    x := 5$us;
+    RET (x);
+END;
+
+CLASS ca
+BEGIN
+    USHORTINT FUNCTION m(USHORTINT p)
+    BEGIN
+        p := 6$us;
+        RET (p);
+    END;
+END;
+
+CLASS cb
+BEGIN
+    USHORTINT FUNCTION m(USHORTINT p)
+    BEGIN
+        p := 7$us;
+        RET (p);
+    END;
+END;
+
+BEGIN
+    a := 8$us;
+END;
