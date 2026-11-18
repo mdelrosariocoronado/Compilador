@@ -21,7 +21,7 @@ n3 := -2.2250738585072015d-308; {{Limite maximo negativo (mas cercano a cero)}}
 n4 := -1.7976931348623156d+308; {{Limite minimo negativo}}
 
 {{ Constantes negativas INVALIDAS para tipo sin signo USHORTINT}}
-    arroja [ERROR SINTACTICO] porque USHORTINT no admite signo negativo}}
+{{  arroja [ERROR SINTACTICO] porque USHORTINT no admite signo negativo}}
 
 err_u1 := -5$us;
 err_u2 := -0$us;
@@ -29,7 +29,7 @@ err_u3 := -255$us;
 
 {{ Control de rango negativo para DOUBLEF 
 Valores que como positivos o al parsearse exceden el rango negativo permitido dan error en analisis lexico antes}}
-Debe arrojar [ERROR SINTACTICO]: fuera de rango negativo}}
+{{Debe arrojar [ERROR SINTACTICO]: fuera de rango negativo}}
 err_d1 := -2.2250738585072014d-308; {{Limite maximo negativo (mas cercano a cero)}}
 err_d2 := -1.7976931348623157d+308; {{Limite minimo negativo}}
 

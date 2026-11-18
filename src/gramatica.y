@@ -383,6 +383,7 @@ exe_sentence
     | ID '(' ')' parameters_order ';'                   { reportErrorInLine( $1.obj," Invocacion a funcion suelta y sin parametros reales no permitida.");}
     | ID '.' ID '(' real_parameters ')' parameters_order ';' { reportErrorInLine( $1.obj," Invocacion a metodo suelta no permitida como sentencia ejecutable (debe estar en una expresion).");}
     | ID '.' ID '(' ')' parameters_order ';'            { reportErrorInLine( $1.obj," Invocacion a metodo suelta y sin parametros reales no permitida.");}
+    | ID '.' ID ';'                                     { reportErrorInLine( $1.obj," Acceso a atributo con '.' no permitido (debe usarse 'objeto[indice]') o invocacion a metodo suelta sin parentesis.");}
     ;
 
 message_sentence
@@ -494,6 +495,8 @@ assignation
     | ID '[' index ']' ASSIG expression ';'                                         { reportErrorInLine( $1.obj," Se encontro un ':=' donde deberia haber un '='.");}
     | ID '[' ']' '=' expression ';'                                                 { reportErrorInLine( $1.obj," Falta el indice en el acceso posicional a atributo.");}
     | ID '[' error ']' '=' expression ';'                                           { reportErrorInLine( $1.obj," Indice invalido en acceso posicional: solo se permiten constantes o variables."); yyerrflag = 0; }
+    | ID '.' ID '=' expression ';'                                                  { reportErrorInLine( $1.obj," Acceso a atributo con '.' no permitido (debe usarse acceso posicional 'objeto[indice]').");}
+    | ID '.' ID ASSIG expression ';'                                                { reportErrorInLine( $1.obj," Acceso a atributo con '.' no permitido (debe usarse acceso posicional 'objeto[indice]').");}
     | ID '=' expression ';'                                                         { reportErrorInLine( $1.obj," Se encontro un '=' donde deberia haber un ':='.");}
     | ID ';'                                                                        { reportMissingOpOrStructError($1.obj); }
     | ID '+' expression ';'                                                         { reportMissingOpOrStructError($1.obj); }
@@ -618,9 +621,6 @@ factor
 
                                                                                         $$ = new ParserVal(new Leaf(entry));
                                                                                     }
-    | ID '.' ID                                                                     {
-                                                                                        $$ = new ParserVal(attributeAccess((Token) $1.obj, (Token) $3.obj));
-                                                                                    }
     | ID '.' ID '('real_parameters')' parameters_order                              {
                                                                                         $$ = new ParserVal(invokeMethod((Token) $1.obj, (Token) $3.obj, (ArrayNode) $5.obj, (ArrayToken) $7.obj));
                                                                                     }
@@ -650,6 +650,7 @@ factor
     | ID ASSIG CTE                                                                  { reportErrorInLine( $1.obj, " Uso del simbolo ':=' donde debe usarse '=' en asignacion en expresion."); }
     | ID ASSIG '-' CTE                                                              { reportErrorInLine( $1.obj, " Uso del simbolo ':=' donde debe usarse '=' en asignacion en expresion."); }
     /*--Errores TEMA 29--*/
+    | ID '.' ID                                                                     { reportErrorInLine( $1.obj, " Acceso a atributo con '.' no permitido (debe usarse acceso posicional 'objeto[indice]') o faltan los parentesis en la invocacion a metodo."); $$ = new ParserVal(null); }
     | ID '[' ']'                                                                    { reportErrorInLine( $1.obj, " Falta el indice en el acceso posicional a atributo."); }
     | ID '[' error ']'                                                              { reportErrorInLine( $1.obj, " Indice invalido en acceso posicional: solo se permiten constantes o variables."); yyerrflag = 0; }
     /*Errores Tema_34*/
