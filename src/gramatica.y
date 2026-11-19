@@ -628,8 +628,8 @@ inline_assig
                                                                                         Token tokenLeft = (Token) $1.obj;
                                                                                         Token tokenRight = (Token) $3.obj;
 
-                                                                                        Leaf left = new Leaf(SymbolTable.resolveScopedEntry(tokenLeft,scope));
-                                                                                        Leaf right = new Leaf(SymbolTable.resolveScopedEntry(tokenRight,scope));
+                                                                                        Leaf left = new Leaf(resolveAndCheckVariable(tokenLeft));
+                                                                                        Leaf right = new Leaf(resolveAndCheckVariable(tokenRight));
 
                                                                                         checkTypes($2.obj,left,right);
                                                                                         $$ = new ParserVal(new Operation("Asignacion en expresion", CompatibilityMatrix.getArithmeticType(left,right).name(), left, right));
@@ -639,7 +639,7 @@ inline_assig
                                                                                         Token tokenLeft = (Token) $1.obj;
                                                                                         Token tokenRight = (Token) $3.obj;
 
-                                                                                        Leaf left = new Leaf(SymbolTable.resolveScopedEntry(tokenLeft,scope));
+                                                                                        Leaf left = new Leaf(resolveAndCheckVariable(tokenLeft));
                                                                                         Leaf right = new Leaf(SymbolTable.getEntry(tokenRight.getLexeme()));
 
                                                                                         checkTypes($2.obj,left,right);
@@ -651,7 +651,7 @@ inline_assig
                                                                                         ParserVal tokenRight = negativeRangeCheck((Token) $4.obj);
                                                                                         Token negativeToken = (Token) tokenRight.obj;
 
-                                                                                        Leaf left = new Leaf(SymbolTable.resolveScopedEntry(tokenLeft,scope));
+                                                                                        Leaf left = new Leaf(resolveAndCheckVariable(tokenLeft));
                                                                                         Leaf right = new Leaf(SymbolTable.getEntry(negativeToken.getLexeme()));
 
                                                                                         $$ = new ParserVal(new Operation("Asignacion en expresion", CompatibilityMatrix.getArithmeticType(left,right).name(), left, right));
@@ -660,7 +660,7 @@ inline_assig
                                                                                         Token tokenLeft = (Token) $1.obj;
                                                                                         Node right = NodeCast($3.obj);
 
-                                                                                        Leaf left = new Leaf(SymbolTable.resolveScopedEntry(tokenLeft,scope));
+                                                                                        Leaf left = new Leaf(resolveAndCheckVariable(tokenLeft));
 
                                                                                         checkTypes($2.obj,left,right);
                                                                                         $$ = new ParserVal(new Operation("Asignacion en expresion", CompatibilityMatrix.getArithmeticType(left,right).name(), left, right));
@@ -850,6 +850,18 @@ private void printValidStructure(Object symbolObj, String structureName) {
         System.out.println(structureName + ", en linea " + line + ". \n");
     }
     currentSentenceHasError = false;
+}
+
+private SymbolTableEntry resolveAndCheckVariable(Token t) {
+    SymbolTableEntry entry = SymbolTable.checkScope(t.getLexeme(), scope);
+    if (entry == null) {
+        entry = SymbolTable.getEntry(t.getLexeme());
+        reportSemanticError(t, "La variable '" + t.getLexeme() + "' no fue declarada o no es visible en este ambito.");
+    } else {
+        SymbolTable.releaseRawEntry(t.getLexeme());
+        entry.incrementRef();
+    }
+    return entry;
 }
 
 
