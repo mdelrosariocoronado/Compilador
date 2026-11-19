@@ -176,8 +176,70 @@ public class SymbolTable {
         return true;
     }
 
+    private static String formatFunctionEntry(SymbolTableEntry entry) {
+        String indent = String.format("%-25s | %-6s | ", "", "");
+        StringBuilder sb = new StringBuilder();
+
+        sb.append("{uso=").append(entry.getUse())
+          .append(", tipo=").append(entry.getType()).append(", \n");
+
+        @SuppressWarnings("unchecked")
+        List<SymbolTableEntry> params = (List<SymbolTableEntry>) entry.getParameters();
+
+        if (params == null || params.isEmpty()) {
+            sb.append(indent).append("  ├─ parametros=[], \n");
+        } else {
+            sb.append(indent).append("  ├─ parametros=[\n");
+            for (int i = 0; i < params.size(); i++) {
+                SymbolTableEntry param = params.get(i);
+                boolean isLastParam = (i == params.size() - 1);
+
+                String lexemeBranch = isLastParam ? "└─ " : "├─ ";
+                sb.append(indent).append("  ├─   ").append(lexemeBranch).append("Lexema: '").append(param.getLexeme().trim()).append("'\n");
+
+                String attrPrefix = isLastParam ? "  ├─                " : "  ├─   ├─          ";
+                sb.append(indent).append(attrPrefix).append("└─ Atributos: {\n");
+
+                String propPrefix = isLastParam ? "  ├─                    " : "  ├─   ├─              ";
+
+                Map<String, Object> attrMap = param.getAttributes();
+                if (attrMap != null && !attrMap.isEmpty()) {
+                    List<Map.Entry<String, Object>> entries = new ArrayList<>(attrMap.entrySet());
+                    for (int j = 0; j < entries.size(); j++) {
+                        Map.Entry<String, Object> e = entries.get(j);
+                        boolean isLastProp = (j == entries.size() - 1);
+                        String propBranch = isLastProp ? "└─ " : "├─ ";
+
+                        sb.append(indent).append(propPrefix)
+                          .append(propBranch).append(e.getKey()).append("=").append(e.getValue());
+
+                        if (isLastProp) {
+                            sb.append(isLastParam ? "}], \n" : "}, \n");
+                        } else {
+                            sb.append(", \n");
+                        }
+                    }
+                } else {
+                    sb.append(indent).append(propPrefix).append("└─ }")
+                      .append(isLastParam ? "], \n" : ", \n");
+                }
+            }
+        }
+
+        sb.append(indent).append("  ├─ referencia a la raiz del AST=")
+          .append(entry.getAstRootReference()).append(",\n");
+        sb.append(indent).append("  └─ tipo retorno=")
+          .append(entry.getReturnType()).append("}");
+
+        return sb.toString();
+    }
+
     private static String formatEntryAttributes(SymbolTableEntry entry) {
-        if (!"nombre de clase".equals(entry.getUse())) {
+        if ("nombre de clase".equals(entry.getUse())) {
+            // sigue abajo el formateo de clase
+        } else if ("funcion".equals(entry.getUse()) || "metodo".equals(entry.getUse())) {
+            return formatFunctionEntry(entry);
+        } else {
             return entry.toString().contains("Atributos: ") 
                     ? entry.toString().split("Atributos: ", 2)[1] 
                     : "{}";
