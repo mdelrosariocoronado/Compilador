@@ -39,12 +39,12 @@ public class AssemblerBuilder {
         asm.append(".model flat, stdcall\n");
         asm.append("option casemap : none\n\n");
 
-        asm.append("include windows.inc\n");
-        asm.append("include kernel32.inc\n");
-        asm.append("include masm32.inc\n\n");
-        asm.append("includelib kernel32.lib\n");
-        asm.append("includelib masm32.lib\n");
-        asm.append("includelib msvcrt.lib\n\n");
+        asm.append("include C:\\masm32\\include\\windows.inc\n");
+        asm.append("include C:\\masm32\\include\\kernel32.inc\n");
+        asm.append("include C:\\masm32\\include\\masm32.inc\n\n");
+        asm.append("includelib C:\\masm32\\lib\\kernel32.lib\n");
+        asm.append("includelib C:\\masm32\\lib\\masm32.lib\n");
+        asm.append("includelib C:\\masm32\\lib\\msvcrt.lib\n\n");
 
         asm.append("printf PROTO C : VARARG\n\n");
     }
