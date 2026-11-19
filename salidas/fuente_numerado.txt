@@ -1,0 +1,80 @@
+   1 | test_ast
+   2 | 
+   3 | ushortint  a, b, c, suma;
+   4 | 
+   5 | doublef x,y;
+   6 | 
+   7 | COMPTIME USHORTINT k;
+   8 | 
+   9 | CLASS caja
+  10 | BEGIN
+  11 |     USHORTINT val;
+  12 | END;
+  13 | 
+  14 | caja obj;
+  15 | 
+  16 | USHORTINT FUNCTION sumar_orden(USHORTINT p1, USHORTINT p2)
+  17 |     USHORTINT res;
+  18 | BEGIN
+  19 |     pout ('funcion ejecutable funciona con ast');
+  20 |     res := p1 + p2 * 2$us;
+  21 |     RET (res);
+  22 | END;
+  23 | 
+  24 | begin
+  25 | 
+  26 | 
+  27 | a:= 1$us;
+  28 | pout(a);
+  29 | 
+  30 | if (a-b> c+1$us)
+  31 |     a := b + c;
+  32 |     
+  33 | else
+  34 |      a := b - c;
+  35 |      
+  36 | end_if;
+  37 | 
+  38 | 
+  39 | x := 1.0;
+  40 | y := 2.50d5;
+  41 | 
+  42 | pout('Hola');
+  43 | 
+  44 | if (x == 1.0)
+  45 |     y := -1.0;
+  46 | end_if;
+  47 | 
+  48 | 
+  49 | REPEAT 
+  50 |     BEGIN
+  51 |         POUT('eSTO ES Un mensaje');
+  52 |         suma := a = b = 204$us;
+  53 |     END;
+  54 | WHILE ( a < b )   ;
+  55 | 
+  56 | 
+  57 | 
+  58 | if (x != -300.0d-10)
+  59 |     begin
+  60 |         a := 10$us;
+  61 |         POUT(a);
+  62 |     end;
+  63 | else
+  64 |     begin
+  65 |         a := 20$us;
+  66 |         POUT(a);
+  67 |     end;
+  68 | end_if;
+  69 | 
+  70 | 
+  71 | y := 2.0;
+  72 | 
+  73 | k := 2$us + 3$us;
+  74 | a := k * 4$us / 2$us;
+  75 | c := tous(x * 2.0 / y);
+  76 | c := sumar_orden(a, b) [2$us, 1$us];
+  77 | obj[0$us] = 15$us;
+  78 | a := obj[0$us];
+  79 | 
+  80 | end;
