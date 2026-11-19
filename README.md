@@ -60,6 +60,11 @@ Para ejecutar el código generado por el compilador se debera correr el archivo 
 * Ir al menú superior Project $\rightarrow$ Console Build All .
 * Ir al menú Project $\rightarrow$ Run Program para ejecutar la aplicación en consola.
 
+Linux: Una alternativa mas sencilla, si ya tenemos instalado wine y MASM32, es desde la terminal ubicada en la raiz del proyecto es correr el siguiente Script.
+```bash
+bash run_asm.sh
+```
+
 _NOTA: Si la compilacion arrojó errores, no se produce la generacion de codigo, por lo que el archivo .asm conservara la ultima compilacion exitosa._
 
 ## Scripts Disponibles para Linux (`.sh`)
