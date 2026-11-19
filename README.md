@@ -47,7 +47,7 @@ Para que el compilador realice el Análisis Léxico, Sintáctico, Semántico (AS
   ```        
   Resultado: Se imprimira en la terminal o consola los errores encontrados, y la generación del AST.
 
-  _Nota:En Windows se pueden utilizar tanto barras normales / como invertidas \._
+  _Nota: En Windows se pueden utilizar tanto barras normales / como invertidas \._
 
 
 ### Ejecucion del codigo generado:
