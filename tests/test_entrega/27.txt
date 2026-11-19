@@ -5,7 +5,7 @@ ushortint a;
 BEGIN
 
     {{ perdida por parte decimal  }}
-    POUT('--- Prueba Error: TOUS con decimales (3.14d0) ---');
+    POUT('Prueba Error: TOUS con decimales (3.14d0):  ');
     a := tous(3.14d0);
 
 
