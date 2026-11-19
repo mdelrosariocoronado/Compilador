@@ -328,15 +328,18 @@ public class AssemblerGenVisitor implements AstVisitorPattern {
         }
 
         // Guardado en memoria
+        boolean isInline = "Asignacion en expresion".equalsIgnoreCase(node.getLexeme()) || "=".equals(node.getLexeme());
+        String fstOp = isInline ? "    FST " : "    FSTP ";
+
         if (isPositional || isDotAccess) {
             if (isDouble) {
-                asm.append("    FSTP qword ptr [" + target + " + " + bytesOffset + "]\n");
+                asm.append(fstOp + "qword ptr [" + target + " + " + bytesOffset + "]\n");
             } else {
                 asm.append("    MOV word ptr [" + target + " + " + bytesOffset + "], AX\n");
             }
         } else if (isSimpleVar) {
             if (isDouble) {
-                asm.append("    FSTP " + target + "\n");
+                asm.append(fstOp + target + "\n");
             } else {
                 asm.append("    MOV " + target + ", AX\n");
             }
