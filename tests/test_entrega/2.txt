@@ -26,7 +26,7 @@ x := ((a + b));
 class mi_clase
 begin
     ushortint atributo_1;
-    ushortint ejecutar_metodo()
+    ushortint function ejecutar_metodo(ushortint p)
     begin
         ret (1$us);
     end;
@@ -36,27 +36,18 @@ end;
 {{[ERROR SINTACTICO]: Falta nombre de la clase }}
 class 
 begin
-    
-        ret (1$us);
-    end;
-end
-
-
-{{[ERROR SINTACTICO]: Falta END en sentencias ejecutables de la clase }}
-
-class mi_clase
-begin
-    begin
-        ret (1$us);
-        ret (4$us);
-
+    ushortint atributo_2;
 end;
+
+
+{{[ERROR SINTACTICO]: Falta END en declaracion de la clase }}
+class otra_clase
+begin
+    ushortint atributo_3;
 
 
 {{[VALIDO]: sentencias ejecutables de programa }}
 begin
-
-
-    val[atributo_1] := mi_obj.ejecutar_metodo();
+    mi_obj[0$us] = mi_obj.ejecutar_metodo(a);
     x := 1$us;
 END

@@ -4,7 +4,7 @@ sin_begin_en_ejecutables
 class mi_clase
 begin
     ushortint atributo_1;
-    ushortint ejecutar_metodo()
+    ushortint function ejecutar_metodo(ushortint p)
     begin
         ret (1$us);
     end;

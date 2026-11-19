@@ -20,8 +20,8 @@ x := a + b
 x := a + b;
 {{  [VALIDO]: Expresion con constantes }}
 x := 10$us + 20$us;
-{{ [VALIDO]: Expresion con atributos y metodos }}
-val := mi_obj.atributo_1 + mi_obj.ejecutar_metodo();
+{{ [VALIDO]: Expresion con acceso posicional a atributo y metodo }}
+val := mi_obj[0$us] + mi_obj.ejecutar_metodo(a);
 
 
 end;

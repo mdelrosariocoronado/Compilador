@@ -47,6 +47,6 @@ clase_redef a1;
 
 
 BEGIN
-    obj_ok1.atributo1 := 1$us;
+    obj_ok1[0$us] = 1$us;
 
 END;
