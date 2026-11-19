@@ -853,7 +853,7 @@ private void printValidStructure(Object symbolObj, String structureName) {
 }
 
 private SymbolTableEntry resolveAndCheckVariable(Token t) {
-    SymbolTableEntry entry = SymbolTable.checkScope(t.getLexeme(), scope);
+    SymbolTableEntry entry = scope.checkScope(t.getLexeme());
     if (entry == null) {
         entry = SymbolTable.getEntry(t.getLexeme());
         reportSemanticError(t, "La variable '" + t.getLexeme() + "' no fue declarada o no es visible en este ambito.");
