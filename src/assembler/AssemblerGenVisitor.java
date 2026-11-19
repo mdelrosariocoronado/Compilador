@@ -8,7 +8,27 @@ import model.SymbolTableEntry;
 import tables.SymbolTable;
 
 public class AssemblerGenVisitor implements AstVisitorPattern {
-    //usamos ASTvisitor aca para recorrer el arbol ast, generando las instrucciones que van a AsmFinal
+    // Usamos AstVisitorPattern para recorrer el arbol AST, generando las instrucciones que van a AsmFinal
+
+    private static final String ERR_OVERFLOW_INT = "_error_overflow_int";
+    private static final String ERR_OVERFLOW_FLOAT = "_error_overflow_float";
+    private static final String ERR_DIV_ZERO = "_error_div_zero";
+    private static final String ERR_LOSS_INFO = "_error_loss_info";
+    private static final String ERR_TOUS_DECIMAL = "_error_tous_decimal";
+    private static final String ERR_TOUS_NEGATIVE = "_error_tous_negative";
+    private static final String ERR_TOUS_OVERFLOW = "_error_tous_overflow";
+
+    private static class PositionalAccessInfo {
+        final String target;
+        final int bytesOffset;
+        final boolean isDouble;
+
+        PositionalAccessInfo(String target, int bytesOffset, boolean isDouble) {
+            this.target = target;
+            this.bytesOffset = bytesOffset;
+            this.isDouble = isDouble;
+        }
+    }
     
     private JumpLabels labelManager;
     private AsmFinal asm;
@@ -29,9 +49,9 @@ public class AssemblerGenVisitor implements AstVisitorPattern {
         }
     }
 
-     @Override 
+    @Override 
     public void visit(Operation node){
-        String op = node.getLexeme() != null ? node.getLexeme() : node.getLexeme();
+        String op = node.getLexeme();
 
         if ("REPEAT_WHILE".equalsIgnoreCase(op)){
             generateRepeatWhile(node);
@@ -57,10 +77,10 @@ public class AssemblerGenVisitor implements AstVisitorPattern {
         
     }
 
-    public void generateAttributes(Operation node){
-        Leaf objLeaf = (Leaf) node.getLeft();
-        Node offsetNode = node.getRight();
-        String mangled_name = getMangledName(objLeaf);
+    private PositionalAccessInfo resolvePositionalAccess(Operation indexNode) {
+        Leaf objLeaf = (Leaf) indexNode.getLeft();
+        Node offsetNode = indexNode.getRight();
+        String target = getMangledName(objLeaf);
 
         int pos = parseOffsetValue(offsetNode);
 
@@ -78,15 +98,19 @@ public class AssemblerGenVisitor implements AstVisitorPattern {
         int bytesOffset = getAccumulatedOffset(classEntry, pos);
         String attrType = getAttributeType(classEntry, pos);
         if (attrType == null) {
-            attrType = node.getType();
+            attrType = indexNode.getType();
         }
 
         boolean isDouble = "DOUBLEF".equalsIgnoreCase(attrType);
+        return new PositionalAccessInfo(target, bytesOffset, isDouble);
+    }
 
-        if (isDouble) {
-            asm.append("    FLD qword ptr [" + mangled_name + " + " + bytesOffset + "]\n");
+    public void generateAttributes(Operation node){
+        PositionalAccessInfo info = resolvePositionalAccess(node);
+        if (info.isDouble) {
+            asm.append("    FLD qword ptr [" + info.target + " + " + info.bytesOffset + "]\n");
         } else {
-            asm.append("    MOV AX, word ptr [" + mangled_name + " + " + bytesOffset + "]\n");
+            asm.append("    MOV AX, word ptr [" + info.target + " + " + info.bytesOffset + "]\n");
         }
     }
 
