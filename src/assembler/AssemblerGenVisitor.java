@@ -68,7 +68,9 @@ public class AssemblerGenVisitor implements AstVisitorPattern {
             "==".equals(op) || "!=".equals(op) || "<".equals(op) || "<=".equals(op) || 
             ">".equals(op)  || ">=".equals(op))
         {       
-            if("DOUBLEF".equalsIgnoreCase(node.getType())){
+            boolean isDouble = "DOUBLEF".equalsIgnoreCase(node.getType())
+                || (node.getLeft() != null && "DOUBLEF".equalsIgnoreCase(node.getLeft().getType()));
+            if (isDouble) {
                 generateBinaryOpDF(node);
             } else {
                 generateBinaryOp(node);
@@ -151,7 +153,7 @@ public class AssemblerGenVisitor implements AstVisitorPattern {
             if (condReal != null) {
                 condReal.accept(this);
 
-                String op = condReal.getLexeme()!= null ? node.getLexeme() : node.getLexeme();
+                String op = (condReal.getLexeme() != null) ? condReal.getLexeme() : "==";
                 
                 
                 String jumpInst = getJumpTrue(op);
@@ -539,6 +541,7 @@ public class AssemblerGenVisitor implements AstVisitorPattern {
             case "<=":
             case "!=":
                 
+                asm.append("    FXCH\n");
                 asm.append("    FCOMPP\n");    
                 asm.append("    FSTSW AX\n");  
                 asm.append("    SAHF\n");
