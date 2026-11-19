@@ -406,7 +406,7 @@ index
 assignation
     : ID ASSIG expression ';' %prec ASSIG                                           {
                                                                                         Token idToken = (Token) $1.obj;
-                                                                                        model.SymbolTableEntry entry = SymbolTable.checkScope(idToken.getLexeme(), scope);
+                                                                                        model.SymbolTableEntry entry = scope.checkScope(idToken.getLexeme());
                                                                                         if (entry == null) {
                                                                                             entry = SymbolTable.getEntry(idToken.getLexeme());
                                                                                         } else {
@@ -543,7 +543,7 @@ term
 factor
     : ID                                                                            {
                                                                                         Token t = (Token) $1.obj;
-                                                                                        model.SymbolTableEntry entry = SymbolTable.checkScope(t.getLexeme(), scope);
+                                                                                        model.SymbolTableEntry entry = scope.checkScope(t.getLexeme());
                                                                                         if (entry == null) {
                                                                                             entry = SymbolTable.getEntry(t.getLexeme());
                                                                                             reportSemanticError(t, "La variable '" + t.getLexeme() + "' no fue declarada o no es visible en este ambito.");
@@ -867,7 +867,7 @@ private void registerDeclaredVariables(Token typeToken, ArraySymbolTableEntry va
     // Validacion de tipo del usuario (clases): Si no es primitivo, DEBE estar declarado y visible como clase en el ambito actual
     boolean isPrimitive = typeName.equals("USHORTINT") || typeName.equals("DOUBLEF");
     if (!isPrimitive) {
-        SymbolTableEntry classEntry = SymbolTable.checkScope(typeName, scope);
+        SymbolTableEntry classEntry = scope.checkScope(typeName);
         SymbolTable.releaseRawEntry(typeName);
         if (classEntry == null || !"nombre de clase".equals(classEntry.getUse())) {
             reportSemanticError(typeToken, "El tipo '" + typeName + "' no es un tipo válido o no está declarado.");
@@ -938,7 +938,7 @@ private void registerInheritance(Token extendsToken, ArraySymbolTableEntry paren
         // variables_list devuelve la lista de entradas crudas de las clases padres en orden de declaracion
         for (SymbolTableEntry rawParent : parentEntries) {
             String parentName = rawParent.getLexeme();
-            SymbolTableEntry parentEntry = SymbolTable.checkScope(parentName, scope);
+            SymbolTableEntry parentEntry = scope.checkScope(parentName);
             SymbolTable.releaseRawEntry(parentName);
 
             // Chequeamos que la clase padre exista y sea visible en el ambito actual con uso "nombre de clase"
@@ -959,48 +959,13 @@ private void registerInheritance(Token extendsToken, ArraySymbolTableEntry paren
     }
 }
 
-// Valida un acceso por nombre a un atributo de instancia (ID.ID) buscando en la clase y su jerarquia EXTENDS
-private Node attributeAccess(Token objToken, Token attrToken) {
-    SymbolTableEntry objEntry = SymbolTable.checkScope(objToken.getLexeme(), scope);
-    if (objEntry == null) {
-        objEntry = SymbolTable.getEntry(objToken.getLexeme());
-    } else {
-        SymbolTable.releaseRawEntry(objToken.getLexeme());
-        objEntry.incrementRef();
-    }
-    // Obtenemos la entrada de la clase a partir del tipo del objeto
-    SymbolTableEntry classEntry = null;
-    if (objEntry != null) {
-        classEntry = SymbolTable.getEntry(objEntry.getType());
-    }
-
-    // Verificamos que el identificador izquierdo sea una instancia de una clase declarada
-    if (classEntry == null || !"nombre de clase".equals(classEntry.getUse())) {
-        reportSemanticError(objToken, "'" + objToken.getLexeme() + "' no es una instancia de una clase declarada.");
-        return null;
-    }
-
-    // Buscamos el atributo en la clase propia o en las clases heredadas según el orden de EXTENDS
-    SymbolTableEntry attrEntry = SymbolTable.findAttribute(classEntry, attrToken.getLexeme());
-    if (attrEntry == null) {
-        reportSemanticError(attrToken, "El atributo '" + attrToken.getLexeme() + "' no existe en la clase '" + classEntry.getLexeme() + "' ni en su jerarquia.");
-        return null;
-    }
-
-    Node left = new Leaf(objEntry);
-    Node right = new Leaf(attrEntry);
-    Node accessNode = new Operation(".", left, right);
-    accessNode.setType(attrEntry.getType()); // el tipo del acceso es el del atributo
-    return accessNode;
-}
-
 // TEMA 29: valida un acceso posicional ID[index] (tanto de lectura como de asignacion) y arma el nodo del AST.
 // Chequeos: el objeto es una instancia de clase declarada, el indice es entero y determinable en compilacion,
 // y esta dentro del rango [0, N-1] de atributos de la clase (propios + heredados).
 // Devuelve Operation("[]", objeto, indice) con el tipo del atributo accedido; ante un error informa y devuelve null.
 private Node positionalAccess(Token objToken, Token indexToken) {
     // 1) El objeto debe estar declarado y ser visible
-    SymbolTableEntry objEntry = SymbolTable.checkScope(objToken.getLexeme(), scope);
+    SymbolTableEntry objEntry = scope.checkScope(objToken.getLexeme());
     if (objEntry == null) {
         objEntry = SymbolTable.getEntry(objToken.getLexeme()); // transitorio: variables que aun se registran sin name mangling
     } else {
@@ -1021,7 +986,7 @@ private Node positionalAccess(Token objToken, Token indexToken) {
 
     // 3) El indice debe existir; si es un identificador debe ser una variable o un parametro
     boolean indexIsConstant = indexToken.getIdToken() == CTE;
-    SymbolTableEntry indexEntry = SymbolTable.checkScope(indexToken.getLexeme(), scope);
+    SymbolTableEntry indexEntry = scope.checkScope(indexToken.getLexeme());
     if (indexEntry == null) {
         indexEntry = SymbolTable.getEntry(indexToken.getLexeme()); // constantes y variables sin name mangling
     } else {
@@ -1123,7 +1088,7 @@ private ParserVal openFunction(Token typeToken, Token idToken) {
     // El tipo de retorno debe ser primitivo o una clase declarada y visible en el ambito actual
     boolean isPrimitive = typeName.equals("USHORTINT") || typeName.equals("DOUBLEF");
     if (!isPrimitive) {
-        SymbolTableEntry classEntry = SymbolTable.checkScope(typeName, scope);
+        SymbolTableEntry classEntry = scope.checkScope(typeName);
         SymbolTable.releaseRawEntry(typeName);
         if (classEntry == null || !"nombre de clase".equals(classEntry.getUse())) {
             reportSemanticError(typeToken, "El tipo de retorno '" + typeName + "' no es un tipo valido o no esta declarado.");
@@ -1175,7 +1140,7 @@ private SymbolTableEntry registerParameter(Token typeToken, Token idToken) {
 
     boolean isPrimitive = typeName.equals("USHORTINT") || typeName.equals("DOUBLEF");
     if (!isPrimitive) {
-        SymbolTableEntry classEntry = SymbolTable.checkScope(typeName, scope);
+        SymbolTableEntry classEntry = scope.checkScope(typeName);
         SymbolTable.releaseRawEntry(typeName);
         if (classEntry == null || !"nombre de clase".equals(classEntry.getUse())) {
             reportSemanticError(typeToken, "El tipo '" + typeName + "' del parametro '" + paramName + "' no es un tipo valido o no esta declarado.");
@@ -1228,7 +1193,7 @@ private void closeFunction() {
 
 // Resuelve y valida una invocacion directa a funcion o metodo propio/heredado: ID(real_parameters) parameters_order
 private Node invokeFunction(Token funcToken, ArrayNode realArgs, ArrayToken orderTokens) {
-    SymbolTableEntry funcEntry = SymbolTable.checkScope(funcToken.getLexeme(), scope);
+    SymbolTableEntry funcEntry = scope.checkScope(funcToken.getLexeme());
     if (funcEntry == null && currentClass != null) {
         funcEntry = SymbolTable.findMethod(currentClass, funcToken.getLexeme());
     }
@@ -1245,7 +1210,7 @@ private Node invokeFunction(Token funcToken, ArrayNode realArgs, ArrayToken orde
 
 // Resuelve y valida una invocacion a metodo sobre una instancia: ID.ID(real_parameters) parameters_order
 private Node invokeMethod(Token objToken, Token methodToken, ArrayNode realArgs, ArrayToken orderTokens) {
-    SymbolTableEntry objEntry = SymbolTable.checkScope(objToken.getLexeme(), scope);
+    SymbolTableEntry objEntry = scope.checkScope(objToken.getLexeme());
     if (objEntry == null) {
         objEntry = SymbolTable.getEntry(objToken.getLexeme());
     } else {

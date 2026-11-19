@@ -3,11 +3,9 @@ package semantic;
 import tables.SymbolTable;
 
 import java.util.ArrayDeque;
-import java.util.ArrayList;
 import java.util.Deque;
 
 import model.SymbolTableEntry;
-import parser.Parser;
 
 
 public class Scope {
@@ -53,7 +51,14 @@ public class Scope {
 
     // busca desde local hasta main el id
     public SymbolTableEntry checkScope(String id) {
+        if (id == null) {
+            return null;
+        }
+
         String current_scope = getCurrentScope();
+        if (current_scope == null || current_scope.isEmpty()) {
+            current_scope = ":main";
+        }
 
         while (!current_scope.isEmpty()) {
             String key = id + current_scope;
