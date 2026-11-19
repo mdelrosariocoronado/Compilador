@@ -43,7 +43,7 @@ Para que el compilador realice el Análisis Léxico, Sintáctico, Semántico (AS
 
 * Desde la terminal o consola ubicada en la carpeta del proyecto, ejecutar:
   ```text
-     java -jar Compilador.jar tests/nombre_test.txt
+  java -jar Compilador.jar tests/nombre_test.txt
   ```        
   Resultado: Se imprimira en la terminal o consola los errores encontrados, y la generación del AST.
 
