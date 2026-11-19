@@ -79,33 +79,6 @@ public class SymbolTable {
         }
     }
 
-    // Tema 30: Busca un atributo primero en la clase del objeto
-    // y, si no está, recorre recursivamente las clases padres en el orden de la lista de herencia
-    public static SymbolTableEntry findAttribute(SymbolTableEntry classEntry, String attrName) {
-        if (classEntry == null) return null;
-
-        // Busca en la lista de atributos propios de la clase
-        List<SymbolTableEntry> attrs = (ArraySymbolTableEntry) classEntry.getClassAttributes();
-        if (attrs != null) {
-            for (SymbolTableEntry attr : attrs) {
-                String baseName = attr.getLexeme().split(":", 2)[0];
-                if (baseName.equals(attrName)) {
-                    return attr;
-                }
-            }
-        }
-
-        // Si no está en la clase propia, busca en las clases de las que hereda en orden
-        List<String> parents = (ArrayStrings) classEntry.getInheritsFrom();
-        if (parents != null) {
-            for (String parentName : parents) {
-                SymbolTableEntry found = findAttribute(getEntry(parentName), attrName);
-                if (found != null) return found;
-            }
-        }
-        return null;
-    }
-
     // Tema 30: Busca un método primero en la clase del objeto
     // y, si no está, recorre recursivamente las clases padres en el orden de la lista de herencia
     public static SymbolTableEntry findMethod(SymbolTableEntry classEntry, String methodName) {
@@ -130,7 +103,7 @@ public class SymbolTable {
 
     // Tema 29: Devuelve todos los atributos de una clase en su orden posicional: primero los atributos propios
     // (en orden de declaracion) y luego los de las clases de las que hereda, en el orden de la lista EXTENDS.
-    // Es el mismo orden de busqueda del Tema 30 (Opcion 1), asi obj[i] equivale a "el i-esimo atributo que alcanzaria la busqueda por nombre".
+    // Es el mismo orden de busqueda del Tema 30, asi obj[i] equivale a "el i-esimo atributo que alcanzaria la busqueda por nombre".
     public static List<SymbolTableEntry> getAllAttributes(SymbolTableEntry classEntry) {
         List<SymbolTableEntry> result = new ArrayList<>();
         if (classEntry == null) return result;
@@ -306,46 +279,8 @@ public class SymbolTable {
         table.clear();
     }
 
-// funciona: ejemplo  f2 dentro de f1 con una x.
-// current scope tiene :main:fi:f2
-// busca la key =  x:main:f1:f2
-// si no esta recorta y busca en :main:f1
-// si no esta recorta y queda :main
-// si no existe ninguna clave retorna null para que el parser retorne error semantico.
-// x no declarada o fuera de alcance
-
-    public static SymbolTableEntry checkScope(String id, Scope scope){
-        if (id == null || scope == null){
-            return  null;
-        }
-
-        String current_scope = scope.getCurrentScope();
-
-        if (current_scope == null || current_scope.isEmpty()){
-            current_scope = ":main";  //si esta la pila vacia
-        }
-
-        while (! current_scope.isEmpty()){
-            String key = id + current_scope;
-            
-            if (SymbolTable.contains(key)){
-                return SymbolTable.getEntry(key); //encontrado en el nivel
-            }
-
-            int last_scope = current_scope.lastIndexOf(":");
-            if (last_scope > 0) {
-                current_scope = current_scope.substring(0, last_scope);
-            } else {
-                break; //indice 0 y no se encontro
-            }
-
-        }
-
-            return null; //no declarado en ambitos visibles
-    }
-
-    public static SymbolTableEntry resolveScopedEntry(Token t,Scope scope) {
-        model.SymbolTableEntry entry = SymbolTable.checkScope(t.getLexeme(), scope);
+    public static SymbolTableEntry resolveScopedEntry(Token t, Scope scope) {
+        model.SymbolTableEntry entry = (scope != null) ? scope.checkScope(t.getLexeme()) : null;
         if (entry == null) {
             entry = SymbolTable.getEntry(t.getLexeme());
         } else {
