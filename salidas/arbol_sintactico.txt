@@ -1,18 +1,142 @@
 ARBOL SINTACTICO INTERMEDIO (AST)
 Bloque: CUERPO
-  ├─ Operacion Unaria (POUT) [CHAIN]
-  ├─   └─ Hoja: Prueba TOUS valido (3.0d0) [CHAIN]
-  ├─ Nodo Operacion (:=) [USHORTINT]
-  ├─   ├─ Hijo izquierdo: Hoja: a:main [USHORTINT]
-  ├─   └─ Hijo derecho: Operacion Unaria (TOUS) [USHORTINT]
-  ├─   └─ Hijo derecho:   └─ Hoja: 3.0d0 [DOUBLEF]
-  ├─ Operacion Unaria (POUT) [CHAIN]
-  ├─   └─ Hoja: Valor convertido de a: [CHAIN]
-  ├─ Operacion Unaria (POUT) [USHORTINT]
-  ├─   └─ Hoja: a:main [USHORTINT]
-  ├─ Operacion Unaria (POUT) [CHAIN]
-  ├─   └─ Hoja: TOUS negativo (-5.0d0) ERROR  [CHAIN]
-  ├─ Nodo Operacion (:=) [USHORTINT]
-  ├─   ├─ Hijo izquierdo: Hoja: a:main [USHORTINT]
-  ├─   └─ Hijo derecho: Operacion Unaria (TOUS) [USHORTINT]
-  ├─   └─ Hijo derecho:   └─ Hoja: -5.0d0 [DOUBLEF]
+  |- Nodo Operacion (:=) [USHORTINT]
+  |-   |- Hijo izquierdo: Hoja: a:main [USHORTINT]
+  |-   \- Hijo derecho: Hoja: 1$us [USHORTINT]
+  |- Operacion Unaria (POUT) [USHORTINT]
+  |-   \- Hoja: a:main [USHORTINT]
+  |- Nodo Operacion (IF)
+  |-   |- Hijo izquierdo: Operacion Unaria (condicion)
+  |-   |- Hijo izquierdo:   \- Nodo Operacion (>)
+  |-   |- Hijo izquierdo:   \-   |- Hijo izquierdo: Nodo Operacion (-) [USHORTINT]
+  |-   |- Hijo izquierdo:   \-   |- Hijo izquierdo:   |- Hijo izquierdo: Hoja: a:main [USHORTINT]
+  |-   |- Hijo izquierdo:   \-   |- Hijo izquierdo:   \- Hijo derecho: Hoja: b:main [USHORTINT]
+  |-   |- Hijo izquierdo:   \-   \- Hijo derecho: Nodo Operacion (+) [USHORTINT]
+  |-   |- Hijo izquierdo:   \-   \- Hijo derecho:   |- Hijo izquierdo: Hoja: c:main [USHORTINT]
+  |-   |- Hijo izquierdo:   \-   \- Hijo derecho:   \- Hijo derecho: Hoja: 1$us [USHORTINT]
+  |-   \- Hijo derecho: Nodo Operacion (cuerpo)
+  |-   \- Hijo derecho:   |- Hijo izquierdo: Operacion Unaria (then)
+  |-   \- Hijo derecho:   |- Hijo izquierdo:   \- Bloque: CUERPO
+  |-   \- Hijo derecho:   |- Hijo izquierdo:   \-   |- Nodo Operacion (:=) [USHORTINT]
+  |-   \- Hijo derecho:   |- Hijo izquierdo:   \-   |-   |- Hijo izquierdo: Hoja: a:main [USHORTINT]
+  |-   \- Hijo derecho:   |- Hijo izquierdo:   \-   |-   \- Hijo derecho: Nodo Operacion (+) [USHORTINT]
+  |-   \- Hijo derecho:   |- Hijo izquierdo:   \-   |-   \- Hijo derecho:   |- Hijo izquierdo: Hoja: b:main [USHORTINT]
+  |-   \- Hijo derecho:   |- Hijo izquierdo:   \-   |-   \- Hijo derecho:   \- Hijo derecho: Hoja: c:main [USHORTINT]
+  |-   \- Hijo derecho:   \- Hijo derecho: Operacion Unaria (else)
+  |-   \- Hijo derecho:   \- Hijo derecho:   \- Bloque: CUERPO
+  |-   \- Hijo derecho:   \- Hijo derecho:   \-   |- Nodo Operacion (:=) [USHORTINT]
+  |-   \- Hijo derecho:   \- Hijo derecho:   \-   |-   |- Hijo izquierdo: Hoja: a:main [USHORTINT]
+  |-   \- Hijo derecho:   \- Hijo derecho:   \-   |-   \- Hijo derecho: Nodo Operacion (-) [USHORTINT]
+  |-   \- Hijo derecho:   \- Hijo derecho:   \-   |-   \- Hijo derecho:   |- Hijo izquierdo: Hoja: b:main [USHORTINT]
+  |-   \- Hijo derecho:   \- Hijo derecho:   \-   |-   \- Hijo derecho:   \- Hijo derecho: Hoja: c:main [USHORTINT]
+  |- Nodo Operacion (:=) [DOUBLEF]
+  |-   |- Hijo izquierdo: Hoja: x:main [DOUBLEF]
+  |-   \- Hijo derecho: Hoja: 1.0 [DOUBLEF]
+  |- Nodo Operacion (:=) [DOUBLEF]
+  |-   |- Hijo izquierdo: Hoja: y:main [DOUBLEF]
+  |-   \- Hijo derecho: Hoja: 2.50d5 [DOUBLEF]
+  |- Operacion Unaria (POUT) [CHAIN]
+  |-   \- Hoja: Hola [CHAIN]
+  |- Nodo Operacion (IF)
+  |-   |- Hijo izquierdo: Operacion Unaria (condicion)
+  |-   |- Hijo izquierdo:   \- Nodo Operacion (==)
+  |-   |- Hijo izquierdo:   \-   |- Hijo izquierdo: Hoja: x:main [DOUBLEF]
+  |-   |- Hijo izquierdo:   \-   \- Hijo derecho: Hoja: 1.0 [DOUBLEF]
+  |-   \- Hijo derecho: Nodo Operacion (cuerpo)
+  |-   \- Hijo derecho:   |- Hijo izquierdo: Operacion Unaria (then)
+  |-   \- Hijo derecho:   |- Hijo izquierdo:   \- Bloque: CUERPO
+  |-   \- Hijo derecho:   |- Hijo izquierdo:   \-   |- Nodo Operacion (:=) [DOUBLEF]
+  |-   \- Hijo derecho:   |- Hijo izquierdo:   \-   |-   |- Hijo izquierdo: Hoja: y:main [DOUBLEF]
+  |-   \- Hijo derecho:   |- Hijo izquierdo:   \-   |-   \- Hijo derecho: Hoja: -1.0 [DOUBLEF]
+  |- Nodo Operacion (REPEAT_WHILE)
+  |-   |- Hijo izquierdo: Operacion Unaria (cuerpo)
+  |-   |- Hijo izquierdo:   \- Bloque: CUERPO
+  |-   |- Hijo izquierdo:   \-   |- Operacion Unaria (POUT) [CHAIN]
+  |-   |- Hijo izquierdo:   \-   |-   \- Hoja: eSTO ES Un mensaje [CHAIN]
+  |-   |- Hijo izquierdo:   \-   |- Nodo Operacion (:=) [USHORTINT]
+  |-   |- Hijo izquierdo:   \-   |-   |- Hijo izquierdo: Hoja: suma:main [USHORTINT]
+  |-   |- Hijo izquierdo:   \-   |-   \- Hijo derecho: Nodo Operacion (Asignacion en expresion) [USHORTINT]
+  |-   |- Hijo izquierdo:   \-   |-   \- Hijo derecho:   |- Hijo izquierdo: Hoja: a:main [USHORTINT]
+  |-   |- Hijo izquierdo:   \-   |-   \- Hijo derecho:   \- Hijo derecho: Nodo Operacion (Asignacion en expresion) [USHORTINT]
+  |-   |- Hijo izquierdo:   \-   |-   \- Hijo derecho:   \- Hijo derecho:   |- Hijo izquierdo: Hoja: b:main [USHORTINT]
+  |-   |- Hijo izquierdo:   \-   |-   \- Hijo derecho:   \- Hijo derecho:   \- Hijo derecho: Hoja: 204$us [USHORTINT]
+  |-   \- Hijo derecho: Operacion Unaria (condicion)
+  |-   \- Hijo derecho:   \- Nodo Operacion (<)
+  |-   \- Hijo derecho:   \-   |- Hijo izquierdo: Hoja: a:main [USHORTINT]
+  |-   \- Hijo derecho:   \-   \- Hijo derecho: Hoja: b:main [USHORTINT]
+  |- Nodo Operacion (IF)
+  |-   |- Hijo izquierdo: Operacion Unaria (condicion)
+  |-   |- Hijo izquierdo:   \- Nodo Operacion (!=)
+  |-   |- Hijo izquierdo:   \-   |- Hijo izquierdo: Hoja: x:main [DOUBLEF]
+  |-   |- Hijo izquierdo:   \-   \- Hijo derecho: Hoja: -300.0d-10 [DOUBLEF]
+  |-   \- Hijo derecho: Nodo Operacion (cuerpo)
+  |-   \- Hijo derecho:   |- Hijo izquierdo: Operacion Unaria (then)
+  |-   \- Hijo derecho:   |- Hijo izquierdo:   \- Bloque: CUERPO
+  |-   \- Hijo derecho:   |- Hijo izquierdo:   \-   |- Nodo Operacion (:=) [USHORTINT]
+  |-   \- Hijo derecho:   |- Hijo izquierdo:   \-   |-   |- Hijo izquierdo: Hoja: a:main [USHORTINT]
+  |-   \- Hijo derecho:   |- Hijo izquierdo:   \-   |-   \- Hijo derecho: Hoja: 10$us [USHORTINT]
+  |-   \- Hijo derecho:   |- Hijo izquierdo:   \-   |- Operacion Unaria (POUT) [USHORTINT]
+  |-   \- Hijo derecho:   |- Hijo izquierdo:   \-   |-   \- Hoja: a:main [USHORTINT]
+  |-   \- Hijo derecho:   \- Hijo derecho: Operacion Unaria (else)
+  |-   \- Hijo derecho:   \- Hijo derecho:   \- Bloque: CUERPO
+  |-   \- Hijo derecho:   \- Hijo derecho:   \-   |- Nodo Operacion (:=) [USHORTINT]
+  |-   \- Hijo derecho:   \- Hijo derecho:   \-   |-   |- Hijo izquierdo: Hoja: a:main [USHORTINT]
+  |-   \- Hijo derecho:   \- Hijo derecho:   \-   |-   \- Hijo derecho: Hoja: 20$us [USHORTINT]
+  |-   \- Hijo derecho:   \- Hijo derecho:   \-   |- Operacion Unaria (POUT) [USHORTINT]
+  |-   \- Hijo derecho:   \- Hijo derecho:   \-   |-   \- Hoja: a:main [USHORTINT]
+  |- Nodo Operacion (:=) [DOUBLEF]
+  |-   |- Hijo izquierdo: Hoja: y:main [DOUBLEF]
+  |-   \- Hijo derecho: Hoja: 2.0 [DOUBLEF]
+  |- Nodo Operacion (:=) [USHORTINT]
+  |-   |- Hijo izquierdo: Hoja: k:main [USHORTINT]
+  |-   \- Hijo derecho: Nodo Operacion (+) [USHORTINT]
+  |-   \- Hijo derecho:   |- Hijo izquierdo: Hoja: 2$us [USHORTINT]
+  |-   \- Hijo derecho:   \- Hijo derecho: Hoja: 3$us [USHORTINT]
+  |- Nodo Operacion (:=) [USHORTINT]
+  |-   |- Hijo izquierdo: Hoja: a:main [USHORTINT]
+  |-   \- Hijo derecho: Nodo Operacion (/) [USHORTINT]
+  |-   \- Hijo derecho:   |- Hijo izquierdo: Nodo Operacion (*) [USHORTINT]
+  |-   \- Hijo derecho:   |- Hijo izquierdo:   |- Hijo izquierdo: Hoja: 5$us [USHORTINT]
+  |-   \- Hijo derecho:   |- Hijo izquierdo:   \- Hijo derecho: Hoja: 4$us [USHORTINT]
+  |-   \- Hijo derecho:   \- Hijo derecho: Hoja: 2$us [USHORTINT]
+  |- Nodo Operacion (:=) [USHORTINT]
+  |-   |- Hijo izquierdo: Hoja: c:main [USHORTINT]
+  |-   \- Hijo derecho: Operacion Unaria (TOUS) [USHORTINT]
+  |-   \- Hijo derecho:   \- Nodo Operacion (/) [DOUBLEF]
+  |-   \- Hijo derecho:   \-   |- Hijo izquierdo: Nodo Operacion (*) [DOUBLEF]
+  |-   \- Hijo derecho:   \-   |- Hijo izquierdo:   |- Hijo izquierdo: Hoja: x:main [DOUBLEF]
+  |-   \- Hijo derecho:   \-   |- Hijo izquierdo:   \- Hijo derecho: Hoja: 2.0 [DOUBLEF]
+  |-   \- Hijo derecho:   \-   \- Hijo derecho: Hoja: y:main [DOUBLEF]
+  |- Nodo Operacion (:=) [USHORTINT]
+  |-   |- Hijo izquierdo: Hoja: c:main [USHORTINT]
+  |-   \- Hijo derecho: LlamadaFuncion: sumar_orden:main [2, 1] [USHORTINT]
+  |-   \- Hijo derecho:   |- Param[1]: Nodo Operacion (:=) [USHORTINT]
+  |-   \- Hijo derecho:   |- Param[1]:   |- Hijo izquierdo: Hoja: p2:main:sumar_orden [USHORTINT]
+  |-   \- Hijo derecho:   |- Param[1]:   \- Hijo derecho: Hoja: b:main [USHORTINT]
+  |-   \- Hijo derecho:   |- Param[2]: Nodo Operacion (:=) [USHORTINT]
+  |-   \- Hijo derecho:   |- Param[2]:   |- Hijo izquierdo: Hoja: p1:main:sumar_orden [USHORTINT]
+  |-   \- Hijo derecho:   |- Param[2]:   \- Hijo derecho: Hoja: a:main [USHORTINT]
+  |- Nodo Operacion (=)
+  |-   |- Hijo izquierdo: Nodo Operacion ([]) [USHORTINT]
+  |-   |- Hijo izquierdo:   |- Hijo izquierdo: Hoja: obj:main [caja:main]
+  |-   |- Hijo izquierdo:   \- Hijo derecho: Hoja: 0$us [USHORTINT]
+  |-   \- Hijo derecho: Hoja: 15$us [USHORTINT]
+  |- Nodo Operacion (:=) [USHORTINT]
+  |-   |- Hijo izquierdo: Hoja: a:main [USHORTINT]
+  |-   \- Hijo derecho: Nodo Operacion ([]) [USHORTINT]
+  |-   \- Hijo derecho:   |- Hijo izquierdo: Hoja: obj:main [caja:main]
+  |-   \- Hijo derecho:   \- Hijo derecho: Hoja: 0$us [USHORTINT]
+
+FUNCION sumar_orden:main
+Bloque: CUERPO
+  |- Operacion Unaria (POUT) [CHAIN]
+  |-   \- Hoja: funcion ejecutable funciona con ast [CHAIN]
+  |- Nodo Operacion (:=) [USHORTINT]
+  |-   |- Hijo izquierdo: Hoja: res:main:sumar_orden [USHORTINT]
+  |-   \- Hijo derecho: Nodo Operacion (+) [USHORTINT]
+  |-   \- Hijo derecho:   |- Hijo izquierdo: Hoja: p1:main:sumar_orden [USHORTINT]
+  |-   \- Hijo derecho:   \- Hijo derecho: Nodo Operacion (*) [USHORTINT]
+  |-   \- Hijo derecho:   \- Hijo derecho:   |- Hijo izquierdo: Hoja: p2:main:sumar_orden [USHORTINT]
+  |-   \- Hijo derecho:   \- Hijo derecho:   \- Hijo derecho: Hoja: 2$us [USHORTINT]
+  |- Operacion Unaria (RET) [USHORTINT]
+  |-   \- Hoja: res:main:sumar_orden [USHORTINT]

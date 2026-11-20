@@ -34,7 +34,7 @@ public class AS_CHECK_DF implements SemanticAction {
             }
 
         } catch (NumberFormatException e) {
-            lexer.registerError("Formato de constante de punto flotante inválido", lexeme);
+            lexer.registerError("Formato de constante de punto flotante invalido", lexeme);
         }
 
         return null;

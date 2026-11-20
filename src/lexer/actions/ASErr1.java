@@ -9,7 +9,7 @@ public class ASErr1 implements SemanticAction {
     
     @Override
     public Token doSemanticActions (char c, Lexer lexer) {
-        String description = "Caracter o símbolo no permitido en el lenguaje: '" + c + "'";
+        String description = "Caracter o simbolo no permitido en el lenguaje: '" + c + "'";
         
         lexer.registerError(description, String.valueOf(c));
         lexer.clearLexeme();

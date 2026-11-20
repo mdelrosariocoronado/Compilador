@@ -98,7 +98,7 @@ public class Main {
             parser.saveSemanticErrors("salidas/errores_semanticos.txt");
                 
             System.out.println("________________________________________________");
-            System.out.println("  CÓDIGO INTERMEDIO: ARBOL SINTACTICO (AST)");
+            System.out.println("  CODIGO INTERMEDIO: ARBOL SINTACTICO (AST)");
             System.out.println("________________________________________________\n");
 
             
@@ -118,9 +118,9 @@ public class Main {
                 System.out.println("  GENERACION DE CODIGO ASSEMBLER (TP4) ");
                 System.out.println("________________________________________________");
 
-                System.out.println("[INFO] Generando código objeto en Assembler MASM32...");
+                System.out.println("[INFO] Generando codigo objeto en Assembler MASM32...");
 
-                // ── Fase 2: toda la emisión assembler delegada a AssemblerBuilder ──
+                // -- Fase 2: toda la emision assembler delegada a AssemblerBuilder --
                 AssemblerBuilder asmBuilder = new AssemblerBuilder();
                 asmBuilder.build(rootAST, parser.getFunctionASTs(), "salidas/programa.asm");
 
@@ -139,15 +139,15 @@ public class Main {
 
         } catch (Exception e) 
         {
-            System.err.println("\n[ERROR CRÍTICO] Ocurrió una excepción no controlada en el compilador:");
+            System.err.println("\n[ERROR CRITICO] Ocurrio una excepcion no controlada en el compilador:");
             e.printStackTrace(); 
         }
         
         System.out.println("\n/////////////////////////////////////////////////////////////////////////////////////////////////////// ");
         
-        // REPORTE DE TABLA DE SÍMBOLOS
+        // REPORTE DE TABLA DE SIMBOLOS
         System.out.println("\n________________________________________________");
-        System.out.println("  REPORTE FINAL: TABLA DE SÍMBOLOS");
+        System.out.println("  REPORTE FINAL: TABLA DE SIMBOLOS");
         System.out.println("\n________________________________________________");
         SymbolTable.printTableContents();
 

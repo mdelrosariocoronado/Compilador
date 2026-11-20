@@ -882,7 +882,7 @@ private void registerDeclaredVariables(Token typeToken, ArraySymbolTableEntry va
         SymbolTableEntry classEntry = scope.checkScope(typeName);
         SymbolTable.releaseRawEntry(typeName);
         if (classEntry == null || !"nombre de clase".equals(classEntry.getUse())) {
-            reportSemanticError(typeToken, "El tipo '" + typeName + "' no es un tipo válido o no está declarado.");
+            reportSemanticError(typeToken, "El tipo '" + typeName + "' no es un tipo valido o no esta declarado.");
             return;
         }
         classEntry.incrementRef();
@@ -1513,9 +1513,9 @@ private void calculateStaticValue(Token idToken, SymbolTableEntry entry, DataTyp
         if (staticValue != null) {
             entry.setValue(staticValue);
         } else if (StaticEvaluator.wasOutOfRange()) {
-            reportSemanticError(idToken, "El valor constante asignado a la variable COMPTIME '" + idToken.getLexeme() + "' está fuera de rango para el tipo '" + entry.getType() + "'.");
+            reportSemanticError(idToken, "El valor constante asignado a la variable COMPTIME '" + idToken.getLexeme() + "' esta fuera de rango para el tipo '" + entry.getType() + "'.");
         } else {
-            reportSemanticError(idToken, "La expresión asignada a la variable COMPTIME '" + idToken.getLexeme() + "' no puede determinarse en tiempo de compilación.");
+            reportSemanticError(idToken, "La expresion asignada a la variable COMPTIME '" + idToken.getLexeme() + "' no puede determinarse en tiempo de compilacion.");
         }
     }
 }
@@ -1645,7 +1645,7 @@ private void reportMissingOpOrStructError(Object symbolObj) {
     if (!syntaxErrors.isEmpty()) {
         int lastIndex = syntaxErrors.size() - 1;
         String lastError = syntaxErrors.get(lastIndex);
-        if (lastError.contains("Línea " + line + ":") && lastError.contains("Falta de ';' al final de la asignacion.")) {
+        if (lastError.contains("Linea " + line + ":") && lastError.contains("Falta de ';' al final de la asignacion.")) {
             syntaxErrors.remove(lastIndex);
             registerSyntaxError(line, " Falta de operador en la expresion.");
             return;
@@ -1660,7 +1660,7 @@ private void reportMissingProgramName(Object symbolObj) {
         int startLine = getLineToken(symbolObj);
         customErrorMade = true;
         currentSentenceHasError = true;
-        syntaxErrors.add(0, String.format("[ERROR SINTÁCTICO] Línea %d: %s", startLine, " Falta el nombre del programa."));
+        syntaxErrors.add(0, String.format("[ERROR SINTACTICO] Linea %d: %s", startLine, " Falta el nombre del programa."));
     }
 }
 
@@ -1696,7 +1696,7 @@ public void registerSyntaxError(int line, String desc) {
     } 
     customErrorMade = true;
     currentSentenceHasError = true;
-    String errorMsg = String.format("[ERROR SINTÁCTICO] Línea %d: %s", line, desc);
+    String errorMsg = String.format("[ERROR SINTACTICO] Linea %d: %s", line, desc);
     if (!syntaxErrors.isEmpty() && syntaxErrors.get(syntaxErrors.size() - 1).equals(errorMsg)) {
         return;
     }
@@ -1719,7 +1719,7 @@ public void registerSemanticError(int line, String desc) {
         line = lexer.getCurrentLine();
     }
     currentSentenceHasError = true;
-    String errorMsg = String.format("[ERROR SEMÁNTICO] Línea %d: %s", line, desc);
+    String errorMsg = String.format("[ERROR SEMANTICO] Linea %d: %s", line, desc);
     System.err.println(errorMsg);
     semanticErrors.add(errorMsg);
 }
@@ -1779,29 +1779,29 @@ public void saveAST (String path){
 public void saveSyntaxErrors(String path) {
     try (java.io.PrintWriter writer = new java.io.PrintWriter(path)) {
         if (syntaxErrors.isEmpty()) {
-            writer.println("No se detectaron errores sintácticos.");
+            writer.println("No se detectaron errores sintacticos.");
         } else {
             for (String err : syntaxErrors) {
                 writer.println(err);
             }
-            System.out.println("\n[INFO] Errores sintácticos guardados en: " + path);
+            System.out.println("\n[INFO] Errores sintacticos guardados en: " + path);
         }
     } catch (java.io.IOException e) {
-        System.err.println("Error al escribir errores sintácticos: " + e.getMessage());
+        System.err.println("Error al escribir errores sintacticos: " + e.getMessage());
     }
 }
 
 public void saveSemanticErrors(String path) {
     try (java.io.PrintWriter writer = new java.io.PrintWriter(path)) {
         if (semanticErrors.isEmpty()) {
-            writer.println("No se detectaron errores semánticos.");
+            writer.println("No se detectaron errores semanticos.");
         } else {
             for (String err : semanticErrors) {
                 writer.println(err);
             }
-            System.out.println("\n[INFO] Errores semánticos guardados en: " + path);
+            System.out.println("\n[INFO] Errores semanticos guardados en: " + path);
         }
     } catch (java.io.IOException e) {
-        System.err.println("Error al escribir errores semánticos: " + e.getMessage());
+        System.err.println("Error al escribir errores semanticos: " + e.getMessage());
     }
 }

@@ -30,7 +30,7 @@ public class ASErr2 implements SemanticAction {
         }
         String foundChar = charToString(c);
 
-        String description = "Se esperaba " + expectedChar + " luego de '" + lexeme + "', pero se encontró '" + foundChar + "'.";
+        String description = "Se esperaba " + expectedChar + " luego de '" + lexeme + "', pero se encontro '" + foundChar + "'.";
         
         lexer.registerError(description, lexeme);
         

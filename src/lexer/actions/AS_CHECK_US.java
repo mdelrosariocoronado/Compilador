@@ -31,7 +31,7 @@ public class AS_CHECK_US implements SemanticAction {
                 return null;
             }
         } catch (NumberFormatException e) {
-            lexer.registerError("Formato de constante entera inválido", lexeme);
+            lexer.registerError("Formato de constante entera invalido", lexeme);
         }
 
         return null;

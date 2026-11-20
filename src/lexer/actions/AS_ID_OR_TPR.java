@@ -25,7 +25,7 @@ public class AS_ID_OR_TPR implements SemanticAction{
         }
         
         if (!idValid(lexer.getLexeme())) {
-            lexer.registerError("Identificador inválido. Los identificadores solo admiten letras minúsculas, dígitos y '_'.", lexer.getLexeme());
+            lexer.registerError("Identificador invalido. Los identificadores solo admiten letras minusculas, digitos y '_'.", lexer.getLexeme());
             return null;
         }
 

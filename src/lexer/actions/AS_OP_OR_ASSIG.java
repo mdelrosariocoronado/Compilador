@@ -40,7 +40,7 @@ public class AS_OP_OR_ASSIG implements SemanticAction {
         }
     
         // si no es los otros casos registra el error en su objeto de LexError 
-        lexer.registerError("Operador o símbolo no reconocido o incompleto", lexeme);
+        lexer.registerError("Operador o simbolo no reconocido o incompleto", lexeme);
         
         return null;
     }    

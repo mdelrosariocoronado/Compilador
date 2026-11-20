@@ -31,11 +31,11 @@ public class LexError {
 
 @Override
     public String toString() {
-        String etiqueta = isWarning ? "WARNING" : "ERROR LÉXICO";
+        String etiqueta = isWarning ? "WARNING" : "ERROR LEXICO";
         if (lexemeChar != null && !lexemeChar.isEmpty()) {
-            return String.format("Línea %d [%s]: %s -> '%s'", line_number, etiqueta, msg, lexemeChar);
+            return String.format("Linea %d [%s]: %s -> '%s'", line_number, etiqueta, msg, lexemeChar);
         }
-        return String.format("Línea %d [%s]: %s", line_number, etiqueta, msg);
+        return String.format("Linea %d [%s]: %s", line_number, etiqueta, msg);
     }
 
 
