@@ -8,12 +8,12 @@
 ---
 
 ## Requisitos previos
-* **Java:** JDK/JRE 11 o superior instalado (`java` disponible en el `PATH`).
+* **Java:** JDK/JRE 11 o superior instalado.
 * **MASM32:** instalado en la ruta estándar `C:\masm32`.
 
 ---
 
-## 1. Ejecución del compilador
+## 1. Ejecución del compilador (Windows / Linux / macOS)
 
 Desde una terminal ubicada en la raíz del proyecto (`Compilador/`), ejecutar:
 
@@ -28,17 +28,8 @@ java -jar Compilador.jar tests/test_entrega/21.txt
 
 > En Windows pueden usarse indistintamente barras `/` o `\`.
 
-El compilador realiza el análisis léxico, sintáctico y semántico, construye el AST y genera el código Assembler para MASM32. Además de imprimir los resultados y la Tabla de Símbolos en consola, guarda los archivos de salida en la carpeta `salidas/`:
+El compilador realiza el análisis léxico, sintáctico y semántico, construye el AST y genera el código Assembler para MASM32. Además de imprimir los resultados y la Tabla de Símbolos en consola, guarda los archivos de salida en la carpeta `salidas/`
 
-| Archivo | Contenido |
-| :--- | :--- |
-| `salidas/programa.asm` | Código Assembler MASM32 generado *(solo si no hubo errores)* |
-| `salidas/arbol_sintactico.txt` | Árbol Sintáctico (AST) del programa y sus funciones |
-| `salidas/fuente_numerado.txt` | Código fuente de entrada numerado por línea |
-| `salidas/tokens_leidos.txt` | Secuencia de tokens reconocidos por el analizador léxico |
-| `salidas/errores_lexicos.txt` | Errores y advertencias léxicas *(si se detectan)* |
-| `salidas/errores_sintacticos.txt` | Errores sintácticos |
-| `salidas/errores_semanticos.txt` | Errores semánticos |
 
 > **Nota:** Si el archivo fuente contiene errores léxicos, sintácticos o semánticos, no se genera código objeto y `salidas/programa.asm` conservará el archivo correspondiente a la última compilación exitosa.
 
@@ -74,22 +65,22 @@ bash run_asm.sh
 
 ---
 
-## 3. Casos de prueba incluidos
+## Casos de prueba incluidos
 
-La carpeta `tests/test_entrega/` contiene la batería de 52 casos de prueba de entrega (`1.txt` hasta `52.txt`), listos para ejecutarse con:
+La carpeta `tests/` contiene 52 casos de prueba (`1.txt` hasta `52.txt`), listos para ejecutarse con:
 
 ```bash
-java -jar Compilador.jar tests/test_entrega/<numero>.txt
+java -jar Compilador.jar tests/<numero>.txt
 ```
 
 ---
 
-## 4. Scripts de automatización disponibles
+## Scripts de automatización disponibles
 
 ### Windows
 * **`run_asm.bat`**: Ensambla `salidas\programa.asm`, enlaza con MASM32 (`C:\masm32`), ejecuta `programa.exe` y pausa la consola al final.
 
-### Linux (`.sh`)
+### Linux 
 * **`build.sh`**: Regenera el parser con BYACC/J, compila los archivos Java en `bin/` y ejecuta el compilador sobre el archivo fuente indicado:
   ```bash
   bash build.sh tests/test_entrega/21.txt
@@ -105,7 +96,7 @@ java -jar Compilador.jar tests/test_entrega/<numero>.txt
 
 ---
 
-## 5. Configuración de MASM32 en Linux (opcional, con Wine)
+## Configuración de MASM32 en Linux (opcional, con Wine)
 
 1. **Instalar Wine y utilitarios:**
    ```bash
