@@ -30,6 +30,7 @@ END;
 mi_clase a1, a2;  
 
 BEGIN
+    paso:= 0$us;
 
     {{ Salida por pantalla con cadena de 1 linea (Tema 9) y comentario con } aislada (Tema 16: } adentro) }}
     POUT(' Hola mundo desde el compilador ');
@@ -43,8 +44,8 @@ BEGIN
 
     {{ Acceso posicional a atributos: escritura y lectura dentro de expresiones (Tema 29) }}
     a1[0$us] = 25$us;
-    a1[x] = 50$us;
-    z := a1[0$us] + a1[x];
+    a1[paso] = 50$us;
+    z := a1[0$us] + a1[paso];
 
     {{ Asignaciones de ID o CTE en expresiones (Tema 18) y orden de parametros opcional (Tema 20) }}
     x := y = 2$us;                         
@@ -53,7 +54,7 @@ BEGIN
 
     {{ Conversion explicita TOUS (Tema 34) }}
     x := tous(f1);                        
-    z := tous(f1 * 2.5d+0) + 5$us;         
+    z := tous(f1 * 2.0d+0) + 5$us;         
 
     {{ Estructuras de seleccion IF y bucle REPEAT-WHILE (Tema 13) }}
     IF ( x > 20$us )

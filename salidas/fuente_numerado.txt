@@ -1,80 +1,70 @@
-   1 | test_ast
+   1 | programa_1
    2 | 
-   3 | ushortint  a, b, c, suma;
-   4 | 
-   5 | doublef x,y;
-   6 | 
-   7 | COMPTIME USHORTINT k;
-   8 | 
-   9 | CLASS caja
+   3 | {{ Declaraciones de variables simples y COMPTIME (Temas 2, 8, 22) }}
+   4 | USHORTINT x, y, z;
+   5 | DOUBLEF f1, f2, positiva, negativa;
+   6 | COMPTIME USHORTINT max_iter, paso;
+   7 | 
+   8 | {{ Declaracion de clases y herencia multiple con EXTENDS (Temas 25 y 30) }}
+   9 | CLASS clase_base
   10 | BEGIN
-  11 |     USHORTINT val;
+  11 |     USHORTINT base_attr;
   12 | END;
   13 | 
-  14 | caja obj;
-  15 | 
-  16 | USHORTINT FUNCTION sumar_orden(USHORTINT p1, USHORTINT p2)
-  17 |     USHORTINT res;
-  18 | BEGIN
-  19 |     pout ('funcion ejecutable funciona con ast');
-  20 |     res := p1 + p2 * 2$us;
-  21 |     RET (res);
-  22 | END;
-  23 | 
-  24 | begin
-  25 | 
-  26 | 
-  27 | a:= 1$us;
-  28 | pout(a);
+  14 | CLASS mi_clase
+  15 | BEGIN
+  16 |     USHORTINT atributo1;
+  17 |     DOUBLEF atributo2;
+  18 |     EXTENDS clase_base;
+  19 | 
+  20 |     DOUBLEF FUNCTION calc_promedio(DOUBLEF p1, DOUBLEF p2)
+  21 |         USHORTINT temp;
+  22 |         DOUBLEF acumulador;
+  23 |         BEGIN
+  24 |             temp := 10$us;
+  25 |             acumulador := p1 + p2;
+  26 |             RET (acumulador);
+  27 |         END;
+  28 | END;
   29 | 
-  30 | if (a-b> c+1$us)
-  31 |     a := b + c;
-  32 |     
-  33 | else
-  34 |      a := b - c;
-  35 |      
-  36 | end_if;
+  30 | mi_clase a1, a2;  
+  31 | 
+  32 | BEGIN
+  33 |     paso:= 0$us;
+  34 | 
+  35 |     {{ Salida por pantalla con cadena de 1 linea (Tema 9) y comentario con } aislada (Tema 16: } adentro) }}
+  36 |     POUT(' Hola mundo desde el compilador ');
   37 | 
-  38 | 
-  39 | x := 1.0;
-  40 | y := 2.50d5;
+  38 |     {{ Constantes positivas y negativas compartidas en TS (Tema 8) }}
+  39 |     negativa := -0.1d-10; 
+  40 |     positiva := 0.1d-10; 
   41 | 
-  42 | pout('Hola');
-  43 | 
-  44 | if (x == 1.0)
-  45 |     y := -1.0;
-  46 | end_if;
-  47 | 
-  48 | 
-  49 | REPEAT 
-  50 |     BEGIN
-  51 |         POUT('eSTO ES Un mensaje');
-  52 |         suma := a = b = 204$us;
-  53 |     END;
-  54 | WHILE ( a < b )   ;
-  55 | 
-  56 | 
-  57 | 
-  58 | if (x != -300.0d-10)
-  59 |     begin
-  60 |         a := 10$us;
-  61 |         POUT(a);
-  62 |     end;
-  63 | else
-  64 |     begin
-  65 |         a := 20$us;
-  66 |         POUT(a);
-  67 |     end;
-  68 | end_if;
+  42 |     x := 10$us + 20$us * 3$us;
+  43 |     f1 := 3.14d+0;
+  44 | 
+  45 |     {{ Acceso posicional a atributos: escritura y lectura dentro de expresiones (Tema 29) }}
+  46 |     a1[0$us] = 25$us;
+  47 |     a1[paso] = 50$us;
+  48 |     z := a1[0$us] + a1[paso];
+  49 | 
+  50 |     {{ Asignaciones de ID o CTE en expresiones (Tema 18) y orden de parametros opcional (Tema 20) }}
+  51 |     x := y = 2$us;                         
+  52 |     f2 := a1.calc_promedio(f1 = 3.0d+0, positiva)[2$us, 1$us];  
+  53 |     z := x + y = 4$us;                    
+  54 | 
+  55 |     {{ Conversion explicita TOUS (Tema 34) }}
+  56 |     x := tous(f1);                        
+  57 |     z := tous(f1 * 2.0d+0) + 5$us;         
+  58 | 
+  59 |     {{ Estructuras de seleccion IF y bucle REPEAT-WHILE (Tema 13) }}
+  60 |     IF ( x > 20$us )
+  61 |         POUT(' x es mayor a 20 ');
+  62 |     END_IF;          
+  63 | 
+  64 |     REPEAT
+  65 |         BEGIN
+  66 |             x := x - 1$us;
+  67 |         END;
+  68 |     WHILE ( x > 0$us );
   69 | 
-  70 | 
-  71 | y := 2.0;
-  72 | 
-  73 | k := 2$us + 3$us;
-  74 | a := k * 4$us / 2$us;
-  75 | c := tous(x * 2.0 / y);
-  76 | c := sumar_orden(a, b) [2$us, 1$us];
-  77 | obj[0$us] = 15$us;
-  78 | a := obj[0$us];
-  79 | 
-  80 | end;
+  70 | END;

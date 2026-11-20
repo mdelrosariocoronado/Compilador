@@ -1132,6 +1132,18 @@ private void printValidStructure(Object symbolObj, String structureName) {
     currentSentenceHasError = false;
 }
 
+private SymbolTableEntry resolveAndCheckVariable(Token t) {
+    SymbolTableEntry entry = scope.checkScope(t.getLexeme());
+    if (entry == null) {
+        entry = SymbolTable.getEntry(t.getLexeme());
+        reportSemanticError(t, "La variable '" + t.getLexeme() + "' no fue declarada o no es visible en este ambito.");
+    } else {
+        SymbolTable.releaseRawEntry(t.getLexeme());
+        entry.incrementRef();
+    }
+    return entry;
+}
+
 
 /* =========================================================================
  * SECCIÓN B: SEMÁNTICA DE CLASES, HERENCIA Y OBJETOS (Temas 25, 29, 30)
@@ -2073,7 +2085,7 @@ public void saveSemanticErrors(String path) {
         System.err.println("Error al escribir errores semanticos: " + e.getMessage());
     }
 }
-//#line 2004 "Parser.java"
+//#line 2016 "Parser.java"
 //###############################################################
 // method: yylexdebug : check lexer state
 //###############################################################
@@ -3122,8 +3134,8 @@ case 169:
                                                                                         Token tokenLeft = (Token) val_peek(2).obj;
                                                                                         Token tokenRight = (Token) val_peek(0).obj;
 
-                                                                                        Leaf left = new Leaf(SymbolTable.resolveScopedEntry(tokenLeft,scope));
-                                                                                        Leaf right = new Leaf(SymbolTable.resolveScopedEntry(tokenRight,scope));
+                                                                                        Leaf left = new Leaf(resolveAndCheckVariable(tokenLeft));
+                                                                                        Leaf right = new Leaf(resolveAndCheckVariable(tokenRight));
 
                                                                                         checkTypes(val_peek(1).obj,left,right);
                                                                                         yyval = new ParserVal(new Operation("Asignacion en expresion", CompatibilityMatrix.getArithmeticType(left,right).name(), left, right));
@@ -3136,7 +3148,7 @@ case 170:
                                                                                         Token tokenLeft = (Token) val_peek(2).obj;
                                                                                         Token tokenRight = (Token) val_peek(0).obj;
 
-                                                                                        Leaf left = new Leaf(SymbolTable.resolveScopedEntry(tokenLeft,scope));
+                                                                                        Leaf left = new Leaf(resolveAndCheckVariable(tokenLeft));
                                                                                         Leaf right = new Leaf(SymbolTable.getEntry(tokenRight.getLexeme()));
 
                                                                                         checkTypes(val_peek(1).obj,left,right);
@@ -3151,7 +3163,7 @@ case 171:
                                                                                         ParserVal tokenRight = negativeRangeCheck((Token) val_peek(0).obj);
                                                                                         Token negativeToken = (Token) tokenRight.obj;
 
-                                                                                        Leaf left = new Leaf(SymbolTable.resolveScopedEntry(tokenLeft,scope));
+                                                                                        Leaf left = new Leaf(resolveAndCheckVariable(tokenLeft));
                                                                                         Leaf right = new Leaf(SymbolTable.getEntry(negativeToken.getLexeme()));
 
                                                                                         yyval = new ParserVal(new Operation("Asignacion en expresion", CompatibilityMatrix.getArithmeticType(left,right).name(), left, right));
@@ -3163,7 +3175,7 @@ case 172:
                                                                                         Token tokenLeft = (Token) val_peek(2).obj;
                                                                                         Node right = NodeCast(val_peek(0).obj);
 
-                                                                                        Leaf left = new Leaf(SymbolTable.resolveScopedEntry(tokenLeft,scope));
+                                                                                        Leaf left = new Leaf(resolveAndCheckVariable(tokenLeft));
 
                                                                                         checkTypes(val_peek(1).obj,left,right);
                                                                                         yyval = new ParserVal(new Operation("Asignacion en expresion", CompatibilityMatrix.getArithmeticType(left,right).name(), left, right));
@@ -3335,7 +3347,7 @@ case 207:
 //#line 779 "src/gramatica.y"
 { reportErrorInLine( val_peek(0).obj," Falta de ';' luego de la palabra 'END' en el bloque de sentencias.");}
 break;
-//#line 3261 "Parser.java"
+//#line 3273 "Parser.java"
 //########## END OF USER-SUPPLIED ACTIONS ##########
     }//switch
     //#### Now let's reduce... ####
