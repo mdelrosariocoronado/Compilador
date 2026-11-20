@@ -27,7 +27,7 @@ public class Block extends Node {
     public void print(PrintStream salida, String indent) {
        salida.println(indent + "Bloque: " + getLexeme());
         for (Node n : sentences) {
-            n.print(salida, indent + "  |- ");
+            n.print(salida, indent + "  ├─ ");
         }
     }
     @Override

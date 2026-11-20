@@ -31,8 +31,8 @@ public class Operation extends Node {
     public void print(PrintStream salida, String indent) {
         String tipo = (getType() != null) ? " [" + getType() + "]" : "";
         salida.println(indent + "Nodo Operacion (" + getLexeme() + ")" + tipo);
-        if (left != null) left.print(salida, indent + "  |- Hijo izquierdo: ");
-        if (right != null) right.print(salida, indent + "  \\- Hijo derecho: ");
+        if (left != null) left.print(salida, indent + "  ├─ Hijo izquierdo: ");
+        if (right != null) right.print(salida, indent + "  └─ Hijo derecho: ");
     }
 
 

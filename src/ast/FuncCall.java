@@ -30,7 +30,7 @@ public class FuncCall extends Node {
         for (int i = 0; i < arguments.size(); i++) {
             Node arg = arguments.get(i);
             if (arg != null) {
-                arg.print(salida, indent + "  |- Param[" + (i + 1) + "]: ");
+                arg.print(salida, indent + "  ├─ Param[" + (i + 1) + "]: ");
             }
         }
     }

@@ -1,134 +1,69 @@
-   1 | identificadores_y_constantes
-   2 | ushortint id_val;
-   3 | doublef num_val, err_u1, err_u2, val_positivo_ext_min, val_positivo_ext_max, inv_positivo_ext_min, inv_positivo_ext_max,inv_negativo_ext_min;
-   4 | doublef val_double, res, comp_pos , comp_neg, unica_neg, err_d1, inv_pos_out_overflow,inv_neg_out_overflow, val_negativo_ext_min, val_negativo_ext_max;
-   5 | 
-   6 | begin
-   7 | {{____________IDENTIFICADORES____________}}
-   8 | {{ [VALIDO]: ID < 22 chars. Esperado: Token ID reconocido }}
-   9 | var_valida := 0$us;
-  10 | 
-  11 | var_valida := 100$us;
-  12 | 
-  13 | {{[WARNING]: ID > 22 chars. Esperado: Warning y truncamiento a 22 chars }}
-  14 | identificador_demasiado_largo_para_compilador := 1$us;
-  15 | 
-  16 | {{ [ERROR LEXICO]: ID inicia con '_'. Esperado: Error lexico }}
-  17 | _variable_invalida := 2$us;
+   1 | test_asm_orden
+   2 | 
+   3 | USHORTINT FUNCTION get_arg1(USHORTINT v)
+   4 | BEGIN
+   5 |     POUT('-> Evaluando argumento 1 (valor 3)');
+   6 |     RET (v);
+   7 | END;
+   8 | 
+   9 | USHORTINT FUNCTION get_arg2(USHORTINT v)
+  10 | BEGIN
+  11 |     POUT('-> Evaluando argumento 2 (valor 7)');
+  12 |     RET (v);
+  13 | END;
+  14 | 
+  15 | CLASS c_padre
+  16 | BEGIN
+  17 |     USHORTINT attr_base;
   18 | 
-  19 | 
-  20 | 
-  21 | {{____________ENTEROS CORTOS SIN SIGNO (USHORTINT)____________}}
-  22 | {{  [VALIDO]: ushortint limite inferior (0). Esperado: Token USHORTINT val 0 }}
-  23 | id_val := 0$us;
+  19 |     USHORTINT FUNCTION calc_heredado(USHORTINT p1, USHORTINT p2)
+  20 |     BEGIN
+  21 |         RET (p1 * 10$us + p2);
+  22 |     END;
+  23 | END;
   24 | 
-  25 | {{ [VALIDO]: ushortint limite superior (255). Esperado: Token USHORTINT val 255 }}
-  26 | id_val := 255$us;
-  27 | 
-  28 | {{ [ERROR LEXICO]: ushortint fuera de rango (256). Esperado: Error lexico }}
-  29 | id_inval := 256$us;
-  30 | 
-  31 | {{ [ERROR LEXICO]: ushortint muy superior (1000). Esperado: Error lexico }}
-  32 | id_inval := 1000$us;
-  33 | 
-  34 | 
-  35 | {{ [ERROR SINTACTICO]: ushortint negativo. Esperado: Error sintactico }}
-  36 | 
-  37 | err_u1 := -5$us;
-  38 | err_u2 := -0$us;
-  39 | err_u3 := -255$us;
-  40 | 
-  41 | 
-  42 | {{____________PUNTO FLOTANTE DE 64 BITS (DOUBLEF)____________}}
-  43 | {{  [VALIDO]: doublef dentro de rango. Esperado: Token DOUBLEF }}
-  44 | valido := 1.8; {{Caso: Valor valido (Comportamiento esperado: aceptado)}}
-  45 | valido2:= 0.0; {{Caso: Valor valido (Comportamiento esperado: aceptado)}}
-  46 | num_val := 1.7976931348623157d+308; {{Caso: Constante de punto flotante fuera del rango permitido}}
-  47 | 
-  48 | val_positivo_ext_min := 2.2250738585072019d-308; {{Caso: Valor positivo extremo inferior extremo dentro del intervalo (Comportamiento esperado: aceptado)}}
-  49 | val_positivo_ext_max := 1.7976931348623155d+308; {{Caso: Valor positivo extremo superior extremo dentro del intervalo (Comportamiento esperado: aceptado)}}
-  50 | 
-  51 | val_negativo_ext_min := -1.7976931348623155d+308; {{Caso: Valor negativo extremo inferior extremo dentro del intervalo (Comportamiento esperado: aceptado)}}
-  52 | val_negativo_ext_max := -2.2250738585072019d-308; {{Caso: Valor negativo extremo superior extremo dentro del intervalo (Comportamiento esperado: aceptado)}}
-  53 | 
-  54 | {{ [ERROR LEXICO]: doublef fuera de rango. Esperado: Error lexico }}
-  55 | 
-  56 | inv_positivo_ext_min := 2.2250738585072014d-308; {{Caso: Valor positivo extremo inferior fuera del intervalo (Comportamiento esperado: error fuera de rango)}}
-  57 | inv_positivo_ext_max := 1.7976931348623157d+308; {{Caso: Valor positivo extremo superior fuera del intervalo (Comportamiento esperado: error fuera de rango)}}
-  58 | 
-  59 | inv_negativo_ext_min := -1.7976931348623157d+308; {{Caso: Valor negativo extremo inferior fuera del intervalo (Comportamiento esperado: error fuera de rango)}}
-  60 | inv_negativo_ext_max := -2.2250738585072014d-308; {{Caso: Valor negativo extremo superior fuera del intervalo (Comportamiento esperado: error fuera de rango)}}
-  61 | 
-  62 | num_inval := 1.8000000000000000d+308;
-  63 | 
-  64 | inv_pos_out_overflow := 1.8000000000000000d+308; {{Caso: Overflow positivo (Comportamiento esperado: error fuera de rango)}}
-  65 | inv_neg_out_overflow := -1.8000000000000000d+308; {{Caso: Overflow negativo (Comportamiento esperado: error fuera de rango)}}
-  66 | 
-  67 | 
-  68 | {{Control de rango negativo para DOUBLEF}}
-  69 | {{Valores que como positivos o al parsearse exceden el rango negativo permitido dan error en analisis lexico antes}}
-  70 | 
-  71 | {{Debe arrojar [ERROR SINTACTICO]: fuera de rango negativo}}
-  72 | err_d1 := -2.2250738585072014d-308; {{ Frontera exacta fuera de rango (cercana a cero) }}
-  73 | err_d2 := -1.7976931348623157d+308; {{ Frontera exacta fuera de rango (extremo negativo) }}
-  74 | 
-  75 | {{Prueba de comportamiento del Contador de Referencias (TS)}}
-  76 | {{ La constante 4.5d+0 aparece SOLO AQUI como negativa}}
-  77 | {{'4.5d+0' tiene refCount=1 en el lexico -> se remueve y queda SOLO '-4.5d+0' en la TS}}
-  78 | unica_neg := -4.5d+0;
-  79 | 
-  80 | {{ La constante '1.2d+10' se usa primero en positiva y luego en negativa}}
-  81 | {{'1.2d+10' queda con refCount=2 -> el parser descuenta 1 a la positiva y da de alta '-1.2d+10'}}
-  82 | {{En la TS DEBEN figurar AMBAS: '1.2d+10' y '-1.2d+10'}}
-  83 | comp_pos := 1.2d+10;
-  84 | comp_neg := -1.2d+10;
-  85 | 
-  86 | {{ Expresion con resta binaria vs menos unario para verificar precedencia}}
-  87 | res := d1 - c1 -2.5d-1;
-  88 | 
-  89 | 
-  90 | val_double := -1.7976931348623157d+308;
-  91 | 
-  92 | val_double := -2.2250738585072014d-308;
-  93 | 
-  94 | val_double := -1.8000000000000000d+308;
-  95 | 
-  96 | val_double := -1.0000000000000000d-310;
-  97 | 
-  98 | val_double := 2.2250738585072014d-308;
-  99 | 
- 100 | val_double := 1.7976931348623157d+308;
- 101 | 
- 102 | val_double := 1.8000000000000000d+308;
- 103 | 
- 104 | val_double := 1.0000000000000000d-310;
- 105 | 
- 106 | val_double := 15.;
- 107 | 
- 108 | val_double := 15.2;
- 109 | 
- 110 | val_double := 1.0;
- 111 | 
- 112 | val_double := .6;
- 113 | 
- 114 | val_double := 15d2;
- 115 | 
- 116 | val_double := 1.2d+10;
- 117 | 
- 118 | val_double := .2d34;
- 119 | 
- 120 | val_double := 3d-5;
- 121 | 
- 122 | val_double := 3.0d-5;
- 123 | 
- 124 | val_double := .5d-8;
- 125 | 
- 126 | {{ [ERROR LEXICO]: doublef incompletos. Esperado: Error lexico }}
- 127 | 
- 128 | err_df1 := 1.d10;
- 129 | err_df2 := 10d10;
- 130 | 
- 131 | 
- 132 | vaRIAble1234invalida := 0$us;
- 133 | 
- 134 | end;
+  25 | CLASS c_hija
+  26 | BEGIN
+  27 |     EXTENDS c_padre;
+  28 | 
+  29 |     DOUBLEF FUNCTION calc_propio(DOUBLEF d1, USHORTINT u2)
+  30 |     BEGIN
+  31 |         IF (u2 > 5$us)
+  32 |             RET (d1 + 100.0);
+  33 |         ELSE
+  34 |             RET (d1 - 1.0);
+  35 |         END_IF;
+  36 |     END;
+  37 | END;
+  38 | 
+  39 | c_hija obj;
+  40 | USHORTINT res_u;
+  41 | DOUBLEF res_d;
+  42 | 
+  43 | BEGIN
+  44 |     POUT(' DEMOSTRACION TEMA 20: ORDEN DE EVALUACION DE PARAMETROS ');
+  45 | 
+  46 |     {{ Caso 1: Orden temporal secuencial [1, 2] }}
+  47 |     POUT('Llamada con orden [1, 2]:');
+  48 |     res_u := obj.calc_heredado(get_arg1(3$us), get_arg2(7$us))[1$us, 2$us];
+  49 |     POUT('Resultado p1*10 + p2 (esperado 37):');
+  50 |     POUT(res_u);
+  51 | 
+  52 |     {{ Caso 2: Orden temporal inverso [2, 1] }}
+  53 |     {{ get_arg2 se evalua PRIMERO y get_arg1 se evalua DESPUES }}
+  54 |     {{ Pero p1 sigue recibiendo arg 1 (3) y p2 sigue recibiendo arg 2 (7) -> resultado 37 }}
+  55 |     POUT('Llamada con orden [2, 1]:');
+  56 |     res_u := obj.calc_heredado(get_arg1(3$us), get_arg2(7$us))[2$us, 1$us];
+  57 |     POUT('Resultado p1*10 + p2 (esperado 37 - no permuta correspondencia):');
+  58 |     POUT(res_u);
+  59 | 
+  60 |     {{ Caso 3: Parametros de tipos heterogeneos (DOUBLEF y USHORTINT) }}
+  61 |     {{ Demuestra que [2, 1] no permuta tipos (d1 recibe DOUBLEF 10.5 y u2 recibe USHORTINT 8/2) }}
+  62 |     res_d := obj.calc_propio(10.5, 8$us)[2$us, 1$us];
+  63 |     POUT('Propio [2, 1] con u2=8 (esperado 110.5):');
+  64 |     POUT(res_d);
+  65 | 
+  66 |     res_d := obj.calc_propio(10.5, 2$us)[2$us, 1$us];
+  67 |     POUT('Propio [2, 1] con u2=2 (esperado 9.5):');
+  68 |     POUT(res_d);
+  69 | END;

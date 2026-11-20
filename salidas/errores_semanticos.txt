@@ -1,17 +1,1 @@
-[ERROR SEMANTICO] Linea 9: La variable 'var_valida' no fue declarada o no es visible en este ambito.
-[ERROR SEMANTICO] Linea 11: La variable 'var_valida' no fue declarada o no es visible en este ambito.
-[ERROR SEMANTICO] Linea 14: La variable 'identificador_demasiad' no fue declarada o no es visible en este ambito.
-[ERROR SEMANTICO] Linea 17: La variable 'variable_invalida' no fue declarada o no es visible en este ambito.
-[ERROR SEMANTICO] Linea 37: Incompatibilidad de tipos en ':='.
-[ERROR SEMANTICO] Linea 38: Incompatibilidad de tipos en ':='.
-[ERROR SEMANTICO] Linea 39: La variable 'err_u3' no fue declarada o no es visible en este ambito.
-[ERROR SEMANTICO] Linea 44: La variable 'valido' no fue declarada o no es visible en este ambito.
-[ERROR SEMANTICO] Linea 45: La variable 'valido2' no fue declarada o no es visible en este ambito.
-[ERROR SEMANTICO] Linea 87: La variable 'd1' no fue declarada o no es visible en este ambito.
-[ERROR SEMANTICO] Linea 87: La variable 'c1' no fue declarada o no es visible en este ambito.
-[ERROR SEMANTICO] Linea 114: La variable 'd2' no fue declarada o no es visible en este ambito.
-[ERROR SEMANTICO] Linea 120: La variable 'd' no fue declarada o no es visible en este ambito.
-[ERROR SEMANTICO] Linea 128: La variable 'd10' no fue declarada o no es visible en este ambito.
-[ERROR SEMANTICO] Linea 128: La variable 'err_df1' no fue declarada o no es visible en este ambito.
-[ERROR SEMANTICO] Linea 129: La variable 'd10' no fue declarada o no es visible en este ambito.
-[ERROR SEMANTICO] Linea 129: La variable 'err_df2' no fue declarada o no es visible en este ambito.
+No se detectaron errores semanticos.
