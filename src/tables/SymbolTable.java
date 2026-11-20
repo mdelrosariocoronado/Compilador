@@ -261,7 +261,7 @@ public class SymbolTable {
             List<String> methodNames = new ArrayList<>(methods.keySet());
             for (int i = 0; i < methodNames.size(); i++) {
                 boolean isLast = (i == methodNames.size() - 1);
-                String branch = isLast ? "\\- " : "|- ";
+                String branch = isLast ? "└─ " : "├─ ";
                 sb.append(indent).append("    ").append(branch).append(methodNames.get(i));
                 if (isLast) {
                     sb.append("}");
@@ -282,13 +282,13 @@ public class SymbolTable {
                 SymbolTableEntry attr = attrs.get(i);
                 boolean isLastAttr = (i == attrs.size() - 1);
 
-                String lexemeBranch = isLastAttr ? "\\- " : "|- ";
+                String lexemeBranch = isLastAttr ? "└─ " : "├─ ";
                 sb.append(indent).append("    ").append(lexemeBranch).append("Lexema: '").append(attr.getLexeme().trim()).append("'\n");
 
-                String attrPrefix = isLastAttr ? "                 " : "    |-          ";
-                sb.append(indent).append(attrPrefix).append("\\- Atributos: {\n");
+                String attrPrefix = isLastAttr ? "                 " : "    ├─          ";
+                sb.append(indent).append(attrPrefix).append("└─ Atributos: {\n");
 
-                String propPrefix = isLastAttr ? "                     " : "    |-              ";
+                String propPrefix = isLastAttr ? "                     " : "    ├─              ";
 
                 Map<String, Object> attrMap = attr.getAttributes();
                 if (attrMap != null && !attrMap.isEmpty()) {
@@ -296,7 +296,7 @@ public class SymbolTable {
                     for (int j = 0; j < entries.size(); j++) {
                         Map.Entry<String, Object> e = entries.get(j);
                         boolean isLastProp = (j == entries.size() - 1);
-                        String propBranch = isLastProp ? "\\- " : "|- ";
+                        String propBranch = isLastProp ? "└─ " : "├─ ";
                         sb.append(indent).append(propPrefix).append(propBranch)
                           .append(e.getKey()).append("=").append(e.getValue());
                         if (isLastProp) {
@@ -306,7 +306,7 @@ public class SymbolTable {
                         }
                     }
                 } else {
-                    sb.append(indent).append(propPrefix).append("\\- }\n");
+                    sb.append(indent).append(propPrefix).append("└─ }\n");
                 }
             }
             sb.append(indent).append("]}");
