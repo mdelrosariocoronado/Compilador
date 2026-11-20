@@ -1,111 +1,127 @@
-# COMPILADOR GRUPO 5
+# Compilador — Grupo 05
 
 ## Integrantes del grupo
-*   María Del Rosario Coronado
+*  María Del Rosario Coronado
 *   Brisa Fernandez Lema
-*   Benjamín Knudsen
+*  Benjamín Knudsen
 
 ---
 
 ## Requisitos previos
-* **Java:** Requiere Java 11 o superior instalado.
-* **MASM32:**  instalado directamente en la raíz (C:\masm32).
+* **Java:** JDK/JRE 11 o superior instalado (`java` disponible en el `PATH`).
+* **MASM32:** instalado en la ruta estándar `C:\masm32`.
 
 ---
 
-### Como utilizar MASM32 en Linux
+## 1. Ejecución del compilador
+
+Desde una terminal ubicada en la raíz del proyecto (`Compilador/`), ejecutar:
+
+```bash
+java -jar Compilador.jar <ruta/al/archivo_fuente.txt>
+```
+
+**Ejemplo:**
+```bash
+java -jar Compilador.jar tests/test_entrega/21.txt
+```
+
+> En Windows pueden usarse indistintamente barras `/` o `\`.
+
+El compilador realiza el análisis léxico, sintáctico y semántico, construye el AST y genera el código Assembler para MASM32. Además de imprimir los resultados y la Tabla de Símbolos en consola, guarda los archivos de salida en la carpeta `salidas/`:
+
+| Archivo | Contenido |
+| :--- | :--- |
+| `salidas/programa.asm` | Código Assembler MASM32 generado *(solo si no hubo errores)* |
+| `salidas/arbol_sintactico.txt` | Árbol Sintáctico (AST) del programa y sus funciones |
+| `salidas/fuente_numerado.txt` | Código fuente de entrada numerado por línea |
+| `salidas/tokens_leidos.txt` | Secuencia de tokens reconocidos por el analizador léxico |
+| `salidas/errores_lexicos.txt` | Errores y advertencias léxicas *(si se detectan)* |
+| `salidas/errores_sintacticos.txt` | Errores sintácticos |
+| `salidas/errores_semanticos.txt` | Errores semánticos |
+
+> **Nota:** Si el archivo fuente contiene errores léxicos, sintácticos o semánticos, no se genera código objeto y `salidas/programa.asm` conservará el archivo correspondiente a la última compilación exitosa.
+
+---
+
+## 2. Ensamblado y ejecución del código Assembler (`salidas/programa.asm`)
+
+El archivo `.asm` generado incluye rutas explícitas a `C:\masm32\include\` y `C:\masm32\lib\`, por lo que puede ensamblarse y enlazarse directamente sin configuración adicional siempre que MASM32 esté instalado en `C:\masm32`.
+
+### Opción A — Desde MASM32 (`qeditor`, interfaz gráfica)
+1. Abrir **qeditor** (`C:\masm32\qeditor.exe`).
+2. Abrir `salidas\programa.asm` (**File → Open**).
+3. En el menú superior, seleccionar **Project → Console Build All** (o **Project → Console Assemble & Link**) para ensamblar y enlazar `programa.exe`.
+4. Seleccionar **Project → Run Program** para ejecutarlo.
+
+> **Nota sobre la ventana de consola:** Al tratarse de una aplicación de consola, Windows cierra la ventana automáticamente ni bien finaliza `ExitProcess`. Para leer la salida completa sin que se cierre la ventana, puede ejecutarse `salidas\programa.exe` desde una terminal (`cmd` / PowerShell) o utilizar el script `run_asm.bat` (Opción B).
+
+### Opción B — Script automático en Windows (`run_asm.bat`)
+Hacer **doble clic** en `run_asm.bat` (en la raíz del proyecto) o ejecutarlo desde una terminal:
+
+```bat
+run_asm.bat
+```
+
+Este script ensambla `salidas\programa.asm`, enlaza `programa.obj`, ejecuta `programa.exe` y mantiene la consola pausada al finalizar para visualizar tanto la salida como el código de retorno (funciona incluso si el proyecto se encuentra en una ruta con espacios).
+
+### Opción C — En Linux (con Wine)
+Desde la raíz del proyecto, ejecutar:
+
+```bash
+bash run_asm.sh
+```
+
+---
+
+## 3. Casos de prueba incluidos
+
+La carpeta `tests/test_entrega/` contiene la batería de 52 casos de prueba de entrega (`1.txt` hasta `52.txt`), listos para ejecutarse con:
+
+```bash
+java -jar Compilador.jar tests/test_entrega/<numero>.txt
+```
+
+---
+
+## 4. Scripts de automatización disponibles
+
+### Windows
+* **`run_asm.bat`**: Ensambla `salidas\programa.asm`, enlaza con MASM32 (`C:\masm32`), ejecuta `programa.exe` y pausa la consola al final.
+
+### Linux (`.sh`)
+* **`build.sh`**: Regenera el parser con BYACC/J, compila los archivos Java en `bin/` y ejecuta el compilador sobre el archivo fuente indicado:
+  ```bash
+  bash build.sh tests/test_entrega/21.txt
+  ```
+* **`run_asm.sh`**: Ensambla `salidas/programa.asm`, enlaza y ejecuta `programa.exe` mediante Wine y MASM32:
+  ```bash
+  bash run_asm.sh
+  ```
+* **`run_tests.sh`**: Ejecuta en lote la batería completa `tests/test_entrega/1.txt` a `52.txt`. Por cada test que compila sin errores, ensambla y corre el ejecutable automáticamente, pausando con `Enter` entre pruebas y mostrando un resumen final:
+  ```bash
+  bash run_tests.sh
+  ```
+
+---
+
+## 5. Configuración de MASM32 en Linux (opcional, con Wine)
 
 1. **Instalar Wine y utilitarios:**
    ```bash
    sudo apt update
    sudo apt install wine unzip
    ```
-2. **Instalar MASM32 dentro del prefijo de Wine:**
-   * Inicializar Wine (si es la primera vez):
-     ```bash
-     wineboot -u
-     ```
-   * Instalar el SDK de MASM32 (descargado de [masm32.com](https://www.masm32.com/download.htm) o provisto por la cátedra) en la unidad virtual `C:\`:
-     ```text
-     ~/.wine/drive_c/masm32
-     ```
-   * Verificar que existan los binarios:
-     ```bash
-     ls ~/.wine/drive_c/masm32/bin/ml.exe
-     ls ~/.wine/drive_c/masm32/bin/link.exe
-     ```
-
----
-
-## Ejecución Directa Universal (Windows / Linux / macOS)
-### Ejecucion del compilador
-Para que el compilador realice el Análisis Léxico, Sintáctico, Semántico (AST) y la Generación de Código, generando como salida el archivo en lenguaje ensamblador. Se deben seguir los siguientes pasos:
-
-* Desde la terminal o consola ubicada en la carpeta del proyecto, ejecutar:
-  ```text
-  java -jar Compilador.jar tests/nombre_test.txt
-  ```        
-  Resultado: Se imprimira en la terminal o consola los errores encontrados, y la generación del AST.
-
-  _Nota: En Windows se pueden utilizar tanto barras normales / como invertidas \._
-
-
-### Ejecucion del codigo generado:
-Para ejecutar el código generado por el compilador se debera correr el archivo .asm desde la interfaz grafica de MASM32.
-
-* Abrir el entorno **qeditor** de MASM32
-
-* Abrir el archivo `.asm` generado por el compilador.
-
-* Ir al menú superior Project $\rightarrow$ Console Build All .
-* Ir al menú Project $\rightarrow$ Run Program para ejecutar la aplicación en consola.
-
-Linux: Una alternativa mas sencilla, si ya tenemos instalado wine y MASM32, es desde la terminal ubicada en la raiz del proyecto es correr el siguiente Script.
-```bash
-bash run_asm.sh
-```
-
-_NOTA: Si la compilacion arrojó errores, no se produce la generacion de codigo, por lo que el archivo .asm conservara la ultima compilacion exitosa._
-
-## Scripts Disponibles para Linux (`.sh`)
-
-El proyecto cuenta con tres scripts de automatización en la raíz:
-
-### 1. `build.sh` — Compilación integral del programa fuente
-**Propósito:** Es el pipeline principal del compilador. Toma un archivo fuente, genera el parser, compila el código Java y ejecuta las etapas de análisis léxico, sintáctico, semántico, AST y generación de Assembler.
-
-
-**Modo de uso:**
-```bash
-bash build.sh ruta/al/archivo_fuente.txt
-```
-*Ejemplo:*
-```bash
-bash build.sh tests/test_entrega/21.txt
-```
-
----
-
-### 2. `run_asm.sh` — Ensamblado, Enlace y Ejecución del Assembler
-**Propósito:** Toma el código Assembler generado previamente por el compilador en `salidas/programa.asm`, lo traduce a código máquina, genera el ejecutable `.exe` y lo corre en la consola.
-
-**Modo de uso:**
-```bash
-bash run_asm.sh
-```
-
----
-
-### 3. `run_tests.sh` — Suite interactiva de pruebas de entrega
-**Propósito:** Ejecuta en lote la batería completa de tests de entrega (`tests/test_entrega/1.txt` hasta `52.txt`). 
-
-**Comportamiento:**
-* Para cada test, corre la compilación.
-* Si el test compila con éxito y genera código en `salidas/programa.asm`, ejecuta automáticamente el ciclo de ensamblado, linkeo y ejecución con MASM32.
-* Pausa interactivamente entre tests pidiendo presionar `[Enter]` para avanzar al siguiente o `[Ctrl+C]` para salir.
-* Al finalizar muestra un resumen con la cantidad de tests aprobados/fallados tanto en compilación como en ejecución Assembler.
-
-**Modo de uso:**
-```bash
-bash run_tests.sh
-```
+2. **Inicializar Wine** (si es la primera vez):
+   ```bash
+   wineboot -u
+   ```
+3. **Instalar el SDK de MASM32** (descargado de [masm32.com](https://www.masm32.com/download.htm) o provisto por la cátedra) en la unidad virtual `C:\`:
+   ```text
+   ~/.wine/drive_c/masm32
+   ```
+4. **Verificar que existan los binarios:**
+   ```bash
+   ls ~/.wine/drive_c/masm32/bin/ml.exe
+   ls ~/.wine/drive_c/masm32/bin/link.exe
+   ```
