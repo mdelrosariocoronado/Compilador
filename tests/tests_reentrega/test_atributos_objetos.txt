@@ -1,0 +1,81 @@
+test_atributos_objetos
+
+CLASS caja
+BEGIN
+    USHORTINT a;
+    DOUBLEF b;
+
+    USHORTINT FUNCTION get_a(USHORTINT d)
+    BEGIN
+        RET (a);
+    END;
+
+    DOUBLEF FUNCTION get_b(USHORTINT d)
+    BEGIN
+        RET (b);
+    END;
+
+    USHORTINT FUNCTION set_y_sumar(USHORTINT v)
+    BEGIN
+        a := a + v;
+        RET (a);
+    END;
+END;
+
+CLASS hija
+BEGIN
+    DOUBLEF propio;
+    EXTENDS caja;
+
+    DOUBLEF FUNCTION get_propio(USHORTINT d)
+    BEGIN
+        RET (propio);
+    END;
+END;
+
+caja c1, c2;
+hija h;
+USHORTINT r;
+DOUBLEF rd;
+
+BEGIN
+    c1[0$us] = 8$us;
+    c1[1$us] = 2.5;
+    c2[0$us] = 20$us;
+
+    POUT('c1.get_a tras c1[0]=8 (esperado 8):');
+    r := c1.get_a(0$us);
+    POUT(r);
+
+    POUT('c2.get_a tras c2[0]=20 (esperado 20):');
+    r := c2.get_a(0$us);
+    POUT(r);
+
+    POUT('c1.get_b tras c1[1]=2.5 (esperado 2.5):');
+    rd := c1.get_b(0$us);
+    POUT(rd);
+
+    r := c1.set_y_sumar(5$us);
+    POUT('c1[0] tras c1.set_y_sumar(5) (esperado 13):');
+    POUT(c1[0$us]);
+
+    POUT('Llamada anidada c1.set_y_sumar(c2.get_a) (esperado 33):');
+    r := c1.set_y_sumar(c2.get_a(0$us));
+    POUT(r);
+
+    h[0$us] = 9.5;
+    h[1$us] = 77$us;
+    h[2$us] = 4.25;
+
+    POUT('h.get_propio tras h[0]=9.5 (esperado 9.5):');
+    rd := h.get_propio(0$us);
+    POUT(rd);
+
+    POUT('h.get_a heredado tras h[1]=77 (esperado 77):');
+    r := h.get_a(0$us);
+    POUT(r);
+
+    POUT('h.get_b heredado tras h[2]=4.25 (esperado 4.25):');
+    rd := h.get_b(0$us);
+    POUT(rd);
+END;

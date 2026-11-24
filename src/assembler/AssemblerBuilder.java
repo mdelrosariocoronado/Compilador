@@ -76,14 +76,14 @@ public class AssemblerBuilder {
             String funcName = entry.getKey();
             Node   funcBody = entry.getValue();
 
-            // etiqueta de la funcion
             String label = "_" + funcName.replace(":", "_");
             codeAsm.append(label + ":\n");
 
-            // cuerpo
+            visitor.setCurrentClass(visitor.getClassOfMethod(SymbolTable.getEntry(funcName)));
             if (funcBody != null) {
                 funcBody.accept(visitor);
             }
+            visitor.setCurrentClass(null);
 
             // valor de retorno por defecto (0 o 0.0)
             boolean isDouble = isReturnDouble(funcName);

@@ -2,6 +2,7 @@ package assembler;
 
 
 import java.util.List;
+import java.util.Map;
 
 import ast.*;
 import model.SymbolTableEntry;
@@ -32,10 +33,88 @@ public class AssemblerGenVisitor implements AstVisitorPattern {
     
     private JumpLabels labelManager;
     private AsmFinal asm;
+    private SymbolTableEntry currentClass;
 
     public AssemblerGenVisitor (AsmFinal asm){
         this.asm = asm;
         this.labelManager = new JumpLabels();
+    }
+
+    //correccion 2 de reentrega
+    public void setCurrentClass(SymbolTableEntry currentClass) {
+        this.currentClass = currentClass;
+    }
+
+    public SymbolTableEntry getClassOfMethod(SymbolTableEntry methodEntry) {
+        // busca en TS la clase a la que pertenece un metodo
+        if (methodEntry == null) {
+            return null;
+        }
+
+        for (SymbolTableEntry entry : SymbolTable.getAllEntries().values()) {
+            boolean isClass = "nombre de clase".equals(entry.getUse());
+            if (isClass && entry.getClassMethods() instanceof Map) {
+                Map<?, ?> methods = (Map<?, ?>) entry.getClassMethods();
+                if (methods.containsValue(methodEntry)) {
+                    return entry;
+                }
+            }
+        }
+        return null;
+    }
+
+    private int getCurrentClassAttributeOffset(Node node) {
+        //para devolver offset (leaf -> atributo de clase actual) o sino -1 
+        if (currentClass == null || !(node instanceof Leaf)) {
+            return -1;
+        }
+
+        Leaf leaf = (Leaf) node;
+        SymbolTableEntry entry = leaf.getEntry() != null
+                ? leaf.getEntry()
+                : SymbolTable.getEntry(leaf.getLexeme());
+        if (entry == null) {
+            return -1;
+        }
+
+        List<SymbolTableEntry> classAttrs = SymbolTable.getAllAttributes(currentClass);
+        int attrIndex = findAttributeIndex(classAttrs, entry);
+        if (attrIndex < 0) {
+            return -1;
+        }
+
+        return getAccumulatedOffset(currentClass, attrIndex);
+    }
+
+    private int getInheritedBaseOffset(SymbolTableEntry instanceClass, SymbolTableEntry methodClass) {
+        // calcula en que byte si se llama metodo heredadp
+        if (instanceClass == null || methodClass == null || instanceClass == methodClass) {
+            return 0;
+        }
+
+        List<SymbolTableEntry> methodClassAttrs = SymbolTable.getAllAttributes(methodClass);
+        if (methodClassAttrs.isEmpty()) {
+            return 0;
+        }
+
+        SymbolTableEntry firstParentAttr = methodClassAttrs.get(0);
+        List<SymbolTableEntry> instanceAttrs = SymbolTable.getAllAttributes(instanceClass);
+        int startIndex = findAttributeIndex(instanceAttrs, firstParentAttr);
+        if (startIndex < 0) {
+            return 0;
+        }
+
+        return getAccumulatedOffset(instanceClass, startIndex);
+    }
+
+    private int findAttributeIndex(List<SymbolTableEntry> attributes, SymbolTableEntry target) {
+        for (int i = 0; i < attributes.size(); i++) {
+            SymbolTableEntry current = attributes.get(i);
+            if (current == target || current.getLexeme().equals(target.getLexeme())) {
+                return i;
+            }
+        }
+        return -1;
     }
 
     public String getAsm (){
@@ -121,18 +200,19 @@ public class AssemblerGenVisitor implements AstVisitorPattern {
     }
 
     public void generateMethodCall(Operation node){
-        //llamada a metodo 
-        if (node.getRight() instanceof FuncCall || node.getRight() instanceof Operation) {
+        if (node.getRight() instanceof FuncCall) {
+            Leaf receiver = (node.getLeft() instanceof Leaf) ? (Leaf) node.getLeft() : null;
+            emitCall((FuncCall) node.getRight(), receiver);
+        } else if (node.getRight() instanceof Operation) {
             node.getRight().accept(this);
         } else if (node.getRight() instanceof Leaf) {
-            // acceso a atributo
             Leaf objLeaf = (Leaf) node.getLeft();
             String mangled_obj = getMangledName(objLeaf); 
             
             if ("DOUBLEF".equalsIgnoreCase(node.getType())) {
-                asm.append("    FLD qword ptr [" + mangled_obj + "]\n"); //coprocesador
+                asm.append("    FLD qword ptr [" + mangled_obj + "]\n");
             } else {
-                asm.append("    MOV AX, word ptr [" + mangled_obj + "]\n"); //registros
+                asm.append("    MOV AX, word ptr [" + mangled_obj + "]\n");
             }
         }
         return;
@@ -317,21 +397,15 @@ public class AssemblerGenVisitor implements AstVisitorPattern {
             isDouble = true;
         }
 
-        // Evaluar lado derecho
-        if (right instanceof Leaf) {
-            Leaf rightLeaf = (Leaf) right;
-            String val = getMangledName(rightLeaf);
+        int attrOffset = -1;
+        if (left instanceof Leaf) {
+            attrOffset = getCurrentClassAttributeOffset(left);
+        }
 
-            if (isDouble) {
-                asm.append("    FLD " + val + "\n");
-            } else {
-                asm.append("    MOV AX, " + val + "\n");
-            }
-        } else if (right != null) {
+        if (right != null) {
             right.accept(this);
         }
 
-        // Guardado en memoria
         boolean isInline = "Asignacion en expresion".equalsIgnoreCase(node.getLexeme()) || "=".equals(node.getLexeme());
         String fstOp = isInline ? "    FST " : "    FSTP ";
 
@@ -340,6 +414,13 @@ public class AssemblerGenVisitor implements AstVisitorPattern {
                 asm.append(fstOp + "qword ptr [" + target + " + " + bytesOffset + "]\n");
             } else {
                 asm.append("    MOV word ptr [" + target + " + " + bytesOffset + "], AX\n");
+            }
+        } else if (attrOffset >= 0) {
+            asm.append("    MOV ESI, @this\n");
+            if (isDouble) {
+                asm.append(fstOp + "qword ptr [ESI + " + attrOffset + "]\n");
+            } else {
+                asm.append("    MOV word ptr [ESI + " + attrOffset + "], AX\n");
             }
         } else if (isSimpleVar) {
             if (isDouble) {
@@ -564,6 +645,10 @@ public class AssemblerGenVisitor implements AstVisitorPattern {
 
      @Override 
     public void visit(FuncCall node){
+        emitCall(node, null);
+    }
+
+    private void emitCall(FuncCall node, Leaf receiver){
         if (node == null) return;
 
         SymbolTableEntry entry = SymbolTable.getEntry(node.getLexeme());
@@ -636,14 +721,39 @@ public class AssemblerGenVisitor implements AstVisitorPattern {
             }
         }
 
-        asm.append("    CALL " + funcName + "\n");
+        if (receiver != null) {
+            String objName = getMangledName(receiver);
+            String instClassName = receiver.getEntry() != null ? receiver.getEntry().getType() : receiver.getType();
+            SymbolTableEntry instanceClass = getClassEntry(instClassName);
+            SymbolTableEntry methodClass = getClassOfMethod(entry);
+            int baseOffset = getInheritedBaseOffset(instanceClass, methodClass);
+
+            asm.append("    PUSH @this\n");
+            asm.append("    LEA EAX, [" + objName + " + " + baseOffset + "]\n");
+            asm.append("    MOV @this, EAX\n");
+            asm.append("    CALL " + funcName + "\n");
+            asm.append("    POP @this\n");
+        } else {
+            asm.append("    CALL " + funcName + "\n");
+        }
     }
 
 
      @Override 
     public void visit(Leaf node){
-        String mangled = getMangledName(node);
         String type = node.getType();
+        int attrOffset = getCurrentClassAttributeOffset(node);
+        if (attrOffset >= 0) {
+            asm.append("    MOV ESI, @this\n");
+            if ("DOUBLEF".equalsIgnoreCase(type)) {
+                asm.append("    FLD qword ptr [ESI + " + attrOffset + "]\n");
+            } else {
+                asm.append("    MOV AX, word ptr [ESI + " + attrOffset + "]\n");
+            }
+            return;
+        }
+
+        String mangled = getMangledName(node);
 
         if ("DOUBLEF".equalsIgnoreCase(type)) {
             asm.append("    FLD "+ mangled + " \n");
@@ -692,33 +802,15 @@ public class AssemblerGenVisitor implements AstVisitorPattern {
 
     private void generateReturnUnary(UnaryOp node){
         Node expr = node.getChild();
-        
-            if (expr != null) {
-        
+        if (expr != null) {
             expr.accept(this);
-
-            //con RET(expresion)) iria a generateBinaryOpDF que ejecuta el codigo antes y deja en ST(0) el result para return
-            if (expr instanceof Leaf) { //hoja directamente la agrega
-                String varName = getMangledName((Leaf) expr); // obtener el nombre en assmbler
-                
-                if ("DOUBLEF".equalsIgnoreCase(expr.getType())) {
-                    asm.append("    FLD " + varName +"\n");
-                } else {
-                    asm.append("    MOV AX, " + varName +"\n");
-                }
-            }
-            
-        } else { 
-            //valor por defecto (0 o 0.0)
+        } else {
             if ("DOUBLEF".equalsIgnoreCase(node.getType())) {
-                asm.append(" FLDZ\\n");
+                asm.append("    FLDZ\n");
             } else {
-                asm.append(" MOV AX, 0\\n");
+                asm.append("    MOV AX, 0\n");
             }
         }
-
-        
-
         asm.append("    RET\n\n");
     }
 
@@ -765,25 +857,14 @@ public class AssemblerGenVisitor implements AstVisitorPattern {
             }
                 
            if ("USHORTINT".equalsIgnoreCase(type)){
-                if (child instanceof Leaf) {
-                    String varName = getMangledName((Leaf) child);
-                    asm.append("    MOV AX, " + varName +"\n");
-                } else {
-                    child.accept(this); // emite call 
-                }
+                child.accept(this);
                 asm.append("    MOVZX EAX, AX\n");
                 asm.append("    invoke printf, addr @fmt_u, EAX\n");
             } else if ("DOUBLEF".equalsIgnoreCase(type)) {
-                if (child instanceof Leaf) {
-                    String varName = getMangledName((Leaf) child);
-                    asm.append("    FLD " + varName +"\n");
-                } else {
-                    child.accept(this);
-                }
+                child.accept(this);
                 asm.append("    FSTP @aux_double\n");
                 asm.append("    invoke printf, addr @fmt_f, dword ptr [@aux_double], dword ptr [@aux_double + 4]\n");
-        
-                }
+            }
         }
     }
 

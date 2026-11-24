@@ -50,6 +50,9 @@ public class STData {
         data.append("   @aux_double REAL8 ?    \n");
         declaradas.add("@aux_double");
 
+        data.append("   @this DD ?\n");
+        declaradas.add("@this");
+
         data.append("   @fmt_u DB \"%u\", 10, 0\n");
         data.append("   @fmt_f DB \"%f\", 10, 0\n");
 

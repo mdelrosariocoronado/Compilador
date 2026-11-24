@@ -1,36 +1,81 @@
-   1 | test_llamadas_anidadas
+   1 | test_clases
    2 | 
-   3 | USHORTINT FUNCTION f(USHORTINT p, USHORTINT q)
+   3 | CLASS clase_padre
    4 | BEGIN
-   5 |     RET (10$us * p + q);
-   6 | END;
-   7 | 
-   8 | DOUBLEF FUNCTION fd(DOUBLEF p, DOUBLEF q)
-   9 | BEGIN
-  10 |     RET (10.0 * p + q);
-  11 | END;
-  12 | 
-  13 | USHORTINT r1, r2, r3;
-  14 | DOUBLEF rd;
-  15 | 
+   5 |     USHORTINT attr_padre;
+   6 | 
+   7 |     USHORTINT FUNCTION metodo_padre(USHORTINT v)
+   8 |     BEGIN
+   9 |         POUT('Metodo heredado de clase_padre ejecutado');
+  10 |         v := v * 2$us;
+  11 |         RET (v);
+  12 |     END;
+  13 | END;
+  14 | 
+  15 | CLASS clase_hija
   16 | BEGIN
-  17 |     {{ Caso del profesor: f(1, f(2, 3)) debe dar 33 (antes daba 43) }}
-  18 |     r1 := f(1$us, f(2$us, 3$us));
-  19 |     POUT('f(1, f(2, 3)) (esperado 33):');
-  20 |     POUT(r1);
-  21 | 
-  22 |     {{ Doble anidamiento: f(f(1, 2), f(3, 4)) -> f(12, 34) = 154 }}
-  23 |     r2 := f(f(1$us, 2$us), f(3$us, 4$us));
-  24 |     POUT('f(f(1, 2), f(3, 4)) (esperado 154):');
-  25 |     POUT(r2);
-  26 | 
-  27 |     {{ Con orden de evaluacion Tema 20 [2, 1]: f(1, f(2, 3))[2, 1] -> sigue dando 33 }}
-  28 |     r3 := f(1$us, f(2$us, 3$us))[2$us, 1$us];
-  29 |     POUT('f(1, f(2, 3))[2, 1] (esperado 33):');
-  30 |     POUT(r3);
-  31 | 
-  32 |     {{ Anidamiento DOUBLEF: fd(1.0, fd(2.0, 3.0)) -> 33.0 }}
-  33 |     rd := fd(1.0, fd(2.0, 3.0));
-  34 |     POUT('fd(1.0, fd(2.0, 3.0)) (esperado 33.0):');
-  35 |     POUT(rd);
-  36 | END;
+  17 |     DOUBLEF attr_hija;
+  18 |     EXTENDS clase_padre;
+  19 | 
+  20 |     DOUBLEF FUNCTION sumar(DOUBLEF a, USHORTINT b)
+  21 |     BEGIN
+  22 |         POUT('Metodo sumar de clase_hija ejecutado');
+  23 |         a := a + 2.5;
+  24 | 
+  25 |         {{ Lectura y escritura de atributo propio dentro del metodo }}
+  26 |         attr_hija := 10.0;
+  27 |         attr_hija := attr_hija + a;
+  28 | 
+  29 |         if (b < 10$us)
+  30 |         begin
+  31 |             POUT('b es menor a 10');
+  32 |         end;
+  33 |         end_if;
+  34 | 
+  35 |         {{ Retorno DOUBLEF en ST(0) }}
+  36 |         RET (a);
+  37 |     END;
+  38 | END;
+  39 | 
+  40 | USHORTINT FUNCTION func_global(USHORTINT p)
+  41 | BEGIN
+  42 |     POUT('Funcion global ejecutada');
+  43 |     p := 2$us;
+  44 |     RET (p);
+  45 | END;
+  46 | 
+  47 | clase_hija obj;
+  48 | USHORTINT x;
+  49 | DOUBLEF y;
+  50 | 
+  51 | BEGIN
+  52 |     x := 1$us;
+  53 |     x := func_global(x);
+  54 | 
+  55 |     x := 1$us + 3$us;
+  56 |     IF (x > 2$us)
+  57 |         y := 1.0;
+  58 |     END_IF;
+  59 |     x := x - 2$us;
+  60 | 
+  61 |     {{Invocacion a metodo heredado de clase_padre sobre instancia de clase_hija }}
+  62 |     x := obj.metodo_padre(x);
+  63 |     POUT('Resultado metodo_padre (esperado 4):');
+  64 |     POUT(x);
+  65 | 
+  66 |     {{ Retorno DOUBLEF en ST(0) usado dentro de una expresion aritmetica }}
+  67 |     y := obj.sumar(1.0, x) + 5.0;
+  68 |     POUT('Resultado obj.sumar(1.0, 4) + 5.0 (esperado 8.5):');
+  69 |     POUT(y);
+  70 | 
+  71 |     {{Invocacion anidada (metodo heredado como argumento de otro metodo) }}
+  72 |     y := obj.sumar(2.0, obj.metodo_padre(x));
+  73 |     POUT('Resultado invocacion anidada (esperado 4.5):');
+  74 |     POUT(y);
+  75 | 
+  76 |     {{ Verificacion de memoria entre attr_hija dentro del metodo y obj[0$us] }}
+  77 |     obj[0$us] = 20.0;
+  78 |     y := obj[0$us];
+  79 |     POUT('Valor de obj[0$us] (esperado 20.0):');
+  80 |     POUT(y);
+  81 | END;
