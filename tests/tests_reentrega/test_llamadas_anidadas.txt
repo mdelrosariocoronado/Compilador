@@ -1,0 +1,36 @@
+test_llamadas_anidadas
+
+USHORTINT FUNCTION f(USHORTINT p, USHORTINT q)
+BEGIN
+    RET (10$us * p + q);
+END;
+
+DOUBLEF FUNCTION fd(DOUBLEF p, DOUBLEF q)
+BEGIN
+    RET (10.0 * p + q);
+END;
+
+USHORTINT r1, r2, r3;
+DOUBLEF rd;
+
+BEGIN
+    {{ Caso del profesor: f(1, f(2, 3)) debe dar 33 (antes daba 43) }}
+    r1 := f(1$us, f(2$us, 3$us));
+    POUT('f(1, f(2, 3)) (esperado 33):');
+    POUT(r1);
+
+    {{ Doble anidamiento: f(f(1, 2), f(3, 4)) -> f(12, 34) = 154 }}
+    r2 := f(f(1$us, 2$us), f(3$us, 4$us));
+    POUT('f(f(1, 2), f(3, 4)) (esperado 154):');
+    POUT(r2);
+
+    {{ Con orden de evaluacion Tema 20 [2, 1]: f(1, f(2, 3))[2, 1] -> sigue dando 33 }}
+    r3 := f(1$us, f(2$us, 3$us))[2$us, 1$us];
+    POUT('f(1, f(2, 3))[2, 1] (esperado 33):');
+    POUT(r3);
+
+    {{ Anidamiento DOUBLEF: fd(1.0, fd(2.0, 3.0)) -> 33.0 }}
+    rd := fd(1.0, fd(2.0, 3.0));
+    POUT('fd(1.0, fd(2.0, 3.0)) (esperado 33.0):');
+    POUT(rd);
+END;

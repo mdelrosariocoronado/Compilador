@@ -12,17 +12,22 @@ import tables.SymbolTable;
 public class AssemblerBuilder {
 
     private final AsmFinal asm;
+    private final AsmFinal codeAsm;
     private final AssemblerGenVisitor visitor;
 
     public AssemblerBuilder() {
         this.asm = new AsmFinal();
-        this.visitor = new AssemblerGenVisitor(asm);
+        this.codeAsm = new AsmFinal();
+        this.visitor = new AssemblerGenVisitor(codeAsm);
     }
 
     public void build(Node rootAST, Map<String, Node> functionASTs, String outputPath) {
-        emitHeader();
-        emitData();
+        String dataSection = STData.generateData();
         emitCodeSection(rootAST, functionASTs);
+        emitHeader();
+        asm.append(dataSection);
+        asm.append(visitor.getTempDeclarations()+ "\n"); //var temporales para llamadas 
+        asm.append(codeAsm.toString());
         emitErrorHandlers();
         emitFooter();
 
@@ -49,25 +54,18 @@ public class AssemblerBuilder {
         asm.append("printf PROTO C : VARARG\n\n");
     }
 
-    //  .DATA 
-
-    private void emitData() {
-        asm.append(STData.generateData());
-        asm.append("\n");
-    }
-
     //  .CODE 
 
     private void emitCodeSection(Node rootAST, Map<String, Node> functionASTs) {
-        asm.append(".CODE\n");
+        codeAsm.append(".CODE\n");
 
         emitFunctions(functionASTs); 
 
-        asm.append("start:\n");
+        codeAsm.append("start:\n");
         rootAST.accept(visitor);
 
         // cierre sin errores
-        asm.append("\n    invoke ExitProcess, 0\n");
+        codeAsm.append("\n    invoke ExitProcess, 0\n");
     }
 
    
@@ -80,7 +78,7 @@ public class AssemblerBuilder {
 
             // etiqueta de la funcion
             String label = "_" + funcName.replace(":", "_");
-            asm.append(label + ":\n");
+            codeAsm.append(label + ":\n");
 
             // cuerpo
             if (funcBody != null) {
@@ -90,12 +88,12 @@ public class AssemblerBuilder {
             // valor de retorno por defecto (0 o 0.0)
             boolean isDouble = isReturnDouble(funcName);
             if (isDouble) {
-                asm.append("    FLDZ\n");
+                codeAsm.append("    FLDZ\n");
             } else {
-                asm.append("    MOV AX, 0\n");
+                codeAsm.append("    MOV AX, 0\n");
             }
 
-            asm.append("    RET\n\n");
+            codeAsm.append("    RET\n\n");
         }
     }
 

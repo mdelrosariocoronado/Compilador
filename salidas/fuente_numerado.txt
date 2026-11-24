@@ -1,69 +1,36 @@
-   1 | test_asm_orden
+   1 | test_llamadas_anidadas
    2 | 
-   3 | USHORTINT FUNCTION get_arg1(USHORTINT v)
+   3 | USHORTINT FUNCTION f(USHORTINT p, USHORTINT q)
    4 | BEGIN
-   5 |     POUT('-> Evaluando argumento 1 (valor 3)');
-   6 |     RET (v);
-   7 | END;
-   8 | 
-   9 | USHORTINT FUNCTION get_arg2(USHORTINT v)
-  10 | BEGIN
-  11 |     POUT('-> Evaluando argumento 2 (valor 7)');
-  12 |     RET (v);
-  13 | END;
-  14 | 
-  15 | CLASS c_padre
+   5 |     RET (10$us * p + q);
+   6 | END;
+   7 | 
+   8 | DOUBLEF FUNCTION fd(DOUBLEF p, DOUBLEF q)
+   9 | BEGIN
+  10 |     RET (10.0 * p + q);
+  11 | END;
+  12 | 
+  13 | USHORTINT r1, r2, r3;
+  14 | DOUBLEF rd;
+  15 | 
   16 | BEGIN
-  17 |     USHORTINT attr_base;
-  18 | 
-  19 |     USHORTINT FUNCTION calc_heredado(USHORTINT p1, USHORTINT p2)
-  20 |     BEGIN
-  21 |         RET (p1 * 10$us + p2);
-  22 |     END;
-  23 | END;
-  24 | 
-  25 | CLASS c_hija
-  26 | BEGIN
-  27 |     EXTENDS c_padre;
-  28 | 
-  29 |     DOUBLEF FUNCTION calc_propio(DOUBLEF d1, USHORTINT u2)
-  30 |     BEGIN
-  31 |         IF (u2 > 5$us)
-  32 |             RET (d1 + 100.0);
-  33 |         ELSE
-  34 |             RET (d1 - 1.0);
-  35 |         END_IF;
-  36 |     END;
-  37 | END;
-  38 | 
-  39 | c_hija obj;
-  40 | USHORTINT res_u;
-  41 | DOUBLEF res_d;
-  42 | 
-  43 | BEGIN
-  44 |     POUT(' DEMOSTRACION TEMA 20: ORDEN DE EVALUACION DE PARAMETROS ');
-  45 | 
-  46 |     {{ Caso 1: Orden temporal secuencial [1, 2] }}
-  47 |     POUT('Llamada con orden [1, 2]:');
-  48 |     res_u := obj.calc_heredado(get_arg1(3$us), get_arg2(7$us))[1$us, 2$us];
-  49 |     POUT('Resultado p1*10 + p2 (esperado 37):');
-  50 |     POUT(res_u);
-  51 | 
-  52 |     {{ Caso 2: Orden temporal inverso [2, 1] }}
-  53 |     {{ get_arg2 se evalua PRIMERO y get_arg1 se evalua DESPUES }}
-  54 |     {{ Pero p1 sigue recibiendo arg 1 (3) y p2 sigue recibiendo arg 2 (7) -> resultado 37 }}
-  55 |     POUT('Llamada con orden [2, 1]:');
-  56 |     res_u := obj.calc_heredado(get_arg1(3$us), get_arg2(7$us))[2$us, 1$us];
-  57 |     POUT('Resultado p1*10 + p2 (esperado 37 - no permuta correspondencia):');
-  58 |     POUT(res_u);
-  59 | 
-  60 |     {{ Caso 3: Parametros de tipos heterogeneos (DOUBLEF y USHORTINT) }}
-  61 |     {{ Demuestra que [2, 1] no permuta tipos (d1 recibe DOUBLEF 10.5 y u2 recibe USHORTINT 8/2) }}
-  62 |     res_d := obj.calc_propio(10.5, 8$us)[2$us, 1$us];
-  63 |     POUT('Propio [2, 1] con u2=8 (esperado 110.5):');
-  64 |     POUT(res_d);
-  65 | 
-  66 |     res_d := obj.calc_propio(10.5, 2$us)[2$us, 1$us];
-  67 |     POUT('Propio [2, 1] con u2=2 (esperado 9.5):');
-  68 |     POUT(res_d);
-  69 | END;
+  17 |     {{ Caso del profesor: f(1, f(2, 3)) debe dar 33 (antes daba 43) }}
+  18 |     r1 := f(1$us, f(2$us, 3$us));
+  19 |     POUT('f(1, f(2, 3)) (esperado 33):');
+  20 |     POUT(r1);
+  21 | 
+  22 |     {{ Doble anidamiento: f(f(1, 2), f(3, 4)) -> f(12, 34) = 154 }}
+  23 |     r2 := f(f(1$us, 2$us), f(3$us, 4$us));
+  24 |     POUT('f(f(1, 2), f(3, 4)) (esperado 154):');
+  25 |     POUT(r2);
+  26 | 
+  27 |     {{ Con orden de evaluacion Tema 20 [2, 1]: f(1, f(2, 3))[2, 1] -> sigue dando 33 }}
+  28 |     r3 := f(1$us, f(2$us, 3$us))[2$us, 1$us];
+  29 |     POUT('f(1, f(2, 3))[2, 1] (esperado 33):');
+  30 |     POUT(r3);
+  31 | 
+  32 |     {{ Anidamiento DOUBLEF: fd(1.0, fd(2.0, 3.0)) -> 33.0 }}
+  33 |     rd := fd(1.0, fd(2.0, 3.0));
+  34 |     POUT('fd(1.0, fd(2.0, 3.0)) (esperado 33.0):');
+  35 |     POUT(rd);
+  36 | END;

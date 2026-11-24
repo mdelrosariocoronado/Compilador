@@ -42,6 +42,10 @@ public class AssemblerGenVisitor implements AstVisitorPattern {
         return asm.toString();
     }
 
+    public String getTempDeclarations() {
+        return labelManager.generateTempDeclarations();
+    }
+
     @Override 
     public void visit(Block node){
         for (Node sentence : node.getSentences()) {
@@ -555,6 +559,9 @@ public class AssemblerGenVisitor implements AstVisitorPattern {
 
     }
 
+
+        
+
      @Override 
     public void visit(FuncCall node){
         if (node == null) return;
@@ -579,16 +586,59 @@ public class AssemblerGenVisitor implements AstVisitorPattern {
 
         List<Node> arguments = node.getArguments();
 
+        // Correccion 1 entrega final
         if (arguments != null && !arguments.isEmpty()) {
-            for (Node arg : arguments) {
-                if (arg != null) {
+            int n = arguments.size();
+            String[] aux_temp = new String[n];
+            String[] param_formal = new String[n];
+            boolean[] doubleArray = new boolean[n];
+
+            for (int i = 0; i < n; i++) {  // evaluar cada argumento y guardar en aux temporales
+                Node arg = arguments.get(i);
+                if (arg instanceof Operation && ":=".equals(arg.getLexeme())) {
+                     Operation copyOp = (Operation) arg;
+                    Node formalNode = copyOp.getLeft();
+                    Node realExpr = copyOp.getRight();
+
+                    boolean isDouble = "DOUBLEF".equalsIgnoreCase(copyOp.getType())
+                            || (formalNode != null && "DOUBLEF".equalsIgnoreCase(formalNode.getType()))
+                            || (realExpr != null && "DOUBLEF".equalsIgnoreCase(realExpr.getType()));
+
+                    param_formal[i] = getMangledName(formalNode);
+                    doubleArray[i] = isDouble;
+
+                    if (realExpr != null) {
+                        realExpr.accept(this);
+                        String temp = isDouble ? labelManager.newTempDouble() : labelManager.newTempInt();
+                        aux_temp[i] = temp;
+
+                        if (isDouble) {
+                            asm.append("    FSTP " + temp + "\n");
+                        } else {
+                            asm.append("    MOV " + temp + ", AX\n");
+                        }
+                    }
+                } else if (arg != null) {
                     arg.accept(this);
+                }
+            }
+
+            for (int i = 0; i < n; i++) { //// copiar desde los temporales hacia los parametros formales y luego invocar CALL.
+                if (aux_temp[i] != null && param_formal[i] != null && !param_formal[i].isEmpty()) {
+                    if (doubleArray[i]) {
+                        asm.append("    FLD " + aux_temp[i] + "\n");
+                        asm.append("    FSTP " + param_formal[i] + "\n");
+                    } else {
+                        asm.append("    MOV AX, " + aux_temp[i] + "\n");
+                        asm.append("    MOV " + param_formal[i] + ", AX\n");
+                    }
                 }
             }
         }
 
         asm.append("    CALL " + funcName + "\n");
     }
+
 
      @Override 
     public void visit(Leaf node){
