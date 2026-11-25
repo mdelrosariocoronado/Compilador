@@ -1,36 +1,60 @@
-   1 | test_llamadas_anidadas
+   1 | prog_met_sin_fn
    2 | 
-   3 | USHORTINT FUNCTION f(USHORTINT p, USHORTINT q)
+   3 | CLASS base_c
    4 | BEGIN
-   5 |     RET (10$us * p + q);
-   6 | END;
-   7 | 
-   8 | DOUBLEF FUNCTION fd(DOUBLEF p, DOUBLEF q)
-   9 | BEGIN
-  10 |     RET (10.0 * p + q);
-  11 | END;
-  12 | 
-  13 | USHORTINT r1, r2, r3;
-  14 | DOUBLEF rd;
-  15 | 
-  16 | BEGIN
-  17 |     {{ Caso del profesor: f(1, f(2, 3)) debe dar 33 (antes daba 43) }}
-  18 |     r1 := f(1$us, f(2$us, 3$us));
-  19 |     POUT('f(1, f(2, 3)) (esperado 33):');
-  20 |     POUT(r1);
-  21 | 
-  22 |     {{ Doble anidamiento: f(f(1, 2), f(3, 4)) -> f(12, 34) = 154 }}
-  23 |     r2 := f(f(1$us, 2$us), f(3$us, 4$us));
-  24 |     POUT('f(f(1, 2), f(3, 4)) (esperado 154):');
-  25 |     POUT(r2);
-  26 | 
-  27 |     {{ Con orden de evaluacion Tema 20 [2, 1]: f(1, f(2, 3))[2, 1] -> sigue dando 33 }}
-  28 |     r3 := f(1$us, f(2$us, 3$us))[2$us, 1$us];
-  29 |     POUT('f(1, f(2, 3))[2, 1] (esperado 33):');
-  30 |     POUT(r3);
-  31 | 
-  32 |     {{ Anidamiento DOUBLEF: fd(1.0, fd(2.0, 3.0)) -> 33.0 }}
-  33 |     rd := fd(1.0, fd(2.0, 3.0));
-  34 |     POUT('fd(1.0, fd(2.0, 3.0)) (esperado 33.0):');
-  35 |     POUT(rd);
-  36 | END;
+   5 |     USHORTINT a;
+   6 | 
+   7 |     {{ Metodo heredado escrito SIN la palabra FUNCTION (sintaxis ejemplo TP2) }}
+   8 |     USHORTINT duplicar(USHORTINT p)
+   9 |     BEGIN
+  10 |         RET (p * 2$us);
+  11 |     END;
+  12 | END;
+  13 | 
+  14 | CLASS hija_c
+  15 | BEGIN
+  16 |     DOUBLEF b;
+  17 |     EXTENDS base_c;
+  18 | 
+  19 |     {{ Metodo propio SIN FUNCTION con multiples parametros }}
+  20 |     DOUBLEF sumar_df(DOUBLEF x, USHORTINT escala)
+  21 |     BEGIN
+  22 |         IF (escala > 1$us)
+  23 |             RET (x + 10.0);
+  24 |         ELSE
+  25 |             RET (x + 1.0);
+  26 |         END_IF;
+  27 |     END;
+  28 | 
+  29 |     {{ Coexistencia con metodo declarado CON FUNCTION }}
+  30 |     USHORTINT FUNCTION triplicar(USHORTINT v)
+  31 |     BEGIN
+  32 |         RET (v * 3$us);
+  33 |     END;
+  34 | END;
+  35 | 
+  36 | hija_c obj;
+  37 | USHORTINT r1, r2, r_div, r_tous;
+  38 | DOUBLEF rd;
+  39 | 
+  40 | BEGIN
+  41 |     POUT('Prueba "metodos sin FUNCTION" y bordes Assembler:');
+  42 | 
+  43 |     r1 := obj.duplicar(6$us);
+  44 |     POUT(r1);
+  45 | 
+  46 |     rd := obj.sumar_df(2.5, 2$us)[2$us, 1$us];
+  47 |     POUT(rd);
+  48 | 
+  49 |     r2 := obj.triplicar(5$us);
+  50 |     POUT(r2);
+  51 | 
+  52 |     {{ Division entera sin CWD sobre dividendo intermedio > 32767 (200 * 200 / 200 = 200) }}
+  53 |     r1 := 200$us;
+  54 |     r_div := r1 * 200$us / 200$us;
+  55 |     POUT(r_div);
+  56 | 
+  57 |     {{ Conversion TOUS valida }}
+  58 |     r_tous := tous(255.0);
+  59 |     POUT(r_tous);
+  60 | END;

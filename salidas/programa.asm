@@ -13,7 +13,7 @@ includelib C:\masm32\lib\msvcrt.lib
 printf PROTO C : VARARG
 
 .DATA
-   @aux_int DW ?        
+   @aux_int DD ?        
    @aux_double REAL8 ?    
    @fmt_u DB "%u", 10, 0
    @fmt_f DB "%f", 10, 0
@@ -25,178 +25,153 @@ printf PROTO C : VARARG
    @msg_tous_negative DB "Error en tiempo de ejecucion: TOUS fallo por valor negativo en USHORTINT.", 10, 0
    @msg_tous_overflow DB "Error en tiempo de ejecucion: TOUS fallo por superar el rango maximo (255).", 10, 0
     _2 DW 2
-    @cadena1 DB "fd(1.0, fd(2.0, 3.0)) (esperado 33.0):", 10, 0
-    _10 DW 10
+    _prog_met_sin_fn DB 0 DUP(0)
+   _255_0 REAL8 255.0
+    _escala_main_hija_c_sumar_df DW ?
     _r2_main DW ?
    _rd_main REAL8 ?
-    _4 DW 4
-   _q_main_fd REAL8 ?
-    _q_main_f DW ?
-    _p_main_f DW ?
+   _x_main_hija_c_sumar_df REAL8 ?
+    _r_div_main DW ?
+    _6 DW 6
+    _obj_main DB 10 DUP(0)
     _r1_main DW ?
-    _test_llamadas_anidadas DB 0 DUP(0)
-    _r3_main DW ?
+    _200 DW 200
+    _a_main_base_c DW ?
     _1 DW 1
-   _p_main_fd REAL8 ?
-    @cadena2 DB "f(1, f(2, 3))[2, 1] (esperado 33):", 10, 0
+    @cadena1 DB 'Prueba "metodos sin FUNCTION" y bordes Assembler:', 10, 0
+   _b_main_hija_c REAL8 ?
+    _v_main_hija_c_triplicar DW ?
    _1_0 REAL8 1.0
-   _2_0 REAL8 2.0
-   _3_0 REAL8 3.0
+    _r_tous_main DW ?
+    _5 DW 5
+    _p_main_base_c_duplicar DW ?
    _10_0 REAL8 10.0
-    @cadena3 DB "f(1, f(2, 3)) (esperado 33):", 10, 0
     _3 DW 3
-    @cadena4 DB "f(f(1, 2), f(3, 4)) (esperado 154):", 10, 0
+   _2_5 REAL8 2.5
     @aux_arg_int_1 DW ?
     @aux_arg_int_2 DW ?
     @aux_arg_int_3 DW ?
-    @aux_arg_int_4 DW ?
-    @aux_arg_int_5 DW ?
-    @aux_arg_int_6 DW ?
-    @aux_arg_int_7 DW ?
-    @aux_arg_int_8 DW ?
-    @aux_arg_int_9 DW ?
-    @aux_arg_int_10 DW ?
-    @aux_arg_int_11 DW ?
-    @aux_arg_int_12 DW ?
-    @aux_arg_int_13 DW ?
-    @aux_arg_int_14 DW ?
     @aux_arg_double_1 REAL8 ?
-    @aux_arg_double_2 REAL8 ?
-    @aux_arg_double_3 REAL8 ?
-    @aux_arg_double_4 REAL8 ?
 
 .CODE
-_f_main:
-    MOV AX, 10
+_duplicar_main_base_c:
+    MOV AX, _p_main_base_c_duplicar
     PUSH AX
-    MOV AX, _p_main_f
+    MOV AX, 2
     MOV BX, AX
     POP AX
     MUL BX
-    PUSH AX
-    MOV AX, _q_main_f
-    MOV BX, AX
-    POP AX
-    ADD AX, BX
-    CMP AX, 255
-    JA _error_overflow_int
     RET
 
     MOV AX, 0
     RET
 
-_fd_main:
+_sumar_df_main_hija_c:
+    MOV AX, _escala_main_hija_c_sumar_df
+    PUSH AX
+    MOV AX, 1
+    MOV BX, AX
+    POP AX
+    CMP AX, BX
+    JBE Label_1
+    FLD _x_main_hija_c_sumar_df 
     FLD _10_0 
-    FLD _p_main_fd 
-    FMULP ST(1), ST(0)
-    FST @aux_double
-    FSTSW AX
-    TEST AL, 08h
-    JNZ _error_overflow_float
-    FLD _q_main_fd 
     FADDP ST(1), ST(0)
     RET
 
+    JMP Label_2
+Label_1:
+    FLD _x_main_hija_c_sumar_df 
+    FLD _1_0 
+    FADDP ST(1), ST(0)
+    RET
+
+Label_2:
     FLDZ
     RET
 
-start:
-    MOV AX, 1
-    MOV @aux_arg_int_1, AX
-    MOV AX, 2
-    MOV @aux_arg_int_2, AX
+_triplicar_main_hija_c:
+    MOV AX, _v_main_hija_c_triplicar
+    PUSH AX
     MOV AX, 3
-    MOV @aux_arg_int_3, AX
-    MOV AX, @aux_arg_int_2
-    MOV _p_main_f, AX
-    MOV AX, @aux_arg_int_3
-    MOV _q_main_f, AX
-    CALL _f_main
-    MOV @aux_arg_int_4, AX
+    MOV BX, AX
+    POP AX
+    MUL BX
+    RET
+
+    MOV AX, 0
+    RET
+
+start:
+    invoke StdOut, addr @cadena1
+    MOV AX, 6
+    MOV @aux_arg_int_1, AX
     MOV AX, @aux_arg_int_1
-    MOV _p_main_f, AX
-    MOV AX, @aux_arg_int_4
-    MOV _q_main_f, AX
-    CALL _f_main
+    MOV _p_main_base_c_duplicar, AX
+    CALL _duplicar_main_base_c
     MOV _r1_main, AX
-    invoke StdOut, addr @cadena3
     MOV AX, _r1_main
     MOVZX EAX, AX
     invoke printf, addr @fmt_u, EAX
-    MOV AX, 1
-    MOV @aux_arg_int_5, AX
     MOV AX, 2
-    MOV @aux_arg_int_6, AX
-    MOV AX, @aux_arg_int_5
-    MOV _p_main_f, AX
-    MOV AX, @aux_arg_int_6
-    MOV _q_main_f, AX
-    CALL _f_main
-    MOV @aux_arg_int_7, AX
-    MOV AX, 3
-    MOV @aux_arg_int_8, AX
-    MOV AX, 4
-    MOV @aux_arg_int_9, AX
-    MOV AX, @aux_arg_int_8
-    MOV _p_main_f, AX
-    MOV AX, @aux_arg_int_9
-    MOV _q_main_f, AX
-    CALL _f_main
-    MOV @aux_arg_int_10, AX
-    MOV AX, @aux_arg_int_7
-    MOV _p_main_f, AX
-    MOV AX, @aux_arg_int_10
-    MOV _q_main_f, AX
-    CALL _f_main
-    MOV _r2_main, AX
-    invoke StdOut, addr @cadena4
-    MOV AX, _r2_main
-    MOVZX EAX, AX
-    invoke printf, addr @fmt_u, EAX
-    MOV AX, 2
-    MOV @aux_arg_int_11, AX
-    MOV AX, 3
-    MOV @aux_arg_int_12, AX
-    MOV AX, @aux_arg_int_11
-    MOV _p_main_f, AX
-    MOV AX, @aux_arg_int_12
-    MOV _q_main_f, AX
-    CALL _f_main
-    MOV @aux_arg_int_13, AX
-    MOV AX, 1
-    MOV @aux_arg_int_14, AX
-    MOV AX, @aux_arg_int_13
-    MOV _q_main_f, AX
-    MOV AX, @aux_arg_int_14
-    MOV _p_main_f, AX
-    CALL _f_main
-    MOV _r3_main, AX
-    invoke StdOut, addr @cadena2
-    MOV AX, _r3_main
-    MOVZX EAX, AX
-    invoke printf, addr @fmt_u, EAX
-    FLD _1_0 
+    MOV @aux_arg_int_2, AX
+    FLD _2_5 
     FSTP @aux_arg_double_1
-    FLD _2_0 
-    FSTP @aux_arg_double_2
-    FLD _3_0 
-    FSTP @aux_arg_double_3
-    FLD @aux_arg_double_2
-    FSTP _p_main_fd
-    FLD @aux_arg_double_3
-    FSTP _q_main_fd
-    CALL _fd_main
-    FSTP @aux_arg_double_4
+    MOV AX, @aux_arg_int_2
+    MOV _escala_main_hija_c_sumar_df, AX
     FLD @aux_arg_double_1
-    FSTP _p_main_fd
-    FLD @aux_arg_double_4
-    FSTP _q_main_fd
-    CALL _fd_main
+    FSTP _x_main_hija_c_sumar_df
+    CALL _sumar_df_main_hija_c
     FSTP _rd_main
-    invoke StdOut, addr @cadena1
     FLD _rd_main
     FSTP @aux_double
     invoke printf, addr @fmt_f, dword ptr [@aux_double], dword ptr [@aux_double + 4]
+    MOV AX, 5
+    MOV @aux_arg_int_3, AX
+    MOV AX, @aux_arg_int_3
+    MOV _v_main_hija_c_triplicar, AX
+    CALL _triplicar_main_hija_c
+    MOV _r2_main, AX
+    MOV AX, _r2_main
+    MOVZX EAX, AX
+    invoke printf, addr @fmt_u, EAX
+    MOV AX, _200
+    MOV _r1_main, AX
+    MOV AX, _r1_main
+    PUSH AX
+    MOV AX, 200
+    MOV BX, AX
+    POP AX
+    MUL BX
+    PUSH AX
+    MOV AX, 200
+    MOV BX, AX
+    POP AX
+    CMP BX, 0
+    JE _error_div_zero
+    XOR DX, DX
+    DIV BX
+    MOV _r_div_main, AX
+    MOV AX, _r_div_main
+    MOVZX EAX, AX
+    invoke printf, addr @fmt_u, EAX
+    FLD _255_0 
+    FLD ST(0)
+    FISTP @aux_int
+    FILD @aux_int
+    FCOMPP
+    FSTSW AX
+    SAHF
+    JNE _error_tous_decimal
+    MOV EAX, @aux_int
+    CMP EAX, 0
+    JL _error_tous_negative
+    CMP EAX, 255
+    JA _error_tous_overflow
+    MOV _r_tous_main, AX
+    MOV AX, _r_tous_main
+    MOVZX EAX, AX
+    invoke printf, addr @fmt_u, EAX
 
     invoke ExitProcess, 0
 _error_overflow_float:
