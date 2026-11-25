@@ -477,9 +477,7 @@ public class AssemblerGenVisitor implements AstVisitorPattern {
                 asm.append("    CMP BX, 0\n"); //se lee el divisor despues del dividendo
                 asm.append("    JE _error_div_zero\n"); // CHEQUEO div por 0  CONSIGNA E
 
-                asm.append("    MOV CX, AX \n"); //mover divisor a cx
                 asm.append("    XOR DX, DX\n");
-                asm.append("    CWD\n"); 
                 asm.append("    DIV BX\n");     // AX = DX:AX / BX
                 break;
 
@@ -725,25 +723,24 @@ public class AssemblerGenVisitor implements AstVisitorPattern {
     private void generateTous(UnaryOp node){
         if (node.getChild() != null) {
             node.getChild().accept(this);
-        }  
+        }
         asm.append("    FLD ST(0)\n"); //copia del float original
-        asm.append("    FISTP @aux_int\n"); // convertimos ST(0) a entero en aux
-        asm.append("    FILD @aux_int\n"); //cargamos nuevo entero a FPU como flotante 
-        //comparamos 
+        asm.append("    FISTP @aux_int\n"); // convertimos ST(0) a entero de 32 bits en aux
+        asm.append("    FILD @aux_int\n"); //cargamos nuevo entero a FPU como flotante
+        //comparamos
         asm.append("    FCOMPP\n");
         asm.append("    FSTSW AX\n");
         asm.append("    SAHF\n");
 
         //si son iguales, no hay perdida decimal
         asm.append("    JNE _error_tous_decimal\n");
-        
-        //chequear rango del us
-        asm.append("    MOV AX, @aux_int\n");
-        asm.append("    CMP AX, 0\n");
-        asm.append("    JL _error_tous_negative\n");  //para los neg
-        asm.append("    CMP AX, 255\n");
-        asm.append("    JA _error_tous_overflow\n");  //fuera de rango
 
+        //chequear rango del us en 32 bits (EAX; si pasa, AX queda con el valor 0..255)
+        asm.append("    MOV EAX, @aux_int\n");
+        asm.append("    CMP EAX, 0\n");
+        asm.append("    JL _error_tous_negative\n");  //para los neg
+        asm.append("    CMP EAX, 255\n");
+        asm.append("    JA _error_tous_overflow\n");  //fuera de rango
     }
 
     private void generatePout (UnaryOp node){

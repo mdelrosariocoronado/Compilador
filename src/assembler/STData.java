@@ -44,7 +44,7 @@ public class STData {
     }
 
     private static void emitSysDefinitions(StringBuilder data, Set<String> declaradas) {
-        data.append("   @aux_int DW ?        \n");
+        data.append("   @aux_int DD ?        \n");
         declaradas.add("@aux_int");
 
         data.append("   @aux_double REAL8 ?    \n");
@@ -95,7 +95,11 @@ public class STData {
 
         if (!declaradas.contains(label)) {
             declaradas.add(label);
-            data.append("    " + label + " DB \"" + rawLexeme + "\", 10, 0\n");
+            if (rawLexeme == null || rawLexeme.isEmpty()) {
+                data.append("    " + label + " DB 10, 0\n");
+            } else {
+                data.append("    " + label + " DB '" + rawLexeme + "', 10, 0\n");
+            }
         }
         return cadenaCont;
     }
