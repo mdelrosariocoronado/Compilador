@@ -1,0 +1,47 @@
+test_pila_fpu
+
+CLASS caja
+BEGIN
+    DOUBLEF valor;
+END;
+
+caja obj;
+DOUBLEF x, y;
+USHORTINT i;
+
+BEGIN
+    {{ 12 escrituras consecutivas en atributo DOUBLEF }}
+    obj[0$us] = 2.5;
+    obj[0$us] = 2.5;
+    obj[0$us] = 2.5;
+    obj[0$us] = 2.5;
+    obj[0$us] = 2.5;
+    obj[0$us] = 2.5;
+    obj[0$us] = 2.5;
+    obj[0$us] = 2.5;
+    obj[0$us] = 2.5;
+    obj[0$us] = 2.5;
+    obj[0$us] = 2.5;
+    obj[0$us] = 2.5;
+
+    POUT('Lectura tras 12 escrituras directas (esperado 2.5):');
+    POUT(obj[0$us]);
+
+    {{ 12 escrituras dentro de un bucle }}
+    i := 0$us;
+    REPEAT
+    BEGIN
+        obj[0$us] = 2.5;
+        i := i + 1$us;
+    END;
+    WHILE (i < 12$us);
+
+    POUT('Lectura tras 12 escrituras en bucle (esperado 2.5):');
+    POUT(obj[0$us]);
+
+    {{ Asignacion en linea DOUBLEF (Tema 18) }}
+    x := y = 3.5;
+    POUT('Asignacion en linea x := y = 3.5 (esperado 3.5 y 3.5):');
+    POUT(x);
+    POUT(y);
+END;

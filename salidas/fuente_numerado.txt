@@ -1,81 +1,47 @@
-   1 | test_clases
+   1 | test_pila_fpu
    2 | 
-   3 | CLASS clase_padre
+   3 | CLASS caja
    4 | BEGIN
-   5 |     USHORTINT attr_padre;
-   6 | 
-   7 |     USHORTINT FUNCTION metodo_padre(USHORTINT v)
-   8 |     BEGIN
-   9 |         POUT('Metodo heredado de clase_padre ejecutado');
-  10 |         v := v * 2$us;
-  11 |         RET (v);
-  12 |     END;
-  13 | END;
-  14 | 
-  15 | CLASS clase_hija
-  16 | BEGIN
-  17 |     DOUBLEF attr_hija;
-  18 |     EXTENDS clase_padre;
-  19 | 
-  20 |     DOUBLEF FUNCTION sumar(DOUBLEF a, USHORTINT b)
-  21 |     BEGIN
-  22 |         POUT('Metodo sumar de clase_hija ejecutado');
-  23 |         a := a + 2.5;
-  24 | 
-  25 |         {{ Lectura y escritura de atributo propio dentro del metodo }}
-  26 |         attr_hija := 10.0;
-  27 |         attr_hija := attr_hija + a;
-  28 | 
-  29 |         if (b < 10$us)
-  30 |         begin
-  31 |             POUT('b es menor a 10');
-  32 |         end;
-  33 |         end_if;
-  34 | 
-  35 |         {{ Retorno DOUBLEF en ST(0) }}
-  36 |         RET (a);
-  37 |     END;
-  38 | END;
-  39 | 
-  40 | USHORTINT FUNCTION func_global(USHORTINT p)
-  41 | BEGIN
-  42 |     POUT('Funcion global ejecutada');
-  43 |     p := 2$us;
-  44 |     RET (p);
-  45 | END;
-  46 | 
-  47 | clase_hija obj;
-  48 | USHORTINT x;
-  49 | DOUBLEF y;
-  50 | 
-  51 | BEGIN
-  52 |     x := 1$us;
-  53 |     x := func_global(x);
-  54 | 
-  55 |     x := 1$us + 3$us;
-  56 |     IF (x > 2$us)
-  57 |         y := 1.0;
-  58 |     END_IF;
-  59 |     x := x - 2$us;
-  60 | 
-  61 |     {{Invocacion a metodo heredado de clase_padre sobre instancia de clase_hija }}
-  62 |     x := obj.metodo_padre(x);
-  63 |     POUT('Resultado metodo_padre (esperado 4):');
-  64 |     POUT(x);
-  65 | 
-  66 |     {{ Retorno DOUBLEF en ST(0) usado dentro de una expresion aritmetica }}
-  67 |     y := obj.sumar(1.0, x) + 5.0;
-  68 |     POUT('Resultado obj.sumar(1.0, 4) + 5.0 (esperado 8.5):');
-  69 |     POUT(y);
-  70 | 
-  71 |     {{Invocacion anidada (metodo heredado como argumento de otro metodo) }}
-  72 |     y := obj.sumar(2.0, obj.metodo_padre(x));
-  73 |     POUT('Resultado invocacion anidada (esperado 4.5):');
-  74 |     POUT(y);
-  75 | 
-  76 |     {{ Verificacion de memoria entre attr_hija dentro del metodo y obj[0$us] }}
-  77 |     obj[0$us] = 20.0;
-  78 |     y := obj[0$us];
-  79 |     POUT('Valor de obj[0$us] (esperado 20.0):');
-  80 |     POUT(y);
-  81 | END;
+   5 |     DOUBLEF valor;
+   6 | END;
+   7 | 
+   8 | caja obj;
+   9 | DOUBLEF x, y;
+  10 | USHORTINT i;
+  11 | 
+  12 | BEGIN
+  13 |     {{ 12 escrituras consecutivas en atributo DOUBLEF }}
+  14 |     obj[0$us] = 2.5;
+  15 |     obj[0$us] = 2.5;
+  16 |     obj[0$us] = 2.5;
+  17 |     obj[0$us] = 2.5;
+  18 |     obj[0$us] = 2.5;
+  19 |     obj[0$us] = 2.5;
+  20 |     obj[0$us] = 2.5;
+  21 |     obj[0$us] = 2.5;
+  22 |     obj[0$us] = 2.5;
+  23 |     obj[0$us] = 2.5;
+  24 |     obj[0$us] = 2.5;
+  25 |     obj[0$us] = 2.5;
+  26 | 
+  27 |     POUT('Lectura tras 12 escrituras directas (esperado 2.5):');
+  28 |     POUT(obj[0$us]);
+  29 | 
+  30 |     {{ 12 escrituras dentro de un bucle }}
+  31 |     i := 0$us;
+  32 |     REPEAT
+  33 |     BEGIN
+  34 |         obj[0$us] = 2.5;
+  35 |         i := i + 1$us;
+  36 |     END;
+  37 |     WHILE (i < 12$us);
+  38 | 
+  39 |     POUT('Lectura tras 12 escrituras en bucle (esperado 2.5):');
+  40 |     POUT(obj[0$us]);
+  41 | 
+  42 |     {{ Asignacion en linea DOUBLEF (Tema 18) }}
+  43 |     x := y = 3.5;
+  44 |     POUT('Asignacion en linea x := y = 3.5 (esperado 3.5 y 3.5):');
+  45 |     POUT(x);
+  46 |     POUT(y);
+  47 | END;

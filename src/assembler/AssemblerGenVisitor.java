@@ -406,7 +406,7 @@ public class AssemblerGenVisitor implements AstVisitorPattern {
             right.accept(this);
         }
 
-        boolean isInline = "Asignacion en expresion".equalsIgnoreCase(node.getLexeme()) || "=".equals(node.getLexeme());
+        boolean isInline = "Asignacion en expresion".equalsIgnoreCase(node.getLexeme());
         String fstOp = isInline ? "    FST " : "    FSTP ";
 
         if (isPositional || isDotAccess) {
