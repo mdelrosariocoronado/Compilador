@@ -122,9 +122,8 @@ public class Lexer{
                 return 0;  // 0 o negativo indica Fin de Archivo (EOF) para Yacc
             }
 
-            //imprimir y guardar
-
-            System.out.println(t);
+            // Se comenta la impresion de tokens en consola (salida de TP1)
+            // System.out.println(t);
             
             if (tokenWriter != null) {
                 tokenWriter.println(t.toString()); //escribe en archivo

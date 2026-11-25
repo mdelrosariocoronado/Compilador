@@ -1,0 +1,60 @@
+prog_met_sin_fn
+
+CLASS base_c
+BEGIN
+    USHORTINT a;
+
+    {{ Metodo heredado escrito SIN la palabra FUNCTION (sintaxis ejemplo TP2) }}
+    USHORTINT duplicar(USHORTINT p)
+    BEGIN
+        RET (p * 2$us);
+    END;
+END;
+
+CLASS hija_c
+BEGIN
+    DOUBLEF b;
+    EXTENDS base_c;
+
+    {{ Metodo propio SIN FUNCTION con multiples parametros }}
+    DOUBLEF sumar_df(DOUBLEF x, USHORTINT escala)
+    BEGIN
+        IF (escala > 1$us)
+            RET (x + 10.0);
+        ELSE
+            RET (x + 1.0);
+        END_IF;
+    END;
+
+    {{ Coexistencia con metodo declarado CON FUNCTION }}
+    USHORTINT FUNCTION triplicar(USHORTINT v)
+    BEGIN
+        RET (v * 3$us);
+    END;
+END;
+
+hija_c obj;
+USHORTINT r1, r2, r_div, r_tous;
+DOUBLEF rd;
+
+BEGIN
+    POUT('Prueba "metodos sin FUNCTION" y bordes Assembler:');
+
+    r1 := obj.duplicar(6$us);
+    POUT(r1);
+
+    rd := obj.sumar_df(2.5, 2$us)[2$us, 1$us];
+    POUT(rd);
+
+    r2 := obj.triplicar(5$us);
+    POUT(r2);
+
+    {{ Division entera sin CWD sobre dividendo intermedio > 32767 (200 * 200 / 200 = 200) }}
+    r1 := 200$us;
+    r_div := r1 * 200$us / 200$us;
+    POUT(r_div);
+
+    {{ Conversion TOUS valida }}
+    r_tous := tous(255.0);
+    POUT(r_tous);
+END;

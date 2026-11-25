@@ -1,0 +1,32 @@
+prog_met_err
+
+{{ Error sintactico: funcion global SIN palabra FUNCTION (fuera de CLASS sigue siendo obligatorio) }}
+USHORTINT global_sin_func(USHORTINT x)
+BEGIN
+    RET (x);
+END;
+
+CLASS ca
+BEGIN
+    {{ Error sintactico: metodo sin parametros formales }}
+    USHORTINT metodo_vacio()
+    BEGIN
+        RET (1$us);
+    END;
+
+    {{ Metodo valido sin FUNCTION, pero con funcion anidada invalida sin FUNCTION }}
+    USHORTINT metodo_ok(USHORTINT p)
+        USHORTINT anidada_sin_func(USHORTINT q)
+        BEGIN
+            RET (q);
+        END;
+    BEGIN
+        RET (p);
+    END;
+END;
+
+USHORTINT a;
+
+BEGIN
+    a := 1$us;
+END;

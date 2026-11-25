@@ -197,8 +197,8 @@ func_declaration
     | FUNCTION ID '(' ')' declarative_sentences BEGIN exe_sentences END                                 { reportErrorInLine( $1.obj," Falta el tipo y parametros formales en la declaracion de la funcion.");}
     | type FUNCTION '(' formal_parameters ')' declarative_sentences BEGIN exe_sentences END             { reportErrorInLine( $1.obj," Falta el nombre de la funcion.");}
     | type FUNCTION '(' ')' declarative_sentences BEGIN exe_sentences END                               { reportErrorInLine( $1.obj," Falta el nombre y parametros formales de la funcion.");}
-    | type ID '(' formal_parameters ')' declarative_sentences BEGIN exe_sentences END                   { reportErrorInLine( $1.obj," Falta la palabra 'FUNCTION' en la declaracion de la funcion.");}
-    | type ID '(' ')' declarative_sentences BEGIN exe_sentences END                                     { reportErrorInLine( $1.obj," Falta la palabra 'FUNCTION' y parametros formales en la declaracion de la funcion.");}
+    | method_prefix ')' declarative_sentences BEGIN exe_sentences END                                   { reportErrorInLine( $1.obj," Falta de parametros formales en la declaracion de la funcion."); closeFunction(); }
+    | method_prefix formal_parameters ';' declarative_sentences BEGIN exe_sentences END                 { reportErrorInLine( $1.obj," Falta el ')' en los parametros de la funcion."); closeFunction(); }
     | func_name '(' ')' declarative_sentences BEGIN exe_sentences END                                   { reportErrorInLine( $1.obj," Falta de parametros formales en la declaracion de la funcion."); closeFunction(); }
     | func_name formal_parameters ')' declarative_sentences BEGIN exe_sentences END                     { reportErrorInLine( $1.obj," Falta el '(' en los parametros de la funcion."); closeFunction(); }
     | func_name '(' formal_parameters ';' declarative_sentences BEGIN exe_sentences END                 { reportErrorInLine( $1.obj," Falta el ')' en los parametros de la funcion."); closeFunction(); }
@@ -206,7 +206,7 @@ func_declaration
     | func_header declarative_sentences BEGIN exe_sentences error                                       { reportErrorInLine( $1.obj," Falta del delimitador 'END' de la funcion."); blockEndMissing = true; closeFunction(); }
     ;
 
-/* Encabezado completo de la funcion: nombre + parametros formales */
+/* Encabezado completo de la funcion o metodo: nombre + parametros formales */
 func_header
     : func_name '(' formal_parameters ')'               {
                                                             // Registra en la TS la lista ORDENADA de parametros formales (cada entrada tiene su nombre y su tipo).
@@ -217,12 +217,29 @@ func_header
                                                             }
                                                             $$ = $1;
                                                         }
+    | method_prefix formal_parameters ')'               {
+                                                            SymbolTableEntry funcEntry = functionStack.peek();
+                                                            if ($2.obj instanceof List) {
+                                                                funcEntry.setParameters($2.obj);
+                                                            }
+                                                            $$ = $1;
+                                                        }
     ;
 
 /* Nombre de la funcion: se registra con name mangling en el ambito actual y recien despues se abre el ambito propio de la funcion */
 func_name
     : type FUNCTION ID                                  {
                                                             $$ = openFunction((Token) $1.obj, (Token) $3.obj);
+                                                        }
+    ;
+
+/* Encabezado de metodo sin FUNCTION */
+method_prefix
+    : type ID '('                                       {
+                                                            if (currentClass == null || !functionStack.isEmpty()) {
+                                                                reportErrorInLine($1.obj, " Falta la palabra 'FUNCTION' en la declaracion de la funcion.");
+                                                            }
+                                                            $$ = openFunction((Token) $1.obj, (Token) $2.obj);
                                                         }
     ;
 
@@ -846,8 +863,9 @@ private Node NodeCast(Object obj) {
 
 private void printValidStructure(Object symbolObj, String structureName) {
     if (!currentSentenceHasError) {
-        int line = getLineToken(symbolObj);
-        System.out.println(structureName + ", en linea " + line + ". \n");
+        // Se comenta la impresion de estructuras sintacticas (salida de TP2)
+        // int line = getLineToken(symbolObj);
+        // System.out.println(structureName + ", en linea " + line + ". \n");
     }
     currentSentenceHasError = false;
 }
@@ -1720,7 +1738,6 @@ public void registerSemanticError(int line, String desc) {
     }
     currentSentenceHasError = true;
     String errorMsg = String.format("[ERROR SEMANTICO] Linea %d: %s", line, desc);
-    System.err.println(errorMsg);
     semanticErrors.add(errorMsg);
 }
 

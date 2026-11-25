@@ -31,7 +31,7 @@ public class Main {
         }
 
         System.out.println("________________________________________________");
-        System.out.println(" COMPILACION (TP1 - LEXICO / TP2 - SINTACTICO)");
+        System.out.println(" COMPILACION");
         System.out.println("________________________________________________");
 
         // Impresion y guardado del archivo fuente con lineas numeradas (comenzando en 1)
