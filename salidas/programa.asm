@@ -26,7 +26,6 @@ printf PROTO C : VARARG
    @msg_tous_negative DB "Error en tiempo de ejecucion: TOUS fallo por valor negativo en USHORTINT.", 10, 0
    @msg_tous_overflow DB "Error en tiempo de ejecucion: TOUS fallo por superar el rango maximo (255).", 10, 0
     _2 DW 2
-    _prog_met_sin_fn DB 0 DUP(0)
    _255_0 REAL8 255.0
     _escala_main_hija_c_sumar_df DW ?
     _r2_main DW ?

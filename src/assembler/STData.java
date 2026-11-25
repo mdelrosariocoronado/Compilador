@@ -17,14 +17,35 @@ public class STData {
         emitSysDefinitions(data, declaradas);
 
         for (SymbolTableEntry entry : SymbolTable.getAllEntries().values()) {
+
             String rawLexeme = entry.getLexeme();
+            String use = (String) entry.getAttribute("uso");
             String type = entry.getType();
+            boolean isChain = "CHAIN".equalsIgnoreCase(entry.getType()) || "CHAIN".equalsIgnoreCase(type);
+            if (!isChain && type == null) {
+                    continue;
+                }
 
             if (type == null || rawLexeme == null) continue;
-            if ("COMPTIME".equalsIgnoreCase(String.valueOf(entry.getUse()))){ 
-                System.out.println( entry.getLexeme() +" con el comptime:" + String.valueOf(entry.getUse()));
-                continue;
+            
+
+            if (use != null) {
+                if ("nombre de programa".equalsIgnoreCase(use)){ 
+                    continue; 
+                } if ("clase".equalsIgnoreCase(use) 
+                    || "nombre de clase".equalsIgnoreCase(use)) { 
+                        continue; 
+                } if ("funcion".equalsIgnoreCase( use) || "metodo".equalsIgnoreCase( use )) { 
+                    continue;  
+                } if ("atributo".equalsIgnoreCase( use ) || "atributo de clase".equalsIgnoreCase(use) ||  isClassAttribute(entry)) { 
+                    continue; 
+                } if ("COMPTIME".equalsIgnoreCase(use)) { 
+                    continue; 
+                } 
             }
+
+            
+
             String cleanLexeme = rawLexeme.replace("$us", "").replace("$US", "")
                                           .replace("$df", "").replace("$DF", "").trim();
 
@@ -116,6 +137,17 @@ public class STData {
             int sizeInBytes = SymbolTable.getSizeBytesClass(type);
             data.append("    " + mangled + " DB " + sizeInBytes + " DUP(0)\n");
         }
+    }
+
+    private static boolean isClassAttribute(SymbolTableEntry entry) {
+        if (entry == null) return false;
+
+        Object useValue = entry.getAttribute("uso");
+        if (useValue == null) return false;
+
+        String uso = useValue.toString();
+        return "atributo".equalsIgnoreCase(uso)
+            || "atributo de clase".equalsIgnoreCase(uso);
     }
 
     public static boolean isNumericLiteral(String lexeme) {
