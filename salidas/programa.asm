@@ -15,6 +15,7 @@ printf PROTO C : VARARG
 .DATA
    @aux_int DD ?        
    @aux_double REAL8 ?    
+   @this DD ?
    @fmt_u DB "%u", 10, 0
    @fmt_f DB "%f", 10, 0
    @msg_overflow_float DB "Error en tiempo de ejecucion: Se produjo un Overflow en el producto de puntos flotantes.", 10, 0
@@ -108,7 +109,11 @@ start:
     MOV @aux_arg_int_1, AX
     MOV AX, @aux_arg_int_1
     MOV _p_main_base_c_duplicar, AX
+    PUSH @this
+    LEA EAX, [_obj_main + 8]
+    MOV @this, EAX
     CALL _duplicar_main_base_c
+    POP @this
     MOV _r1_main, AX
     MOV AX, _r1_main
     MOVZX EAX, AX
@@ -121,21 +126,29 @@ start:
     MOV _escala_main_hija_c_sumar_df, AX
     FLD @aux_arg_double_1
     FSTP _x_main_hija_c_sumar_df
+    PUSH @this
+    LEA EAX, [_obj_main + 0]
+    MOV @this, EAX
     CALL _sumar_df_main_hija_c
+    POP @this
     FSTP _rd_main
-    FLD _rd_main
+    FLD _rd_main 
     FSTP @aux_double
     invoke printf, addr @fmt_f, dword ptr [@aux_double], dword ptr [@aux_double + 4]
     MOV AX, 5
     MOV @aux_arg_int_3, AX
     MOV AX, @aux_arg_int_3
     MOV _v_main_hija_c_triplicar, AX
+    PUSH @this
+    LEA EAX, [_obj_main + 0]
+    MOV @this, EAX
     CALL _triplicar_main_hija_c
+    POP @this
     MOV _r2_main, AX
     MOV AX, _r2_main
     MOVZX EAX, AX
     invoke printf, addr @fmt_u, EAX
-    MOV AX, _200
+    MOV AX, 200
     MOV _r1_main, AX
     MOV AX, _r1_main
     PUSH AX

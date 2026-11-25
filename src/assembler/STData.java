@@ -21,7 +21,10 @@ public class STData {
             String type = entry.getType();
 
             if (type == null || rawLexeme == null) continue;
-
+            if ("COMPTIME".equalsIgnoreCase(String.valueOf(entry.getUse()))){ 
+                System.out.println( entry.getLexeme() +" con el comptime:" + String.valueOf(entry.getUse()));
+                continue;
+            }
             String cleanLexeme = rawLexeme.replace("$us", "").replace("$US", "")
                                           .replace("$df", "").replace("$DF", "").trim();
 
@@ -49,6 +52,9 @@ public class STData {
 
         data.append("   @aux_double REAL8 ?    \n");
         declaradas.add("@aux_double");
+
+        data.append("   @this DD ?\n");
+        declaradas.add("@this");
 
         data.append("   @fmt_u DB \"%u\", 10, 0\n");
         data.append("   @fmt_f DB \"%f\", 10, 0\n");

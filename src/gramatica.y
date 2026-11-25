@@ -508,7 +508,7 @@ arith_expr
                                                                                         
                                                                                         checkTypes($2.obj,left,right);
 
-                                                                                        $$ = new ParserVal(new Operation("+", CompatibilityMatrix.getArithmeticType(left,right).name(), left, right));
+                                                                                        $$ = new ParserVal(buildArithNode("+", left, right));
                                                                                     }
     | arith_expr '-' term                                                           {
                                                                                         Node left = NodeCast($1.obj);
@@ -516,7 +516,7 @@ arith_expr
 
                                                                                         checkTypes($2.obj,left,right);
 
-                                                                                        $$ = new ParserVal(new Operation("-", CompatibilityMatrix.getArithmeticType(left,right).name(), left, right));
+                                                                                        $$ = new ParserVal(buildArithNode("-", left, right));
                                                                                     }
     | term %prec '='                                                                { 
                                                                                     $$ = $1; /* propagacion del ast, es como pasar el puntero */
@@ -536,7 +536,7 @@ term
 
                                                                                         checkTypes($2.obj,left,right);
 
-                                                                                        $$ = new ParserVal(new Operation("*", CompatibilityMatrix.getArithmeticType(left,right).name(), left, right));
+                                                                                        $$ = new ParserVal(buildArithNode("*", left, right));
                                                                                     }
     | term '/' factor                                                               {
                                                                                         Node left = NodeCast($1.obj);
@@ -544,7 +544,8 @@ term
 
                                                                                         checkTypes($2.obj,left,right);
 
-                                                                                        $$ = new ParserVal(new Operation("/", CompatibilityMatrix.getArithmeticType(left,right).name(), left, right));                                                                                    }
+                                                                                        $$ = new ParserVal(buildArithNode("/", left, right));
+                                                                                    }
     | factor                                                                        { 
                                                                                     $$ = $1; 
                                                                                     }
@@ -648,7 +649,10 @@ inline_assig
                                                                                         Leaf left = new Leaf(resolveAndCheckVariable(tokenLeft));
                                                                                         Leaf right = new Leaf(resolveAndCheckVariable(tokenRight));
 
-                                                                                        checkTypes($2.obj,left,right);
+                                                                                        DataType resultType = checkTypes($2.obj,left,right);
+                                                                                        if (left.getEntry() != null && "COMPTIME".equals(left.getEntry().getUse())) {
+                                                                                            calculateStaticValue(tokenLeft, left.getEntry(), resultType, right);
+                                                                                        }
                                                                                         $$ = new ParserVal(new Operation("Asignacion en expresion", CompatibilityMatrix.getArithmeticType(left,right).name(), left, right));
                                                                                     }
     | ID '=' CTE                                                                    {
@@ -659,7 +663,10 @@ inline_assig
                                                                                         Leaf left = new Leaf(resolveAndCheckVariable(tokenLeft));
                                                                                         Leaf right = new Leaf(SymbolTable.getEntry(tokenRight.getLexeme()));
 
-                                                                                        checkTypes($2.obj,left,right);
+                                                                                        DataType resultType = checkTypes($2.obj,left,right);
+                                                                                        if (left.getEntry() != null && "COMPTIME".equals(left.getEntry().getUse())) {
+                                                                                            calculateStaticValue(tokenLeft, left.getEntry(), resultType, right);
+                                                                                        }
                                                                                         $$ = new ParserVal(new Operation("Asignacion en expresion", CompatibilityMatrix.getArithmeticType(left,right).name(), left, right));
                                                                                     }
     | ID '=' '-' CTE                                                                {
@@ -671,6 +678,10 @@ inline_assig
                                                                                         Leaf left = new Leaf(resolveAndCheckVariable(tokenLeft));
                                                                                         Leaf right = new Leaf(SymbolTable.getEntry(negativeToken.getLexeme()));
 
+                                                                                        DataType resultType = checkTypes($2.obj,left,right);
+                                                                                        if (left.getEntry() != null && "COMPTIME".equals(left.getEntry().getUse())) {
+                                                                                            calculateStaticValue(tokenLeft, left.getEntry(), resultType, right);
+                                                                                        }
                                                                                         $$ = new ParserVal(new Operation("Asignacion en expresion", CompatibilityMatrix.getArithmeticType(left,right).name(), left, right));
                                                                                     }
     | ID '=' inline_assig                                                           {
@@ -679,7 +690,10 @@ inline_assig
 
                                                                                         Leaf left = new Leaf(resolveAndCheckVariable(tokenLeft));
 
-                                                                                        checkTypes($2.obj,left,right);
+                                                                                        DataType resultType = checkTypes($2.obj,left,right);
+                                                                                        if (left.getEntry() != null && "COMPTIME".equals(left.getEntry().getUse())) {
+                                                                                            calculateStaticValue(tokenLeft, left.getEntry(), resultType, right);
+                                                                                        }
                                                                                         $$ = new ParserVal(new Operation("Asignacion en expresion", CompatibilityMatrix.getArithmeticType(left,right).name(), left, right));
                                                                                     }
     ;
@@ -711,8 +725,17 @@ constants_list
  * ESTRUCTURAS DE CONTROL Y CONDICIONES (IF, REPEAT-WHILE)
  * ========================================================================= */
 
+if_start
+    : IF { controlDepth++; $$ = $1; }
+    ;
+
+repeat_start
+    : REPEAT { controlDepth++; $$ = $1; }
+    ;
+
 control_structure
-    : IF '(' conditions ')' exe_sentences_block END_IF                                              {    
+    : if_start '(' conditions ')' exe_sentences_block END_IF                                              {    
+                                                                                                        exitControlBlock();
                                                                                                         Node condition = new UnaryOp("condicion", NodeCast ($3.obj));
                                                                                                         Node blockThen = new UnaryOp("then", NodeCast($5.obj));
                                                                                                         Node body = new Operation("cuerpo", blockThen, null);
@@ -720,7 +743,9 @@ control_structure
 
                                                                                                         printValidStructure($1.obj, "Sentencia IF");
                                                                                                     }
-    | IF '(' conditions ')' exe_sentences_block ELSE exe_sentences_block END_IF                     {   Node condition = new UnaryOp("condicion", NodeCast ($3.obj));
+    | if_start '(' conditions ')' exe_sentences_block ELSE exe_sentences_block END_IF                     {   
+                                                                                                        exitControlBlock();
+                                                                                                        Node condition = new UnaryOp("condicion", NodeCast ($3.obj));
                                                                                                         Node blockThen = new UnaryOp("then", NodeCast($5.obj));
                                                                                                         Node blockElse = new UnaryOp("else", NodeCast($7.obj));
                                                                                                         Node body = new Operation("cuerpo", blockThen, blockElse);
@@ -728,7 +753,8 @@ control_structure
                                                                                                         
                                                                                                         printValidStructure($1.obj, "Sentencia IF-ELSE"); 
                                                                                                     }
-    | REPEAT exe_sentences_block WHILE '(' conditions ')'                                           {   
+    | repeat_start exe_sentences_block WHILE '(' conditions ')'                                           {   
+                                                                                                        exitControlBlock();
                                                                                                         Node body = new UnaryOp("cuerpo", NodeCast($2.obj));
                                                                                                         Node condition = new UnaryOp("condicion", NodeCast($5.obj));
                                                                                                         $$ = new ParserVal(new Operation("REPEAT_WHILE", body, condition));
@@ -737,24 +763,24 @@ control_structure
                            
                                                                                                     }
     /*Errores IF*/
-    | IF conditions ')' exe_sentences_block END_IF                                                  { reportErrorInLine( $1.obj," Falta el '(' en la condicion.");}
-    | IF '(' conditions exe_sentences_block END_IF                                                  { reportErrorInLine( $1.obj," Falta el ')' en la condicion.");}
-    | IF conditions exe_sentences_block END_IF                                                      { reportErrorInLine( $1.obj," Faltan los delimitadores '(' y ')' de la condicion.");}
-    | IF '(' conditions ')' exe_sentences_block error ';'                                           { reportErrorInLine( $1.obj," Falta de 'END_IF'."); controlHadSemiError = true; yyerrflag = 0; }    
+    | if_start conditions ')' exe_sentences_block END_IF                                                  { exitControlBlock(); reportErrorInLine( $1.obj," Falta el '(' en la condicion.");}
+    | if_start '(' conditions exe_sentences_block END_IF                                                  { exitControlBlock(); reportErrorInLine( $1.obj," Falta el ')' en la condicion.");}
+    | if_start conditions exe_sentences_block END_IF                                                      { exitControlBlock(); reportErrorInLine( $1.obj," Faltan los delimitadores '(' y ')' de la condicion.");}
+    | if_start '(' conditions ')' exe_sentences_block error ';'                                           { exitControlBlock(); reportErrorInLine( $1.obj," Falta de 'END_IF'."); controlHadSemiError = true; yyerrflag = 0; }    
     /*Errores IF-ELSE*/
-    | IF conditions ')' exe_sentences_block ELSE exe_sentences_block END_IF                         { reportErrorInLine( $1.obj," Falta el '(' en la condicion.");}
-    | IF '(' conditions exe_sentences_block ELSE exe_sentences_block END_IF                         { reportErrorInLine( $1.obj," Falta el ')' en la condicion.");}
-    | IF conditions exe_sentences_block ELSE exe_sentences_block END_IF                             { reportErrorInLine( $1.obj," Faltan los delimitadores '(' y ')' de la condicion.");}
-    | IF '(' conditions ')' exe_sentences_block ELSE exe_sentences_block error ';'                  { reportErrorInLine( $1.obj," Falta de 'END_IF'."); controlHadSemiError = true; yyerrflag = 0; }  
+    | if_start conditions ')' exe_sentences_block ELSE exe_sentences_block END_IF                         { exitControlBlock(); reportErrorInLine( $1.obj," Falta el '(' en la condicion.");}
+    | if_start '(' conditions exe_sentences_block ELSE exe_sentences_block END_IF                         { exitControlBlock(); reportErrorInLine( $1.obj," Falta el ')' en la condicion.");}
+    | if_start conditions exe_sentences_block ELSE exe_sentences_block END_IF                             { exitControlBlock(); reportErrorInLine( $1.obj," Faltan los delimitadores '(' y ')' de la condicion.");}
+    | if_start '(' conditions ')' exe_sentences_block ELSE exe_sentences_block error ';'                  { exitControlBlock(); reportErrorInLine( $1.obj," Falta de 'END_IF'."); controlHadSemiError = true; yyerrflag = 0; }  
     /*Errores WHILE */
-    | REPEAT exe_sentences_block WHILE conditions ')'                                               { reportErrorInLine( $1.obj," Falta el '(' en la condicion.");}
-    | REPEAT exe_sentences_block WHILE '(' conditions                                               { reportErrorInLine( $1.obj," Falta el ')' en la condicion.");}
-    | REPEAT exe_sentences_block WHILE conditions                                                   { reportErrorInLine( $1.obj," Faltan los delimitadores '(' y ')' de la condicion.");}
-    | REPEAT exe_sentences_block error '(' conditions ')'                                           { reportErrorInLine( $1.obj," Falta la palabra 'WHILE' en la estructura de control."); yyerrflag = 0; }
-    | REPEAT exe_sentences_block error WHILE '(' conditions ')'                                     { reportErrorInLine( $1.obj," Falta del delimitador 'BEGIN' en el bloque de sentencias."); yyerrflag = 0; }
-    | REPEAT BEGIN exe_sentences WHILE '(' conditions ')'                                           { reportErrorInLine( $2.obj," Falta del delimitador 'END' en el bloque de sentencias.");}
-    | REPEAT WHILE '(' conditions ')'                                                               { reportErrorInLine( $1.obj," Falta de sentencias ejecutables luego del 'REPEAT'.");}
-    | REPEAT error WHILE '(' conditions ')'                                                         { reportErrorInLine( $1.obj," Falta de sentencias ejecutables luego del 'REPEAT'."); yyerrflag = 0; }
+    | repeat_start exe_sentences_block WHILE conditions ')'                                               { exitControlBlock(); reportErrorInLine( $1.obj," Falta el '(' en la condicion.");}
+    | repeat_start exe_sentences_block WHILE '(' conditions                                               { exitControlBlock(); reportErrorInLine( $1.obj," Falta el ')' en la condicion.");}
+    | repeat_start exe_sentences_block WHILE conditions                                                   { exitControlBlock(); reportErrorInLine( $1.obj," Faltan los delimitadores '(' y ')' de la condicion.");}
+    | repeat_start exe_sentences_block error '(' conditions ')'                                           { exitControlBlock(); reportErrorInLine( $1.obj," Falta la palabra 'WHILE' en la estructura de control."); yyerrflag = 0; }
+    | repeat_start exe_sentences_block error WHILE '(' conditions ')'                                     { exitControlBlock(); reportErrorInLine( $1.obj," Falta del delimitador 'BEGIN' en el bloque de sentencias."); yyerrflag = 0; }
+    | repeat_start BEGIN exe_sentences WHILE '(' conditions ')'                                           { exitControlBlock(); reportErrorInLine( $2.obj," Falta del delimitador 'END' en el bloque de sentencias.");}
+    | repeat_start WHILE '(' conditions ')'                                                               { exitControlBlock(); reportErrorInLine( $1.obj," Falta de sentencias ejecutables luego del 'REPEAT'.");}
+    | repeat_start error WHILE '(' conditions ')'                                                         { exitControlBlock(); reportErrorInLine( $1.obj," Falta de sentencias ejecutables luego del 'REPEAT'."); yyerrflag = 0; }
     ;
 
 conditions
@@ -832,6 +858,13 @@ private SymbolTableEntry currentClass = null;
 
 // Funciones abiertas (la de arriba es la que se esta declarando). Es una pila porque las funciones pueden anidarse (aa contiene aaa)
 private Deque<SymbolTableEntry> functionStack = new ArrayDeque<>();
+private int controlDepth = 0;
+
+private void exitControlBlock() {
+    if (controlDepth > 0) {
+        controlDepth--;
+    }
+}
 
 // Subarbol independiente con el cuerpo ejecutable de cada funcion/metodo (nombre con ambito -> raiz del subarbol), en orden de declaracion
 private Map<String, Node> functionASTs = new LinkedHashMap<>();
@@ -1524,8 +1557,35 @@ private Node checkConversion(Object op, Node expression) {
     }
 }
 
+// Construye el nodo aritmetico plegando a constante si ambos operandos son constantes validas
+private Node buildArithNode(String op, Node left, Node right) {
+    String resultType = CompatibilityMatrix.getArithmeticType(left, right).name();
+    Operation opNode = new Operation(op, resultType, left, right);
+
+    if (left instanceof Leaf && right instanceof Leaf) {
+        Number folded = StaticEvaluator.evaluate(opNode);
+        if (folded != null) {
+            String constLexeme;
+            if ("USHORTINT".equals(resultType)) {
+                String s = folded.toString();
+                constLexeme = s.endsWith("$us") ? s : (s + "$us");
+            } else {
+                constLexeme = folded.toString().replace('E', 'd').replace('e', 'd');
+            }
+            SymbolTableEntry constEntry = SymbolTable.lookupOrInsert(constLexeme, resultType);
+            return new Leaf(constEntry);
+        }
+    }
+
+    return opNode;
+}
+
 // Si la variable es COMPTIME, calculamos y guardamos su valor estático
 private void calculateStaticValue(Token idToken, SymbolTableEntry entry, DataType resultType, Node right){
+    if (controlDepth > 0) {
+        reportSemanticError(idToken, "No se puede modificar la variable COMPTIME '" + idToken.getLexeme() + "' dentro de una estructura de control.");
+        return;
+    }
     if (resultType != DataType.ERROR) {
         Number staticValue = StaticEvaluator.evaluate(right);
         if (staticValue != null) {
