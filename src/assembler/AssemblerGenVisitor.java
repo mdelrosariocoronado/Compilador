@@ -342,6 +342,14 @@ public class AssemblerGenVisitor implements AstVisitorPattern {
         Node left = node.getLeft();
         Node right = node.getRight();
 
+        if (left instanceof Leaf) {
+            SymbolTableEntry leftEntry = ((Leaf) left).getEntry();
+            if (leftEntry != null && "COMPTIME".equalsIgnoreCase(String.valueOf(leftEntry.getUse()))) {
+                System.out.println("el comptime");
+                return;
+            }
+        }
+
         boolean isDouble = false;
         String target = "";
         int bytesOffset = 0;

@@ -1,0 +1,22 @@
+test_comptime_control
+
+COMPTIME USHORTINT k, c;
+USHORTINT x;
+
+BEGIN
+    k := 1$us;
+    x := 0$us;
+
+    IF (x == 1$us)
+        k := 9$us;
+    END_IF;
+
+    POUT(k);
+
+    c := 0$us;
+    REPEAT
+    BEGIN
+        c := c + 1$us;
+    END;
+    WHILE (c < 3$us);
+END;

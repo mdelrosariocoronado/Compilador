@@ -21,7 +21,10 @@ public class STData {
             String type = entry.getType();
 
             if (type == null || rawLexeme == null) continue;
-
+            if ("COMPTIME".equalsIgnoreCase(String.valueOf(entry.getUse()))){ 
+                System.out.println( entry.getLexeme() +" con el comptime:" + String.valueOf(entry.getUse()));
+                continue;
+            }
             String cleanLexeme = rawLexeme.replace("$us", "").replace("$US", "")
                                           .replace("$df", "").replace("$DF", "").trim();
 

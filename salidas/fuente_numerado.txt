@@ -1,47 +1,29 @@
-   1 | test_pila_fpu
+   1 | test_asm_comptime
    2 | 
-   3 | CLASS caja
-   4 | BEGIN
-   5 |     DOUBLEF valor;
-   6 | END;
+   3 | COMPTIME USHORTINT comp_u1, comp_u2, comp_u3;
+   4 | COMPTIME DOUBLEF comp_d1, comp_d2, comp_d3;
+   5 | USHORTINT x, z;
+   6 | DOUBLEF y;
    7 | 
-   8 | caja obj;
-   9 | DOUBLEF x, y;
-  10 | USHORTINT i;
-  11 | 
-  12 | BEGIN
-  13 |     {{ 12 escrituras consecutivas en atributo DOUBLEF }}
-  14 |     obj[0$us] = 2.5;
-  15 |     obj[0$us] = 2.5;
-  16 |     obj[0$us] = 2.5;
-  17 |     obj[0$us] = 2.5;
-  18 |     obj[0$us] = 2.5;
-  19 |     obj[0$us] = 2.5;
-  20 |     obj[0$us] = 2.5;
-  21 |     obj[0$us] = 2.5;
-  22 |     obj[0$us] = 2.5;
-  23 |     obj[0$us] = 2.5;
-  24 |     obj[0$us] = 2.5;
-  25 |     obj[0$us] = 2.5;
-  26 | 
-  27 |     POUT('Lectura tras 12 escrituras directas (esperado 2.5):');
-  28 |     POUT(obj[0$us]);
-  29 | 
-  30 |     {{ 12 escrituras dentro de un bucle }}
-  31 |     i := 0$us;
-  32 |     REPEAT
-  33 |     BEGIN
-  34 |         obj[0$us] = 2.5;
-  35 |         i := i + 1$us;
-  36 |     END;
-  37 |     WHILE (i < 12$us);
-  38 | 
-  39 |     POUT('Lectura tras 12 escrituras en bucle (esperado 2.5):');
-  40 |     POUT(obj[0$us]);
-  41 | 
-  42 |     {{ Asignacion en linea DOUBLEF (Tema 18) }}
-  43 |     x := y = 3.5;
-  44 |     POUT('Asignacion en linea x := y = 3.5 (esperado 3.5 y 3.5):');
-  45 |     POUT(x);
-  46 |     POUT(y);
-  47 | END;
+   8 | BEGIN
+   9 |     comp_u1 := 5$us;
+  10 |     comp_u2 := 10$us;
+  11 |     comp_u3 := comp_u1 + comp_u2 * 2$us;
+  12 | 
+  13 |     comp_d1 := 8.5;
+  14 |     comp_d2 := 4.0;
+  15 |     comp_d3 := comp_d1 + comp_d2 / 2.0;
+  16 | 
+  17 |     {{ En .CODE solo debe haber carga directa de constantes (25, 10 y 6.25) sin ADD/MUL/FADD/FDIV }}
+  18 |     x := comp_u3;
+  19 |     z := comp_u1 * 3$us - 5$us;
+  20 |     y := comp_d3;
+  21 | 
+  22 |     POUT(' VERIFICACION COMPTIME SIN CODIGO RUNTIME ');
+  23 |     POUT('x desde comp_u3 (esperado 25):');
+  24 |     POUT(x);
+  25 |     POUT('z desde expresion comptime (esperado 10):');
+  26 |     POUT(z);
+  27 |     POUT('y desde comp_d3 (esperado 10.5):');
+  28 |     POUT(y);
+  29 | END;
