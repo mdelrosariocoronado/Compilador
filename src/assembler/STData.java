@@ -88,6 +88,7 @@ public class STData {
         data.append("   @msg_tous_decimal DB \"Error en tiempo de ejecucion: TOUS fallo por perdida de parte decimal.\", 10, 0\n");
         data.append("   @msg_tous_negative DB \"Error en tiempo de ejecucion: TOUS fallo por valor negativo en USHORTINT.\", 10, 0\n");
         data.append("   @msg_tous_overflow DB \"Error en tiempo de ejecucion: TOUS fallo por superar el rango maximo (255).\", 10, 0\n");
+        data.append("   @msg_index_bounds DB \"Error en tiempo de ejecucion: Indice posicional fuera de rango.\", 10, 0\n");
     }
 
     private static void emitUshortEntry(StringBuilder data, Set<String> declaradas, String mangled, String cleanLexeme, boolean isLiteral) {

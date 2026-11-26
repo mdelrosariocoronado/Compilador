@@ -1,2 +1,1 @@
-Linea 33 [ERROR LEXICO]: Constante de punto flotante fuera del rango permitido -> '2.2250738585072014d-308'
-Linea 34 [ERROR LEXICO]: Constante de punto flotante fuera del rango permitido -> '1.7976931348623157d+308'
+Linea 1 [WARNING]: El identificador 'test_posicional_dinamico' supera los 22 caracteres. Fue truncado. -> 'test_posicional_dinami'

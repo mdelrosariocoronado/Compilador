@@ -1,0 +1,70 @@
+test_posicional_dinm
+
+CLASS c_base_us
+BEGIN
+    USHORTINT b0;
+END;
+
+{{ Clase homogenea USHORTINT con herencia: 
+    3 atributos USHORTINT (0: h0, 1: h1, 2: b0) }}
+CLASS c_homo_us
+BEGIN
+    USHORTINT h0;
+    USHORTINT h1;
+    EXTENDS c_base_us;
+END;
+
+{{ Clase homogenea DOUBLEF: 
+    2 atributos DOUBLEF }}
+CLASS c_homo_df
+BEGIN
+    DOUBLEF d0;
+    DOUBLEF d1;
+END;
+
+USHORTINT FUNCTION leer_en_indice(USHORTINT pos)
+    c_homo_us local_obj;
+BEGIN
+    local_obj[0$us] = 100$us;
+    local_obj[1$us] = 200$us;
+    local_obj[2$us] = 250$us;
+    RET (local_obj[pos]);
+END;
+
+c_homo_us obj_u;
+c_homo_df obj_d;
+USHORTINT i, res_u;
+DOUBLEF res_d;
+
+BEGIN
+    {{ escritura y lectura dinamica en clase homogenea USHORTINT }}
+    i := 0$us;
+    obj_u[i] = 10$us;
+    i := 1$us;
+    obj_u[i] = 20$us;
+    i := 2$us;
+    obj_u[i] = 30$us;
+
+    i := 1$us;
+    res_u := obj_u[i] + 5$us;
+    POUT('Esperado 25:');
+    POUT(res_u);
+
+    POUT('Esperado 200 (indice por parametro):');
+    POUT(leer_en_indice(i));
+
+    {{ escritura y lectura dinamica en clase homogenea DOUBLEF }}
+    i := 0$us;
+    obj_d[i] = 1.5;
+    i := 1$us;
+    obj_d[i] = 4.25;
+
+    res_d := obj_d[i] + 0.75;
+    POUT('Esperado 5.0:');
+    POUT(res_d);
+
+    {{ chequeo de rango en runtime: obj_d tiene 2 atributos (validos 0 y 1), entonces i := 2  debe dar error }}
+    i := 2$us;
+    res_d := obj_d[i];
+    POUT('ERROR: esta linea NO deberia imprimirse');
+END;

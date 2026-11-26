@@ -388,4 +388,23 @@ public class SymbolTable {
         return totalBytes;
     }
 
+
+    public static String getAttTypeUnique(SymbolTableEntry entry){
+        List<SymbolTableEntry> atributtes = getAllAttributes(entry);
+        if (atributtes == null || atributtes.isEmpty()) return null;
+
+        String firstType = atributtes.get(0).getType();
+        if (! "USHORTINT".equals(firstType) && !"DOUBLEF".equals(firstType)){
+            return null; //otro caso
+        }
+
+        for(int i =1; i < atributtes.size(); i++ ){
+            if (! firstType.equals(atributtes.get(i).getType())) {
+                return null; //ya hay 2 que sean distintos
+            }
+        }
+        return firstType; //todos son el mismo tipo
+
+    }
+
 }

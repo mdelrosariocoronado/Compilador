@@ -18,6 +18,7 @@ public class AssemblerGenVisitor implements AstVisitorPattern {
     private static final String ERR_TOUS_DECIMAL = "_error_tous_decimal";
     private static final String ERR_TOUS_NEGATIVE = "_error_tous_negative";
     private static final String ERR_TOUS_OVERFLOW = "_error_tous_overflow";
+    private static final String ERR_INDEX_BOUNDS = "_error_index_bounds";
 
     private static class PositionalAccessInfo {
         final String target;
@@ -190,13 +191,46 @@ public class AssemblerGenVisitor implements AstVisitorPattern {
         return new PositionalAccessInfo(target, bytesOffset, isDouble);
     }
 
+
+    private boolean isStaticPositionalIndex(Node indexNode) {
+        if (!(indexNode instanceof Leaf)) return false;
+        SymbolTableEntry entry = ((Leaf) indexNode).getEntry();
+        if (entry == null) return false;
+        return isNumericConstant(entry.getLexeme()) || "COMPTIME".equals(entry.getUse());
+    }
+
     public void generateAttributes(Operation node){
-        PositionalAccessInfo info = resolvePositionalAccess(node);
-        if (info.isDouble) {
-            asm.append("    FLD qword ptr [" + info.target + " + " + info.bytesOffset + "]\n");
-        } else {
-            asm.append("    MOV AX, word ptr [" + info.target + " + " + info.bytesOffset + "]\n");
+        if (isStaticPositionalIndex(node.getRight())) {
+            //camino estatico
+            PositionalAccessInfo info = resolvePositionalAccess(node);
+            if (info.isDouble) {
+                asm.append("    FLD qword ptr [" + info.target + " + " + info.bytesOffset + "]\n");
+            } else {
+                asm.append("    MOV AX, word ptr [" + info.target + " + " + info.bytesOffset + "]\n");
+            }
+            return; //corta aca
         }
+        //camino dinamico (clases de mismo tipo con var/param USHORTINT)
+        String mangled = getMangledName(node.getLeft());
+        SymbolTableEntry objEntry = ((Leaf) node.getLeft()).getEntry();
+        SymbolTableEntry classEntry = getClassEntry(objEntry.getType());
+        int totalAttrs = SymbolTable.getAllAttributes(classEntry).size();
+        String attrType = node.getType(); // tiene el tipo desde parser en positionalAccess
+        
+        node.getRight().accept(this); // evaluamos indice 
+
+        //pasa a 32 bits en EBX y validar rango [0, totalAttrs - 1]
+        asm.append("    MOVZX EBX, AX\n");
+        asm.append("    CMP EBX, " + totalAttrs + "\n");
+        asm.append("    JAE " + ERR_INDEX_BOUNDS + "\n");
+    
+        //Leer desde memoria escalando por 2 bytes (USHORTINT) u 8 bytes (DOUBLEF)
+        if ("DOUBLEF".equals(attrType)) {
+            asm.append("    FLD QWORD PTR [" + mangled + " + EBX*8]\n");
+        } else {
+            asm.append("    MOV AX, WORD PTR [" + mangled + " + EBX*2]\n");
+        }
+
     }
 
     public void generateMethodCall(Operation node){
@@ -344,7 +378,7 @@ public class AssemblerGenVisitor implements AstVisitorPattern {
 
         if (left instanceof Leaf) {
             SymbolTableEntry leftEntry = ((Leaf) left).getEntry();
-            if (leftEntry != null && "COMPTIME".equalsIgnoreCase(leftEntry.getAttribute("uso").toString())) {
+            if (leftEntry != null && "COMPTIME".equalsIgnoreCase(String.valueOf(leftEntry.getAttribute("uso")))) {
                 return; 
             }
         }
@@ -353,6 +387,9 @@ public class AssemblerGenVisitor implements AstVisitorPattern {
         String target = "";
         int bytesOffset = 0;
         boolean isPositional = false;
+        boolean isDynamicPositional = false;
+        Node dynamicIndexNode = null;
+        int totalClassAttributes = 0;
         boolean isDotAccess = false;
         boolean isSimpleVar = false;
 
@@ -363,7 +400,6 @@ public class AssemblerGenVisitor implements AstVisitorPattern {
             Node offsetNode = indexNode.getRight();
             target = getMangledName(objLeaf);
 
-            int pos = parseOffsetValue(offsetNode);
             String className = null;
             if (objLeaf != null) {
                 if (objLeaf.getEntry() != null) {
@@ -374,12 +410,24 @@ public class AssemblerGenVisitor implements AstVisitorPattern {
                 }
             }
             SymbolTableEntry classEntry = getClassEntry(className);
-            bytesOffset = getAccumulatedOffset(classEntry, pos);
-            String attrType = getAttributeType(classEntry, pos);
-            if (attrType == null) {
-                attrType = left.getType();
+
+            if (isStaticPositionalIndex(offsetNode)) {
+                // estatico en clase heterogenea
+                int pos = parseOffsetValue(offsetNode);
+                bytesOffset = getAccumulatedOffset(classEntry, pos);
+                String attrType = getAttributeType(classEntry, pos);
+                if (attrType == null) {
+                    attrType = left.getType();
+                }
+                isDouble = "DOUBLEF".equalsIgnoreCase(attrType);
+            } else {
+                // dinamico en clase homogenea
+                isDynamicPositional = true;
+                dynamicIndexNode = offsetNode;
+                totalClassAttributes = SymbolTable.getAllAttributes(classEntry).size();
+                isDouble = "DOUBLEF".equalsIgnoreCase(left.getType());
             }
-            isDouble = "DOUBLEF".equalsIgnoreCase(attrType);
+
         } else if (left instanceof Operation && ".".equals(((Operation) left).getLexeme())) {
             isDotAccess = true;
             Operation dotNode = (Operation) left;
@@ -416,26 +464,44 @@ public class AssemblerGenVisitor implements AstVisitorPattern {
         boolean isInline = "Asignacion en expresion".equalsIgnoreCase(node.getLexeme());
         String fstOp = isInline ? "    FST " : "    FSTP ";
 
-        if (isPositional || isDotAccess) {
-            if (isDouble) {
-                asm.append(fstOp + "qword ptr [" + target + " + " + bytesOffset + "]\n");
+        if (isDynamicPositional) {
+            //emision en ejecucion
+            if (isDouble){
+                dynamicIndexNode.accept(this);
+                asm.append("    MOVZX EBX, AX\n");
+                asm.append("    CMP EBX, " + totalClassAttributes + "\n");
+                asm.append("    JAE " + ERR_INDEX_BOUNDS + "\n");
+                asm.append(fstOp + "qword ptr [" + target + " + EBX*8]\n");
             } else {
-                asm.append("    MOV word ptr [" + target + " + " + bytesOffset + "], AX\n");
+                asm.append("    PUSH AX\n");
+                dynamicIndexNode.accept(this);
+                asm.append("    MOVZX EBX, AX\n");
+                asm.append("    POP AX\n");
+                asm.append("    CMP EBX, " + totalClassAttributes + "\n");
+                asm.append("    JAE " + ERR_INDEX_BOUNDS + "\n");
+                asm.append("    MOV word ptr [" + target + " + EBX*2], AX\n");
             }
-        } else if (attrOffset >= 0) {
-            asm.append("    MOV ESI, @this\n");
-            if (isDouble) {
-                asm.append(fstOp + "qword ptr [ESI + " + attrOffset + "]\n");
-            } else {
-                asm.append("    MOV word ptr [ESI + " + attrOffset + "], AX\n");
+        } else if (isPositional || isDotAccess) {
+            //estatica
+                if (isDouble) {
+                    asm.append(fstOp + "qword ptr [" + target + " + " + bytesOffset + "]\n");
+                } else {
+                    asm.append("    MOV word ptr [" + target + " + " + bytesOffset + "], AX\n");
+                }
+            } else if (attrOffset >= 0) {
+                asm.append("    MOV ESI, @this\n");
+                if (isDouble) {
+                    asm.append(fstOp + "qword ptr [ESI + " + attrOffset + "]\n");
+                } else {
+                    asm.append("    MOV word ptr [ESI + " + attrOffset + "], AX\n");
+                }
+            } else if (isSimpleVar) {
+                if (isDouble) {
+                    asm.append(fstOp + target + "\n");
+                } else {
+                    asm.append("    MOV " + target + ", AX\n");
+                }
             }
-        } else if (isSimpleVar) {
-            if (isDouble) {
-                asm.append(fstOp + target + "\n");
-            } else {
-                asm.append("    MOV " + target + ", AX\n");
-            }
-        }
     }
 
     private SymbolTableEntry getClassEntry(String className) {

@@ -134,6 +134,7 @@ public class AssemblerBuilder {
         emitErrorHandler("_error_tous_decimal",    "@msg_tous_decimal");
         emitErrorHandler("_error_tous_negative",   "@msg_tous_negative");
         emitErrorHandler("_error_tous_overflow",   "@msg_tous_overflow");
+        emitErrorHandler("_error_index_bounds",    "@msg_index_bounds");
     }
 
     private void emitErrorHandler(String label, String msgLabel) {
