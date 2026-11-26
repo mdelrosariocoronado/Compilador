@@ -1027,6 +1027,7 @@ private void registerInheritance(Token extendsToken, ArraySymbolTableEntry paren
 // y esta dentro del rango [0, N-1] de atributos de la clase (propios + heredados).
 // Devuelve Operation("[]", objeto, indice) con el tipo del atributo accedido; ante un error informa y devuelve null.
 private Node positionalAccess(Token objToken, Token indexToken) {
+    
     // 1) El objeto debe estar declarado y ser visible
     SymbolTableEntry objEntry = scope.checkScope(objToken.getLexeme());
     if (objEntry == null) {
@@ -1071,40 +1072,49 @@ private Node positionalAccess(Token objToken, Token indexToken) {
         return null;
     }
 
-    // 5) El indice debe poder determinarse en tiempo de compilacion: el tipo del atributo (atributos heterogeneos) y el rango dependen de el
-    String indexText;
-    if (indexIsConstant) {
-        indexText = indexToken.getLexeme();
-    } else if (indexEntry.getValue() != null) {
-        indexText = indexEntry.getValue().toString();
-    } else {
-        reportSemanticError(indexToken, "El indice '" + indexToken.getLexeme() + "' debe poder determinarse en tiempo de compilacion (constante o variable COMPTIME).");
-        return null;
-    }
-    int position;
-    try {
-        position = Integer.parseInt(indexText.replace("$us", ""));
-    } catch (NumberFormatException e) {
-        reportSemanticError(indexToken, "No se pudo determinar el valor entero del indice '" + indexToken.getLexeme() + "'.");
-        return null;
-    }
-
-    // 6) Rango [0, N-1], con N = cantidad de atributos propios + heredados de la clase
+    // 5) Obtener atributos de la clase (propios + heredados) y verificar que no sea vacia
     List<SymbolTableEntry> attributes = SymbolTable.getAllAttributes(classEntry);
     if (attributes.isEmpty()) {
         reportSemanticError(indexToken, "La clase '" + classEntry.getLexeme() + "' no tiene atributos.");
         return null;
     }
-    if (position < 0 || position >= attributes.size()) {
-        reportSemanticError(indexToken, "Indice " + position + " fuera de rango: la clase '" + classEntry.getLexeme() + "' tiene " + attributes.size() + " atributos (rango valido [0, " + (attributes.size() - 1) + "]).");
-        return null;
+
+    // 6) Determinar si el indice e CTE o COMPTIME;  o es variable/parametro comun
+    boolean isStaticIndex = indexIsConstant || ("COMPTIME".equals(indexEntry.getUse()) && indexEntry.getValue() != null);
+
+    String resolvedAttributeType;
+
+    if (isStaticIndex) {
+        // CTE/COmptime se valida rango [0, N-1] en compilacion y admite clases heterogeneas (diferentes tipos)
+        String indexText = indexIsConstant ? indexToken.getLexeme() : indexEntry.getValue().toString();
+        int position;
+        try {
+            position = Integer.parseInt(indexText.replace("$us", ""));
+        } catch (NumberFormatException e) {
+            reportSemanticError(indexToken, "No se pudo determinar el valor entero del indice '" + indexToken.getLexeme() + "'.");
+            return null;
+        }
+
+        if (position < 0 || position >= attributes.size()) {
+            reportSemanticError(indexToken, "Indice " + position + " fuera de rango: la clase '" + classEntry.getLexeme() + "' tiene " + attributes.size() + " atributos (rango valido [0, " + (attributes.size() - 1) + "]).");
+            return null;
+        }
+        resolvedAttributeType = attributes.get(position).getType();
+
+    } else {
+        // cuando es variable/parametro comun ( usa variable comun o parametro USHORTINT): cuando la clase solo tiene de 1 tipo
+        resolvedAttributeType = SymbolTable.getAttTypeUnique(classEntry); //verifica por cada atributo y devuelve null si son diferentes, o el tipo si es que son todos iguales
+        if (resolvedAttributeType == null) {
+            reportSemanticError(indexToken, "El indice '" + indexToken.getLexeme() + "' debe poder determinarse en tiempo de compilacion (constante o variable COMPTIME) porque la clase '" + classEntry.getLexeme() + "' tiene atributos de distinto tipo.");
+            return null;
+        }
     }
 
     // 7) Nodo del AST con el tipo del atributo resuelto
     Node left = new Leaf(objEntry);
     Node right = new Leaf(indexEntry);
     Node accessNode = new Operation("[]", left, right);
-    accessNode.setType(attributes.get(position).getType());
+    accessNode.setType(resolvedAttributeType);
     return accessNode;
 }
 

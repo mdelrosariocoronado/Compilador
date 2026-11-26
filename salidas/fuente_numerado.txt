@@ -1,60 +1,46 @@
-   1 | prog_met_sin_fn
+   1 | test_asm_offsets
    2 | 
-   3 | CLASS base_c
+   3 | CLASS c_base1
    4 | BEGIN
-   5 |     USHORTINT a;
-   6 | 
-   7 |     {{ Metodo heredado escrito SIN la palabra FUNCTION (sintaxis ejemplo TP2) }}
-   8 |     USHORTINT duplicar(USHORTINT p)
-   9 |     BEGIN
-  10 |         RET (p * 2$us);
-  11 |     END;
-  12 | END;
-  13 | 
-  14 | CLASS hija_c
-  15 | BEGIN
-  16 |     DOUBLEF b;
-  17 |     EXTENDS base_c;
-  18 | 
-  19 |     {{ Metodo propio SIN FUNCTION con multiples parametros }}
-  20 |     DOUBLEF sumar_df(DOUBLEF x, USHORTINT escala)
-  21 |     BEGIN
-  22 |         IF (escala > 1$us)
-  23 |             RET (x + 10.0);
-  24 |         ELSE
-  25 |             RET (x + 1.0);
-  26 |         END_IF;
-  27 |     END;
-  28 | 
-  29 |     {{ Coexistencia con metodo declarado CON FUNCTION }}
-  30 |     USHORTINT FUNCTION triplicar(USHORTINT v)
-  31 |     BEGIN
-  32 |         RET (v * 3$us);
-  33 |     END;
-  34 | END;
-  35 | 
-  36 | hija_c obj;
-  37 | USHORTINT r1, r2, r_div, r_tous;
-  38 | DOUBLEF rd;
-  39 | 
-  40 | BEGIN
-  41 |     POUT('Prueba "metodos sin FUNCTION" y bordes Assembler:');
-  42 | 
-  43 |     r1 := obj.duplicar(6$us);
-  44 |     POUT(r1);
-  45 | 
-  46 |     rd := obj.sumar_df(2.5, 2$us)[2$us, 1$us];
-  47 |     POUT(rd);
-  48 | 
-  49 |     r2 := obj.triplicar(5$us);
-  50 |     POUT(r2);
-  51 | 
-  52 |     {{ Division entera sin CWD sobre dividendo intermedio > 32767 (200 * 200 / 200 = 200) }}
-  53 |     r1 := 200$us;
-  54 |     r_div := r1 * 200$us / 200$us;
-  55 |     POUT(r_div);
-  56 | 
-  57 |     {{ Conversion TOUS valida }}
-  58 |     r_tous := tous(255.0);
-  59 |     POUT(r_tous);
-  60 | END;
+   5 |     DOUBLEF b1_df;
+   6 |     USHORTINT b1_us;
+   7 | END;
+   8 | 
+   9 | CLASS c_base2
+  10 | BEGIN
+  11 |     USHORTINT b2_us;
+  12 |     DOUBLEF b2_df;
+  13 | END;
+  14 | 
+  15 | CLASS c_hija
+  16 | BEGIN
+  17 |     USHORTINT h_us;
+  18 |     DOUBLEF h_df;
+  19 |     EXTENDS c_base1, c_base2;
+  20 | END;
+  21 | 
+  22 | c_hija obj;
+  23 | 
+  24 | BEGIN
+  25 |     {{ Escritura en orden alternado para verificar que no se solapen offsets }}
+  26 |     obj[5$us] = 99.75;
+  27 |     obj[2$us] = 100.25;
+  28 |     obj[0$us] = 11$us;
+  29 |     obj[4$us] = 33$us;
+  30 |     obj[1$us] = 2.5;
+  31 |     obj[3$us] = 22$us;
+  32 | 
+  33 |     POUT(' OFFSETS CON HERENCIA MULTIPLE ');
+  34 |     POUT('idx 0 propio USHORTINT (esperado 11):');
+  35 |     POUT(obj[0$us]);
+  36 |     POUT('idx 1 propio DOUBLEF (esperado 2.5):');
+  37 |     POUT(obj[1$us]);
+  38 |     POUT('idx 2 base1 DOUBLEF (esperado 100.25):');
+  39 |     POUT(obj[2$us]);
+  40 |     POUT('idx 3 base1 USHORTINT (esperado 22):');
+  41 |     POUT(obj[3$us]);
+  42 |     POUT('idx 4 base2 USHORTINT (esperado 33):');
+  43 |     POUT(obj[4$us]);
+  44 |     POUT('idx 5 base2 DOUBLEF (esperado 99.75):');
+  45 |     POUT(obj[5$us]);
+  46 | END;
