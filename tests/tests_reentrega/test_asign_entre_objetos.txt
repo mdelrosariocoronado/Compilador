@@ -1,0 +1,76 @@
+asign_entre_objetos
+
+class clase_base1
+begin
+    ushortint att_base1;
+end;
+
+class clase_base2
+begin
+    doublef att_base2;
+end;
+
+class clase_a
+begin
+    ushortint att_a1;
+    doublef att_a2,att_a3;
+    clase_base1 instancia_base;
+    extends clase_base2;
+end;
+
+
+class clase_b {{ Igual a clase_a + un metodo que clase_a no tiene}}
+begin
+    ushortint att_a1;
+    doublef att_a2,att_a3;
+    clase_base1 instancia_base;
+    extends clase_base2;
+    
+    ushortint mas_uno(ushortint p1)
+    begin
+        ret (p1 + 1$us);
+    end;   
+end;
+
+class clase_c {{ Igual a clase_a pero escrito al reves }}
+begin
+    doublef att_a2,att_a3;
+    ushortint att_a1;
+    clase_base1 instancia_base;
+    extends clase_base2;
+end;
+
+class clase_d {{ Clase distinta a las demas }}
+begin
+    ushortint att_a1;
+end;
+
+clase_a instancia_a;
+clase_b instancia_b;
+clase_c instancia_c;
+clase_d instancia_d;
+
+begin
+
+    POUT ('Valores de los atributos de la clase a');
+    instancia_a[0$us]=10$us;
+    instancia_a[1$us]=-.02;
+    instancia_a[2$us]=.03;
+    instancia_a[4$us]=14.0;
+    
+    POUT (instancia_a[0$us]);POUT (instancia_a[1$us]);POUT (instancia_a[2$us]);POUT (instancia_a[4$us]);
+    
+
+    POUT ('Valores de los atributos de la clase b');
+    POUT (instancia_b[0$us]);POUT (instancia_b[1$us]);POUT (instancia_b[2$us]);POUT (instancia_b[4$us]);
+
+    instancia_b := instancia_a;
+
+    POUT ('Valores de los atributos de la clase b, luego de asignarle los valores de a');
+    POUT (instancia_b[0$us]);POUT (instancia_b[1$us]);POUT (instancia_b[2$us]);POUT (instancia_b[4$us]);
+    
+    
+    {{ Nota: Descomentar para verificar que funcionan los errores en casos invalidos
+    instancia_c := instancia_a;
+    instancia_d := instancia_a;}}
+end;
