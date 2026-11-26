@@ -106,7 +106,14 @@ public class STData {
             declaradas.add(mangled);
             if (isLiteral) {
                 String realValue = rawLexeme.replace('d', 'e').replace('D', 'E');
-                if (!realValue.contains(".") && !realValue.toLowerCase().contains("e")) {
+                if (realValue.startsWith(".")) {
+                    realValue = "0" + realValue;
+                } else if (realValue.startsWith("-.")) {
+                    realValue = "-0." + realValue.substring(2);
+                }
+                if (realValue.endsWith(".")) {
+                    realValue += "0";
+                } else if (!realValue.contains(".") && !realValue.toLowerCase().contains("e")) {
                     realValue += ".0";
                 }
                 data.append("   " + mangled + " REAL8 " + realValue + "\n");
