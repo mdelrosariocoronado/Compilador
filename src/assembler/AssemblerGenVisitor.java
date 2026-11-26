@@ -344,8 +344,20 @@ public class AssemblerGenVisitor implements AstVisitorPattern {
 
         if (left instanceof Leaf) {
             SymbolTableEntry leftEntry = ((Leaf) left).getEntry();
-            if (leftEntry != null && "COMPTIME".equalsIgnoreCase(leftEntry.getAttribute("uso").toString())) {
+            if (leftEntry != null && leftEntry.getAttribute("uso") != null
+                    && "COMPTIME".equalsIgnoreCase(leftEntry.getAttribute("uso").toString())) {
                 return; 
+            }
+        }
+
+        if (left instanceof Leaf && right instanceof Leaf) {
+            Leaf leftLeaf = (Leaf) left;
+            Leaf rightLeaf = (Leaf) right;
+            SymbolTableEntry leftClass = getLeafClass(leftLeaf);
+            SymbolTableEntry rightClass = getLeafClass(rightLeaf);
+            if (leftClass != null && rightClass != null) {
+                copyObjects(leftLeaf, leftClass, rightLeaf, rightClass);
+                return;
             }
         }
 
@@ -455,13 +467,90 @@ public class AssemblerGenVisitor implements AstVisitorPattern {
         return entry;
     }
 
+    private SymbolTableEntry getLeafClass(Leaf leaf) {
+        if (leaf == null) return null;
+        String type = (leaf.getEntry() != null && leaf.getEntry().getType() != null)
+                ? leaf.getEntry().getType()
+                : leaf.getType();
+        return getValidClassEntry(type);
+    }
+
+    private SymbolTableEntry getValidClassEntry(String className) {
+        SymbolTableEntry entry = getClassEntry(className);
+        return (entry != null && "nombre de clase".equals(entry.getUse())) ? entry : null;
+    }
+
+    private int getAttributeSizeBytes(String attrType) {
+        if ("DOUBLEF".equalsIgnoreCase(attrType)) {
+            return 8;
+        }
+        SymbolTableEntry attrClass = getValidClassEntry(attrType);
+        return (attrClass != null) ? SymbolTable.getSizeBytesClass(attrClass.getLexeme()) : 2;
+    }
+
+    private String memOperand(String target, int offset, boolean viaThis) {
+        return viaThis ? "[ESI + " + offset + "]" : "[" + target + " + " + offset + "]";
+    }
+
+    private void copyObjects(Leaf destLeaf, SymbolTableEntry destClass, Leaf srcLeaf, SymbolTableEntry srcClass) {
+        int destAttrOffset = getCurrentClassAttributeOffset(destLeaf);
+        int srcAttrOffset = getCurrentClassAttributeOffset(srcLeaf);
+        boolean destViaThis = destAttrOffset >= 0;
+        boolean srcViaThis = srcAttrOffset >= 0;
+
+        if (destViaThis || srcViaThis) {
+            asm.append("    MOV ESI, @this\n");
+        }
+
+        copyObjectAttributes(
+                getMangledName(destLeaf), Math.max(0, destAttrOffset), destViaThis, destClass,
+                getMangledName(srcLeaf), Math.max(0, srcAttrOffset), srcViaThis, srcClass);
+    }
+
+    private void copyObjectAttributes(
+            String destTarget, int destBaseOffset, boolean destViaThis, SymbolTableEntry destClass,
+            String srcTarget, int srcBaseOffset, boolean srcViaThis, SymbolTableEntry srcClass) {
+        List<SymbolTableEntry> destAttrs = SymbolTable.getAllAttributes(destClass);
+        List<SymbolTableEntry> srcAttrs = SymbolTable.getAllAttributes(srcClass);
+        int count = Math.min(destAttrs.size(), srcAttrs.size());
+
+        int destOffset = destBaseOffset;
+        int srcOffset = srcBaseOffset;
+
+        for (int i = 0; i < count; i++) {
+            String destType = destAttrs.get(i).getType();
+            String srcType = srcAttrs.get(i).getType();
+
+            SymbolTableEntry destAttrClass = getValidClassEntry(destType);
+            SymbolTableEntry srcAttrClass = getValidClassEntry(srcType);
+
+            if (destAttrClass != null && srcAttrClass != null) {
+                copyObjectAttributes(destTarget, destOffset, destViaThis, destAttrClass,
+                                     srcTarget, srcOffset, srcViaThis, srcAttrClass);
+            } else {
+                String srcAddr = memOperand(srcTarget, srcOffset, srcViaThis);
+                String destAddr = memOperand(destTarget, destOffset, destViaThis);
+
+                if ("DOUBLEF".equalsIgnoreCase(destType)) {
+                    asm.append("    FLD qword ptr " + srcAddr + "\n");
+                    asm.append("    FSTP qword ptr " + destAddr + "\n");
+                } else {
+                    asm.append("    MOV AX, word ptr " + srcAddr + "\n");
+                    asm.append("    MOV word ptr " + destAddr + ", AX\n");
+                }
+            }
+
+            destOffset += getAttributeSizeBytes(destType);
+            srcOffset += getAttributeSizeBytes(srcType);
+        }
+    }
+
     private int getAccumulatedOffset(SymbolTableEntry classEntry, int targetIndex) {
         if (classEntry == null) return targetIndex * 2;
         List<SymbolTableEntry> attrs = SymbolTable.getAllAttributes(classEntry);
         int offset = 0;
         for (int i = 0; i < targetIndex && i < attrs.size(); i++) {
-            String attrType = attrs.get(i).getType();
-            offset += "DOUBLEF".equalsIgnoreCase(attrType) ? 8 : 2;
+            offset += getAttributeSizeBytes(attrs.get(i).getType());
         }
         return offset;
     }
