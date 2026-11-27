@@ -229,6 +229,9 @@ func_header
 /* Nombre de la funcion: se registra con name mangling en el ambito actual y recien despues se abre el ambito propio de la funcion */
 func_name
     : type FUNCTION ID                                  {
+                                                            if (currentClass != null && functionStack.isEmpty()) {
+                                                                reportErrorInLine($1.obj, " Se utilizo la palabra 'FUNCTION' en la declaracion de un metodo.");
+                                                            }
                                                             $$ = openFunction((Token) $1.obj, (Token) $3.obj);
                                                         }
     ;

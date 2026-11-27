@@ -26,8 +26,7 @@ BEGIN
         END_IF;
     END;
 
-    {{ Coexistencia con metodo declarado CON FUNCTION }}
-    USHORTINT FUNCTION triplicar(USHORTINT v)
+    USHORTINT triplicar(USHORTINT v)
     BEGIN
         RET (v * 3$us);
     END;
